@@ -7,18 +7,24 @@ import Combobox from './Combobox';
 import './BulkEditSeasonModal.css';
 
 interface BulkEditSeasonModalProps {
-  productIds: number[];
+  productIds?: number[];
+  selectedIds?: number[];
   onClose: () => void;
-  onComplete: () => void;
-  existingSeasons: string[];
+  onComplete?: () => void;
+  onSuccess?: () => void;
+  existingSeasons?: string[];
 }
 
 const BulkEditSeasonModal: React.FC<BulkEditSeasonModalProps> = ({
   productIds,
+  selectedIds,
   onClose,
   onComplete,
-  existingSeasons,
+  onSuccess,
+  existingSeasons = [],
 }) => {
+  const ids = productIds ?? selectedIds ?? [];
+  const handleDone = onComplete ?? onSuccess ?? onClose;
   const [season, setSeason] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,10 +40,10 @@ const BulkEditSeasonModal: React.FC<BulkEditSeasonModalProps> = ({
 
     try {
       await window.evaApi.products.bulkUpdate(token, {
-        productIds,
+        productIds: ids,
         season: season || null,
       });
-      onComplete();
+      handleDone();
       onClose();
     } catch (err: any) {
       setError(err.message || t('failedToUpdateProduct'));
@@ -58,7 +64,7 @@ const BulkEditSeasonModal: React.FC<BulkEditSeasonModalProps> = ({
 
         <form onSubmit={handleUpdate} className="BulkEditSeasonModal-body">
           <p className="BulkEditSeasonModal-info">
-            {t('bulkUpdateInfo', { count: productIds.length })}
+            {t('bulkUpdateInfo', { count: ids.length })}
           </p>
 
           <div className="BulkEditSeasonModal-field">
@@ -68,7 +74,7 @@ const BulkEditSeasonModal: React.FC<BulkEditSeasonModalProps> = ({
               value={season}
               onChange={setSeason}
               options={existingSeasons}
-              placeholder="e.g. Winter 2026"
+              placeholder="مثل: شتاء 2026"
             />
             <p className="BulkEditSeasonModal-help">
               {t('bulkUpdateHelp')}

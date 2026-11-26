@@ -504,7 +504,7 @@ const ReturnsPage = (): JSX.Element => {
                     ? 'linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.2) 100%)'
                     : 'linear-gradient(135deg, rgba(100, 116, 139, 0.15) 0%, rgba(71, 85, 105, 0.2) 100%)',
                   border: `1.5px solid ${
-                    netDifference > 0 ? '#10b981' : netDifference < 0 ? '#3b82f6' : '#64748b'
+                    netDifference > 0 ? '#10b981' : netDifference < 0 ? 'var(--accent-primary)' : '#64748b'
                   }`,
                   padding: '0.85rem',
                   borderRadius: '0.75rem',
@@ -523,14 +523,14 @@ const ReturnsPage = (): JSX.Element => {
                       padding: '2px 8px',
                       borderRadius: '9999px',
                       fontWeight: 700,
-                      background: netDifference > 0 ? 'rgba(16, 185, 129, 0.2)' : netDifference < 0 ? 'rgba(59, 130, 246, 0.2)' : 'rgba(100, 116, 139, 0.2)',
-                      color: netDifference > 0 ? '#10b981' : netDifference < 0 ? '#3b82f6' : '#94a3b8',
+                      background: netDifference > 0 ? 'rgba(16, 185, 129, 0.2)' : netDifference < 0 ? 'var(--accent-glow, rgba(20, 184, 166, 0.2))' : 'rgba(100, 116, 139, 0.2)',
+                      color: netDifference > 0 ? '#10b981' : netDifference < 0 ? 'var(--accent-primary)' : '#94a3b8',
                     }}
                   >
                     {netDifference > 0 ? 'استرداد' : netDifference < 0 ? 'دفع إضافي' : 'متكافئ'}
                   </span>
                 </div>
-                <strong style={{ fontSize: '1.4rem', color: netDifference > 0 ? '#10b981' : netDifference < 0 ? '#3b82f6' : 'var(--text-primary)', display: 'block' }}>
+                <strong style={{ fontSize: '1.4rem', color: netDifference > 0 ? '#10b981' : netDifference < 0 ? 'var(--accent-primary)' : 'var(--text-primary)', display: 'block' }}>
                   {Math.abs(netDifference).toLocaleString('en-IQ')} IQD
                 </strong>
 
@@ -598,7 +598,7 @@ const ReturnsPage = (): JSX.Element => {
               onClick={handleSubmit} 
               disabled={submitting || !items.length}
               style={{
-                background: netDifference < 0 ? 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)' : undefined
+                background: netDifference < 0 ? 'var(--accent-primary)' : undefined
               }}
             >
               {submitting ? (
@@ -1142,8 +1142,8 @@ const ReturnsPage = (): JSX.Element => {
                       padding: '0.3rem 0.75rem',
                       borderRadius: '9999px',
                       border: '1px solid',
-                      borderColor: selectedCategoryFilter === 'all' ? '#3b82f6' : 'var(--border-color)',
-                      background: selectedCategoryFilter === 'all' ? '#3b82f6' : 'var(--bg-secondary)',
+                      borderColor: selectedCategoryFilter === 'all' ? 'var(--accent-primary)' : 'var(--border-color)',
+                      background: selectedCategoryFilter === 'all' ? 'var(--accent-primary)' : 'var(--bg-secondary)',
                       color: selectedCategoryFilter === 'all' ? '#fff' : 'var(--text-secondary)',
                       fontSize: '0.78rem',
                       fontWeight: 600,
@@ -1162,8 +1162,8 @@ const ReturnsPage = (): JSX.Element => {
                         padding: '0.3rem 0.75rem',
                         borderRadius: '9999px',
                         border: '1px solid',
-                        borderColor: selectedCategoryFilter === cat ? '#3b82f6' : 'var(--border-color)',
-                        background: selectedCategoryFilter === cat ? '#3b82f6' : 'var(--bg-secondary)',
+                        borderColor: selectedCategoryFilter === cat ? 'var(--accent-primary)' : 'var(--border-color)',
+                        background: selectedCategoryFilter === cat ? 'var(--accent-primary)' : 'var(--bg-secondary)',
                         color: selectedCategoryFilter === cat ? '#fff' : 'var(--text-secondary)',
                         fontSize: '0.78rem',
                         fontWeight: 600,

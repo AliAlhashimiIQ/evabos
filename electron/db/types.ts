@@ -550,7 +550,7 @@ export interface DashboardKPIs {
 // ─── Online Orders ────────────────────────────────────────────────────────────
 
 export type OnlineOrderStatus = 'pending' | 'confirmed' | 'rejected';
-export type OnlineOrderSource = 'instagram' | 'tiktok' | 'whatsapp' | 'phone' | 'other';
+export type OnlineOrderSource = 'instagram' | 'tiktok' | 'whatsapp' | 'phone' | 'other' | 'debt';
 
 export interface OnlineOrderItem {
   id: number;
@@ -751,5 +751,70 @@ export interface ShiftClosingRecord {
   actualCashIQD: number;
   differenceIQD: number;
   notes?: string | null;
+}
+
+export interface BankDepositRecord {
+  id: number;
+  branchId: number;
+  userId: number;
+  cashierName?: string;
+  depositDate: string;
+  periodStart: string;
+  periodEnd: string;
+  systemSalesCashIQD: number;
+  systemExpensesIQD: number;
+  systemRefundsIQD: number;
+  netSystemCashIQD: number;
+  amountHandedIQD: number;
+  remainingInSafeIQD: number;
+  bankName: string;
+  collectorName: string;
+  collectorPhone?: string | null;
+  receiptRef?: string | null;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface BankDepositInput {
+  branchId: number;
+  periodStart: string;
+  periodEnd: string;
+  systemSalesCashIQD: number;
+  systemExpensesIQD: number;
+  systemRefundsIQD: number;
+  netSystemCashIQD: number;
+  amountHandedIQD: number;
+  remainingInSafeIQD: number;
+  bankName: string;
+  collectorName: string;
+  collectorPhone?: string | null;
+  receiptRef?: string | null;
+  notes?: string | null;
+}
+
+export interface BankDepositUpdateInput {
+  amountHandedIQD: number;
+  bankName: string;
+  collectorName: string;
+  collectorPhone?: string | null;
+  receiptRef?: string | null;
+  notes?: string | null;
+}
+
+export interface BankReconciliationSummary {
+  branchId: number;
+  periodStart: string;
+  periodEnd: string;
+  cashSalesIQD: number;
+  mixedSalesCashIQD: number;
+  totalCashSalesIQD: number;
+  cardSalesIQD: number;
+  cashRefundsIQD: number;
+  cashExpensesIQD: number;
+  netSystemCashIQD: number;
+  salesCount: number;
+  expensesCount: number;
+  returnsCount: number;
+  lastDepositDate: string | null;
 }
 

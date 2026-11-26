@@ -78,10 +78,10 @@
   color: var(--text-primary);
 }
 .Reports-tab--active {
-  background: #6366f1;
+  background: var(--accent-primary);
   color: #ffffff !important;
   font-weight: 600;
-  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 2px 10px var(--accent-glow, rgba(20, 184, 166, 0.3));
 }
 
 /* ─── Quick Filters ──────────────────────────────────────────────── */
@@ -105,9 +105,9 @@
   transition: all 0.2s;
 }
 .Reports-quickFilters button:hover {
-  border-color: #6366f1;
-  color: #6366f1;
-  background: rgba(99, 102, 241, 0.06);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--accent-glow, rgba(20, 184, 166, 0.08));
 }
 
 /* ─── Date/Season Filters ────────────────────────────────────────── */
@@ -161,8 +161,8 @@
 .Reports-filters input:focus,
 .Reports-filters select:focus {
   outline: none;
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow, rgba(20, 184, 166, 0.15));
 }
 .Reports-button {
   display: inline-flex;
@@ -171,17 +171,18 @@
   border: none;
   border-radius: 0.6rem;
   padding: 0.6rem 1.4rem;
-  background: #6366f1;
+  background: var(--accent-primary);
   color: white;
   font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.2s;
+  box-shadow: 0 2px 8px var(--accent-glow, rgba(20, 184, 166, 0.25));
 }
 .Reports-button:hover {
-  background: #4f46e5;
+  filter: brightness(1.1);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 4px 14px var(--accent-glow, rgba(20, 184, 166, 0.35));
 }
 .Reports-button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
@@ -432,9 +433,9 @@
   gap: 0.3rem;
   padding: 0.2rem 0.55rem;
   border-radius: 2rem;
-  background: rgba(99, 102, 241, 0.08);
-  border: 1px solid rgba(99, 102, 241, 0.2);
-  color: #6366f1;
+  background: var(--accent-glow, rgba(20, 184, 166, 0.08));
+  border: 1px solid var(--accent-primary);
+  color: var(--accent-primary);
   font-size: 0.73rem;
   font-weight: 600;
 }
@@ -571,7 +572,7 @@
 }
 .Monthly-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6, #6366f1);
+  background: var(--accent-primary);
   border-radius: 3px;
   transition: width 0.4s ease;
 }

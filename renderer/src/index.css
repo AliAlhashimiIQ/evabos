@@ -18,8 +18,10 @@
   --border-light: rgba(255, 255, 255, 0.08); /* Secondary subtle dividers */
   --shadow: rgba(0, 0, 0, 0.55);
   --hover-bg: rgba(255, 255, 255, 0.08);
-  --accent-primary: #3b82f6;
-  --accent-glow: rgba(59, 130, 246, 0.35);
+  --accent-primary: #14b8a6;
+  --primary-color: #14b8a6;
+  --primary: #14b8a6;
+  --accent-glow: rgba(20, 184, 166, 0.35);
   color-scheme: dark;
 }
 
@@ -36,8 +38,10 @@
   --border-light: rgba(241, 245, 249, 0.95);
   --shadow: rgba(15, 23, 42, 0.06);
   --hover-bg: rgba(241, 245, 249, 0.85);
-  --accent-primary: #2563eb;
-  --accent-glow: rgba(37, 99, 235, 0.15);
+  --accent-primary: #0d9488;
+  --primary-color: #0d9488;
+  --primary: #0d9488;
+  --accent-glow: rgba(13, 148, 136, 0.2);
   color-scheme: light;
 }
 

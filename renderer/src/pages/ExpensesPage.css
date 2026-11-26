@@ -1,494 +1,1165 @@
 /* ============================================================
-   EXPENSES DASHBOARD PAGE REDESIGN
+   SANAD POS - EXPENSES & OUTFLOW COMMAND CENTER
+   Fintech Bento Architecture - Velvet Indigo & Radiant Teal
    ============================================================ */
 
 .ExpensesPage {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.5rem;
+  gap: 1.5rem;
+  padding: 1.75rem 2rem 2.5rem;
+  min-height: 100%;
+  animation: expensesFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Header Section */
+@keyframes expensesFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ------------------------------------------------------------
+   PAGE HEADER & TOP ACTION BAR
+   ------------------------------------------------------------ */
 .ExpensesPage-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 0.25rem;
+  gap: 1.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.ExpensesPage-titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ExpensesPage-titleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .ExpensesPage-header h1 {
-  font-size: 1.75rem;
+  font-size: 1.65rem;
   font-weight: 800;
   color: var(--text-primary);
   margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.ExpensesPage-countBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(20, 184, 166, 0.12);
+  color: var(--accent-primary, #0d9488);
+  border: 1px solid rgba(20, 184, 166, 0.25);
+  font-variant-numeric: tabular-nums;
 }
 
 .ExpensesPage-header p {
   font-size: 0.88rem;
   color: var(--text-secondary);
-  margin: 0.25rem 0 0;
+  margin: 0;
+  line-height: 1.4;
 }
 
 .ExpensesPage-headerActions {
   display: flex;
+  align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
 }
 
 .ExpensesPage-addBtn {
   border: none;
-  border-radius: 0.6rem;
-  padding: 0.65rem 1.25rem;
-  background: linear-gradient(135deg, #f97316, #f43f5e);
-  color: white;
-  font-weight: 600;
-  font-size: 0.88rem;
+  border-radius: 0.75rem;
+  padding: 0.7rem 1.4rem;
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(244, 63, 94, 0.2);
+  gap: 0.5rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .ExpensesPage-addBtn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 15px rgba(244, 63, 94, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.ExpensesPage-addBtn:active {
+  transform: translateY(0);
 }
 
 .ExpensesPage-exportBtn {
-  border: none;
-  border-radius: 0.6rem;
-  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 0.7rem 1.15rem;
   background: var(--bg-card);
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  transition: all 0.2s ease;
+  gap: 0.45rem;
+  transition: all 0.18s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 }
 
 .ExpensesPage-exportBtn:hover {
   background: var(--hover-bg);
+  border-color: rgba(20, 184, 166, 0.4);
+  color: var(--accent-primary, #0d9488);
+  transform: translateY(-1px);
 }
 
-/* Alert */
+/* Alert Notification */
 .ExpensesPage-alert {
   border-radius: 0.75rem;
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  border: 1px solid rgba(239, 68, 68, 0.35);
   background: rgba(239, 68, 68, 0.08);
   color: #ef4444;
-  padding: 0.8rem 1.25rem;
+  padding: 0.85rem 1.25rem;
   font-size: 0.88rem;
-  font-weight: 500;
+  font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 
-/* Summary Dashboard Cards Grid */
-.ExpensesPage-summary {
+/* ------------------------------------------------------------
+   BENTO KPI SUMMARY GRID (NO TACKY COLORED SIDE-BORDERS!)
+   ------------------------------------------------------------ */
+.ExpensesPage-bentoGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.25rem;
 }
 
-@media (max-width: 768px) {
-  .ExpensesPage-summary {
+@media (max-width: 960px) {
+  .ExpensesPage-bentoGrid {
     grid-template-columns: 1fr;
   }
 }
 
-.ExpensesPage-summaryCard {
+.ExpensesPage-bentoCard {
+  position: relative;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 1rem;
-  padding: 1.25rem;
+  border-radius: 1.1rem;
+  padding: 1.35rem 1.45rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  border-inline-start: 4px solid var(--border-color);
-  align-items: flex-start; /* Align contents to start (right in RTL) */
-  text-align: start;
+  gap: 0.85rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
 }
 
-.ExpensesPage-summaryCard--spent {
-  border-inline-start-color: #ef4444;
+.ExpensesPage-bentoCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+  border-color: rgba(20, 184, 166, 0.3);
 }
 
-.ExpensesPage-summaryCard--count {
-  border-inline-start-color: #3b82f6;
+/* Top bar inside card */
+.ExpensesPage-bentoTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
 }
 
-.ExpensesPage-summaryCard--top {
-  border-inline-start-color: #f59e0b;
-}
-
-.ExpensesPage-summaryCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
-}
-
-.ExpensesPage-summaryCard-label {
+.ExpensesPage-bentoLabel {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.78rem;
+  gap: 0.6rem;
+}
+
+.ExpensesPage-bentoIcon {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.ExpensesPage-bentoCard:hover .ExpensesPage-bentoIcon {
+  transform: scale(1.08);
+}
+
+/* Icon Variants */
+.ExpensesPage-bentoIcon--spent {
+  background: rgba(244, 63, 94, 0.12);
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.22);
+}
+
+.ExpensesPage-bentoIcon--count {
+  background: rgba(20, 184, 166, 0.12);
+  color: #0d9488;
+  border: 1px solid rgba(20, 184, 166, 0.22);
+}
+
+.ExpensesPage-bentoIcon--top {
+  background: rgba(99, 102, 241, 0.12);
+  color: #6366f1;
+  border: 1px solid rgba(99, 102, 241, 0.22);
+}
+
+.ExpensesPage-bentoTitle {
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  width: 100%;
 }
 
-.ExpensesPage-summaryCard strong {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  line-height: 1.2;
+.ExpensesPage-bentoBadge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
 }
 
-.ExpensesPage-summaryCard--spent strong {
-  color: #ef4444; /* red/rose spent outflow */
-}
-
-/* Category Splitting Layout */
-.ExpensesPage-summaryCard-valueGroup {
+/* Bento Value Body */
+.ExpensesPage-bentoValue {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  overflow: hidden;
-  align-items: flex-start;
-  text-align: start;
+  gap: 0.2rem;
+}
+
+.ExpensesPage-bentoMainNumber {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.ExpensesPage-bentoMainNumber--outflow {
+  color: #f43f5e;
+}
+
+.ExpensesPage-bentoFooter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--border-light);
+}
+
+.ExpensesPage-bentoFooter strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Category Progress Indicator */
+.ExpensesPage-topCategoryBar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
   width: 100%;
 }
 
-.ExpensesPage-summaryCard-categoryName {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  white-space: nowrap;
+.ExpensesPage-topCategoryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+}
+
+.ExpensesPage-topCategoryTrack {
+  height: 6px;
+  background: var(--bg-secondary);
+  border-radius: 9999px;
   overflow: hidden;
-  text-overflow: ellipsis;
-  display: block;
+  width: 100%;
 }
 
-.ExpensesPage-summaryCard-categoryAmount {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #f59e0b;
+.ExpensesPage-topCategoryFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #6366f1 0%, #14b8a6 100%);
+  transition: width 0.4s ease;
 }
 
-/* Filters Section Card */
-.ExpensesPage-filtersSection {
+/* ------------------------------------------------------------
+   UNIFIED CONTROL & FILTER HUB (GLASS SURFACE)
+   ------------------------------------------------------------ */
+.ExpensesPage-filterDeck {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 1.1rem;
+  padding: 1.15rem 1.35rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  border-radius: 1rem;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: 1.25rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
 }
 
-.ExpensesPage-quickFilters {
+/* Quick Segmented Control Switcher */
+.ExpensesPage-segmentedSwitch {
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.35rem;
   flex-wrap: wrap;
-  padding-bottom: 0.85rem;
+  padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--border-light);
 }
 
-.ExpensesPage-quickFilters button {
-  border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
-  padding: 0.45rem 1rem;
+.ExpensesPage-segmentBtn {
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  padding: 0.45rem 0.95rem;
   background: var(--bg-secondary);
   color: var(--text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.ExpensesPage-quickFilters button:hover {
+.ExpensesPage-segmentBtn:hover {
   background: var(--hover-bg);
   color: var(--text-primary);
+  border-color: var(--border-color);
 }
 
-.ExpensesPage-quickFilters button.active {
-  background: #3b82f6;
+.ExpensesPage-segmentBtn.active {
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
   color: #ffffff;
-  border-color: #3b82f6;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(20, 184, 166, 0.28);
 }
 
-.ExpensesPage-filters {
+/* Second Row: Search, Category, Dates */
+.ExpensesPage-filterRow {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1.8fr;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+@media (max-width: 900px) {
+  .ExpensesPage-filterRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Search Box */
+.ExpensesPage-searchBox {
+  position: relative;
   display: flex;
-  gap: 1.25rem;
-  flex-wrap: wrap;
+  align-items: center;
 }
 
-.ExpensesPage-filters label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  flex: 1;
-  min-width: 160px;
-}
-
-.ExpensesPage-filters label span {
-  font-size: 0.8rem;
-  font-weight: 600;
+.ExpensesPage-searchIcon {
+  position: absolute;
+  inset-inline-start: 0.85rem;
   color: var(--text-secondary);
+  pointer-events: none;
 }
 
-.ExpensesPage-filters input,
-.ExpensesPage-filters select {
-  border-radius: 0.5rem;
-  border: 1.5px solid rgba(148, 163, 184, 0.2);
-  padding: 0.55rem 0.85rem;
+.ExpensesPage-searchInput {
+  width: 100%;
+  border-radius: 0.7rem;
+  border: 1.5px solid var(--border-color);
+  padding: 0.6rem 0.9rem;
+  padding-inline-start: 2.35rem;
+  padding-inline-end: 2rem;
   background: var(--bg-input);
   color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: all 0.18s ease;
 }
 
-.ExpensesPage-filters input:focus,
-.ExpensesPage-filters select:focus {
-  border-color: #3b82f6;
+.ExpensesPage-searchInput:focus {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
 }
 
-/* Collapsible Form Card */
-.ExpensesPage-formCard {
-  border-radius: 1rem;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  overflow: hidden;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
-}
-
-.ExpensesPage-formCard header {
-  padding: 1rem 1.25rem;
-  background: rgba(249, 115, 22, 0.06);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.ExpensesPage-formCard header h3 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
+.ExpensesPage-searchClear {
+  position: absolute;
+  inset-inline-end: 0.65rem;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.2rem;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
 }
 
-.ExpensesPage-formCard form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
-  padding: 1.25rem;
+.ExpensesPage-searchClear:hover {
+  color: var(--text-primary);
 }
 
-.ExpensesPage-formCard label {
+/* Category Filter Wrapper */
+.ExpensesPage-categoryFilterWrap {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
-.ExpensesPage-formCard label span {
-  font-size: 0.82rem;
-  font-weight: 600;
+.ExpensesPage-fieldLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
   color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
-.ExpensesPage-formCard input,
-.ExpensesPage-formCard select,
-.ExpensesPage-formCard textarea {
-  border-radius: 0.5rem;
-  border: 1.5px solid rgba(148, 163, 184, 0.2);
+.ExpensesPage-select {
+  width: 100%;
+  border-radius: 0.7rem;
+  border: 1.5px solid var(--border-color);
   padding: 0.6rem 0.85rem;
   background: var(--bg-input);
   color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.ExpensesPage-formCard input:focus,
-.ExpensesPage-formCard select:focus,
-.ExpensesPage-formCard textarea:focus {
-  border-color: #f97316;
-}
-
-.ExpensesPage-span {
-  grid-column: 1 / -1;
-}
-
-.ExpensesPage-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border-light);
-}
-
-.ExpensesPage-cancelBtn {
-  border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
-  padding: 0.6rem 1.25rem;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  font-weight: 600;
-  font-size: 0.88rem;
+  transition: all 0.18s ease;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
-.ExpensesPage-cancelBtn:hover {
-  background: var(--hover-bg);
+.ExpensesPage-select:focus {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
 }
 
-/* Expenses Table List Card */
-.ExpensesPage-list {
-  border-radius: 1rem;
+/* Date Range Pair */
+.ExpensesPage-dateRangeWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ExpensesPage-dateInputs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ExpensesPage-dateInput {
+  flex: 1;
+  border-radius: 0.7rem;
+  border: 1.5px solid var(--border-color);
+  padding: 0.55rem 0.75rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  outline: none;
+  transition: all 0.18s ease;
+  font-family: inherit;
+}
+
+.ExpensesPage-dateInput:focus {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.ExpensesPage-dateSep {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------
+   EXPENSES LEDGER TABLE CARD
+   ------------------------------------------------------------ */
+.ExpensesPage-tableCard {
+  border-radius: 1.1rem;
   border: 1px solid var(--border-color);
   background: var(--bg-card);
   overflow: hidden;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
 }
 
-.ExpensesPage-list header {
-  padding: 1rem 1.25rem;
+.ExpensesPage-tableHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 1.45rem;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
-.ExpensesPage-list header h3 {
+.ExpensesPage-tableTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ExpensesPage-tableHeader h3 {
   margin: 0;
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.ExpensesPage-list table {
+.ExpensesPage-tableTotalPill {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background: rgba(244, 63, 94, 0.1);
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ExpensesPage-tableWrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.ExpensesPage-table {
   width: 100%;
   border-collapse: collapse;
+  text-align: start;
 }
 
-.ExpensesPage-list th {
-  padding: 0.85rem 1.25rem;
-  text-align: start; /* FIXED RTL ALIGNMENT BUG! Flow matches direction */
-  font-size: 0.75rem;
+.ExpensesPage-table th {
+  padding: 0.95rem 1.35rem;
+  text-align: start;
+  font-size: 0.74rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--text-secondary);
-  font-weight: 700;
-  border-bottom: 1.5px solid var(--border-color);
+  font-weight: 800;
+  border-bottom: 1px solid var(--border-color);
   background: var(--bg-secondary);
+  white-space: nowrap;
 }
 
-.ExpensesPage-list td {
-  padding: 0.85rem 1.25rem;
+.ExpensesPage-table td {
+  padding: 1rem 1.35rem;
   border-bottom: 1px solid var(--border-light);
   font-size: 0.88rem;
   color: var(--text-primary);
   vertical-align: middle;
+  transition: background 0.15s ease;
 }
 
-.ExpensesPage-list tbody tr:hover {
+.ExpensesPage-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.ExpensesPage-table tbody tr:hover td {
   background: var(--hover-bg);
 }
 
-.ExpensesPage-list tbody tr:last-child td {
+.ExpensesPage-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-/* Category Capsules */
-.ExpensesPage-categoryBadge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  background: rgba(99, 102, 241, 0.1);
-  color: #818cf8;
-  border: 1px solid rgba(99, 102, 241, 0.2);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-/* Amount (cash outflow) */
-.ExpensesPage-amount {
-  font-weight: 700;
-  color: #ef4444; /* red outflow text color */
+/* Table Column Details - Bold Prominent Date */
+.ExpensesPage-dateCell {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
-/* Note Details text */
-.ExpensesPage-note {
-  max-width: 240px;
+.ExpensesPage-dateCell span {
+  font-weight: 800;
+}
+
+.ExpensesPage-dateIcon {
+  color: var(--accent-primary, #0d9488);
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+/* Unified, Cohesive Category Badge (Single clean style for all rows) */
+.ExpensesPage-categoryBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.88rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: all 0.15s ease;
+}
+
+.ExpensesPage-categoryBadge:hover {
+  border-color: rgba(20, 184, 166, 0.4);
+  color: var(--accent-primary, #0d9488);
+  transform: translateY(-1px);
+}
+
+/* Outflow Amount Styling */
+.ExpensesPage-amountCell {
+  font-weight: 800;
+  color: #f43f5e;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.ExpensesPage-noteCell {
+  max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-secondary);
+  font-size: 0.85rem;
 }
 
-/* Circular Delete Row Button */
 .ExpensesPage-deleteBtn {
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
-  color: rgba(239, 68, 68, 0.6);
+  color: rgba(244, 63, 94, 0.6);
   cursor: pointer;
-  padding: 0.35rem;
-  border-radius: 50%;
+  padding: 0.4rem;
+  border-radius: 0.55rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
-  width: 2.2rem;
-  height: 2.2rem;
+  transition: all 0.18s ease;
+  width: 2.1rem;
+  height: 2.1rem;
 }
 
 .ExpensesPage-deleteBtn:hover {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.25);
+  color: #f43f5e;
+  transform: scale(1.08);
 }
 
-/* Empty View State */
-.ExpensesPage-empty {
+/* Empty State */
+.ExpensesPage-emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
   text-align: center;
-  padding: 3rem 1.5rem;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+  gap: 1rem;
 }
 
-/* Responsive grid adjustments */
+.ExpensesPage-emptyIconWrap {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: rgba(20, 184, 166, 0.08);
+  border: 1.5px dashed rgba(20, 184, 166, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary, #0d9488);
+}
+
+.ExpensesPage-emptyState h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.ExpensesPage-emptyState p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  max-width: 320px;
+}
+
+/* ------------------------------------------------------------
+   MODAL DIALOG - SANAD EXPENSE VOUCHER
+   ------------------------------------------------------------ */
+.ExpensesModal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: modalOverlayFade 0.2s ease;
+}
+
+@keyframes modalOverlayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ExpensesModal-container {
+  width: 100%;
+  max-width: 560px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 1.35rem;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.ExpensesModal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.35rem 1.65rem;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+}
+
+.ExpensesModal-titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ExpensesModal-iconBadge {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(13, 148, 136, 0.2));
+  color: var(--accent-primary, #0d9488);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(20, 184, 166, 0.3);
+}
+
+.ExpensesModal-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.ExpensesModal-header p {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.ExpensesModal-closeBtn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.45rem;
+  border-radius: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.16s ease;
+}
+
+.ExpensesModal-closeBtn:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+/* Modal Form Body */
+.ExpensesModal-form {
+  padding: 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Hero Amount Input */
+.ExpensesModal-amountBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  transition: border-color 0.18s ease;
+}
+
+.ExpensesModal-amountBox:focus-within {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.ExpensesModal-amountLabel {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ExpensesModal-amountInputRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ExpensesModal-amountInputRow input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+}
+
+.ExpensesModal-currencyUnit {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--accent-primary, #0d9488);
+  background: rgba(20, 184, 166, 0.12);
+  padding: 0.35rem 0.85rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(20, 184, 166, 0.25);
+}
+
+/* Global removal of ugly number spin stepper arrows */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Quick Category Selector Chips (Clean, Refined) */
+.ExpensesModal-quickCategories {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ExpensesModal-chipsWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ExpensesModal-chip {
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  padding: 0.38rem 0.82rem;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.ExpensesModal-chip:hover {
+  background: var(--hover-bg);
+  border-color: rgba(20, 184, 166, 0.35);
+  color: var(--text-primary);
+}
+
+.ExpensesModal-chip.active {
+  background: rgba(20, 184, 166, 0.12);
+  border-color: var(--accent-primary, #0d9488);
+  color: var(--accent-primary, #0d9488);
+  font-weight: 700;
+}
+
+/* Form Grid for Category & Date */
+.ExpensesModal-gridRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 500px) {
+  .ExpensesModal-gridRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ExpensesModal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* Custom Category Combobox (Bespoke UI, NO UGLY BLACK DATALIST!) */
+.ExpensesModal-combobox {
+  position: relative;
+  width: 100%;
+}
+
+.ExpensesModal-comboboxInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ExpensesModal-comboboxInput {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1.5px solid var(--border-color);
+  padding: 0.65rem 0.95rem;
+  padding-inline-end: 2.2rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  outline: none;
+  transition: all 0.18s ease;
+  font-family: inherit;
+}
+
+.ExpensesModal-comboboxInput:focus {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.ExpensesModal-comboboxToggle {
+  position: absolute;
+  inset-inline-end: 0.55rem;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.ExpensesModal-comboboxToggle:hover {
+  color: var(--text-primary);
+  background: var(--hover-bg);
+}
+
+.ExpensesModal-dropdownMenu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 0.85rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+  max-height: 210px;
+  overflow-y: auto;
+  z-index: 100;
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  animation: dropdownPop 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdownPop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ExpensesModal-dropdownItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.ExpensesModal-dropdownItem:hover {
+  background: var(--hover-bg);
+  color: var(--accent-primary, #0d9488);
+}
+
+.ExpensesModal-dropdownItem.selected {
+  background: rgba(20, 184, 166, 0.1);
+  color: var(--accent-primary, #0d9488);
+  font-weight: 700;
+}
+
+.ExpensesModal-newItem {
+  border-top: 1px dashed var(--border-light);
+  margin-top: 0.2rem;
+  padding-top: 0.55rem;
+  color: var(--accent-primary, #0d9488);
+  font-weight: 700;
+}
+
+.ExpensesModal-input,
+.ExpensesModal-textarea {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1.5px solid var(--border-color);
+  padding: 0.65rem 0.95rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  outline: none;
+  transition: all 0.18s ease;
+  font-family: inherit;
+}
+
+.ExpensesModal-input:focus,
+.ExpensesModal-textarea:focus {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.ExpensesModal-textarea {
+  resize: vertical;
+  min-height: 75px;
+}
+
+/* Modal Actions */
+.ExpensesModal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.85rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.ExpensesModal-cancelBtn {
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 0.7rem 1.35rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ExpensesModal-cancelBtn:hover {
+  background: var(--hover-bg);
+}
+
+.ExpensesModal-submitBtn {
+  border: none;
+  border-radius: 0.75rem;
+  padding: 0.7rem 1.6rem;
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.32);
+}
+
+.ExpensesModal-submitBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.45);
+}
+
+.ExpensesModal-submitBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------
+   RESPONSIVE DESIGN ADJUSTMENTS
+   ------------------------------------------------------------ */
 @media (max-width: 640px) {
+  .ExpensesPage {
+    padding: 1.25rem 1rem;
+    gap: 1.25rem;
+  }
+
   .ExpensesPage-header {
     flex-direction: column;
-    text-align: center;
+    align-items: stretch;
   }
 
   .ExpensesPage-headerActions {
     width: 100%;
-    justify-content: center;
   }
 
-  .ExpensesPage-quickFilters {
+  .ExpensesPage-addBtn,
+  .ExpensesPage-exportBtn {
+    flex: 1;
     justify-content: center;
   }
 }

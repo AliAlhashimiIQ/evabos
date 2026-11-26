@@ -143,7 +143,7 @@ body {
 </style>
 </head>
 <body>
-<div class="store-name">Madar Store</div>
+<div class="store-name">متجر سَنَد</div>
 <div class="voucher-title">قسيمة خصم</div>
 <div class="customer-name">${customerName ? `العميل: <strong>${customerName}</strong>` : 'لحامل هذه القسيمة'}</div>
 <div class="discount">${discount}% خصم</div>

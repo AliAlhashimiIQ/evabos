@@ -20,6 +20,8 @@ import type {
   BranchUpdateInput,
   OnlineOrderInput,
   EmployeeInput,
+  BankDepositInput,
+  BankDepositUpdateInput,
 } from './db/types';
 
 // Expose protected methods that allow the renderer process to use
@@ -216,7 +218,7 @@ contextBridge.exposeInMainWorld('evaApi', {
     getCurrentUser: (token: string) => ipcRenderer.invoke('auth:getCurrentUser', token),
     getPosLockStatus: () => ipcRenderer.invoke('auth:getPosLockStatus'),
     lockPos: (token: string) => ipcRenderer.invoke('auth:lockPos', token),
-    unlockPos: (token: string) => ipcRenderer.invoke('auth:unlockPos', token),
+    unlockPos: (token: string, password?: string) => ipcRenderer.invoke('auth:unlockPos', token, password),
     getActivityLogs: (token: string, limit?: number) => ipcRenderer.invoke('auth:getActivityLogs', token, limit),
     changePassword: (token: string, currentPassword: string, newPassword: string) =>
       ipcRenderer.invoke('auth:changePassword', token, currentPassword, newPassword),
@@ -254,6 +256,20 @@ contextBridge.exposeInMainWorld('evaApi', {
         ipcRenderer.removeListener('companion:barcode-scanned', listener);
       };
     },
+  },
+  bankDeposits: {
+    getSummary: (token: string, branchId?: number, customStart?: string, customEnd?: string) =>
+      ipcRenderer.invoke('bankDeposits:getSummary', token, branchId, customStart, customEnd),
+    create: (token: string, payload: BankDepositInput) =>
+      ipcRenderer.invoke('bankDeposits:create', token, payload),
+    list: (token: string, branchId?: number, startDate?: string, endDate?: string) =>
+      ipcRenderer.invoke('bankDeposits:list', token, branchId, startDate, endDate),
+    getById: (token: string, id: number) =>
+      ipcRenderer.invoke('bankDeposits:getById', token, id),
+    update: (token: string, id: number, payload: BankDepositUpdateInput) =>
+      ipcRenderer.invoke('bankDeposits:update', token, id, payload),
+    delete: (token: string, id: number) =>
+      ipcRenderer.invoke('bankDeposits:delete', token, id),
   },
 });
 

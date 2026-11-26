@@ -1,0 +1,1220 @@
+/* ============================================================
+   SANAD POS - CASH SETTLEMENT / المحصل PAGE
+   Matching ExpensesPage design language
+   ============================================================ */
+
+.CashSettlementPage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.75rem 2rem 2.5rem;
+  min-height: 100%;
+  animation: csFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes csFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ------------------------------------------------------------
+   PAGE HEADER & TOP ACTION BAR
+   ------------------------------------------------------------ */
+.CSPage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.CSPage-titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.CSPage-titleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.CSPage-header h1 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.CSPage-countBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(20, 184, 166, 0.12);
+  color: var(--accent-primary, #0d9488);
+  border: 1px solid rgba(20, 184, 166, 0.25);
+  font-variant-numeric: tabular-nums;
+}
+
+.CSPage-header p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.CSPage-headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Tab Controls */
+.CSPage-tabControls {
+  display: flex;
+  background: var(--bg-card, #1e293b);
+  border: 1px solid var(--border-color);
+  padding: 4px;
+  border-radius: 0.75rem;
+  gap: 4px;
+}
+
+.CSPage-tabBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.CSPage-tabBtn:hover {
+  color: var(--text-primary);
+}
+
+.CSPage-tabBtn.active {
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(20, 184, 166, 0.28);
+}
+
+.CSPage-countPill {
+  font-size: 0.7rem;
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+  padding: 2px 7px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.CSPage-exportBtn {
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 0.55rem 1rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.18s ease;
+}
+
+.CSPage-exportBtn:hover:not(:disabled) {
+  background: var(--hover-bg);
+  border-color: rgba(20, 184, 166, 0.4);
+  color: var(--accent-primary, #0d9488);
+  transform: translateY(-1px);
+}
+
+.CSPage-exportBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Content */
+.CSPage-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+/* ------------------------------------------------------------
+   BENTO KPI GRID (Matching ExpensesPage)
+   ------------------------------------------------------------ */
+.CSPage-bentoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+@media (max-width: 960px) {
+  .CSPage-bentoGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.CSPage-bentoCard {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 1.1rem;
+  padding: 1.35rem 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.CSPage-bentoCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+  border-color: rgba(20, 184, 166, 0.3);
+}
+
+.CSPage-bentoCard--highlight {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.08) 0%, rgba(13, 148, 136, 0.02) 100%);
+  border-color: rgba(20, 184, 166, 0.3);
+}
+
+.CSPage-bentoTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.CSPage-bentoLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.CSPage-bentoIcon {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.CSPage-bentoCard:hover .CSPage-bentoIcon {
+  transform: scale(1.08);
+}
+
+.CSPage-bentoIcon--sales {
+  background: rgba(20, 184, 166, 0.12);
+  color: #0d9488;
+  border: 1px solid rgba(20, 184, 166, 0.22);
+}
+
+.CSPage-bentoIcon--expenses {
+  background: rgba(244, 63, 94, 0.12);
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.22);
+}
+
+.CSPage-bentoIcon--net {
+  background: rgba(99, 102, 241, 0.12);
+  color: #6366f1;
+  border: 1px solid rgba(99, 102, 241, 0.22);
+}
+
+.CSPage-bentoTitle {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.CSPage-bentoBadge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+
+.CSPage-bentoBadge--accent {
+  background: rgba(99, 102, 241, 0.12);
+  color: #6366f1;
+  border-color: rgba(99, 102, 241, 0.25);
+}
+
+.CSPage-bentoValue {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.CSPage-bentoMainNumber {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.CSPage-bentoMainNumber small {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent-primary, #0d9488);
+}
+
+.CSPage-bentoMainNumber--green {
+  color: #0d9488;
+}
+
+.CSPage-bentoMainNumber--red {
+  color: #f43f5e;
+}
+
+.CSPage-bentoFooter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--border-light);
+  flex-wrap: wrap;
+}
+
+.CSPage-bentoFooter strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------
+   FILTER DECK (Matching ExpensesPage)
+   ------------------------------------------------------------ */
+.CSPage-filterDeck {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 1.1rem;
+  padding: 1.15rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+.CSPage-segmentedSwitch {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.CSPage-segmentBtn {
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  padding: 0.45rem 0.95rem;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.CSPage-segmentBtn:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.CSPage-filterRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.CSPage-customRangeToggle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.CSPage-customRangeToggle label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.CSPage-dateInputs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.CSPage-dateField {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.CSPage-dateInput {
+  border-radius: 0.7rem;
+  border: 1.5px solid var(--border-color);
+  padding: 0.55rem 0.75rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  outline: none;
+  transition: all 0.18s ease;
+  font-family: inherit;
+}
+
+.CSPage-dateInput:focus {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.CSPage-dateSep {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.CSPage-refreshBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.7rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.CSPage-refreshBtn:hover:not(:disabled) {
+  border-color: rgba(20, 184, 166, 0.4);
+  color: var(--accent-primary, #0d9488);
+}
+
+.CSPage-refreshBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Period Info */
+.CSPage-periodInfo {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.CSPage-periodItem {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.CSPage-periodItem strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Search Box (Matching ExpensesPage) */
+.CSPage-searchBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 220px;
+}
+
+.CSPage-searchIcon {
+  position: absolute;
+  inset-inline-start: 0.85rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.CSPage-searchInput {
+  width: 100%;
+  border-radius: 0.7rem;
+  border: 1.5px solid var(--border-color);
+  padding: 0.6rem 0.9rem;
+  padding-inline-start: 2.35rem;
+  padding-inline-end: 2rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  outline: none;
+  transition: all 0.18s ease;
+}
+
+.CSPage-searchInput:focus {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.CSPage-searchClear {
+  position: absolute;
+  inset-inline-end: 0.65rem;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.CSPage-searchClear:hover {
+  color: var(--text-primary);
+}
+
+/* ------------------------------------------------------------
+   FORM CARD (Settlement Form)
+   ------------------------------------------------------------ */
+.CSPage-formCard {
+  border-radius: 1.1rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.CSPage-formHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 1.45rem;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.CSPage-formTitleGroup h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.CSPage-fillBtn {
+  border: 1px solid var(--border-color);
+  border-radius: 0.65rem;
+  padding: 0.4rem 0.85rem;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.CSPage-fillBtn:hover {
+  border-color: rgba(20, 184, 166, 0.4);
+  color: var(--accent-primary, #0d9488);
+}
+
+.CSPage-form {
+  padding: 1.35rem 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* Alert */
+.CSPage-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.CSPage-alert--error {
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+}
+
+.CSPage-alert--success {
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+  color: #10b981;
+}
+
+/* Amount Box (Matching ExpensesModal-amountBox) */
+.CSPage-amountBox {
+  background: var(--bg-secondary);
+  border: 1.5px solid rgba(20, 184, 166, 0.35);
+  border-radius: 1rem;
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.CSPage-amountLabel {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-primary, #0d9488);
+}
+
+.CSPage-amountInputRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.CSPage-amountField {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 0.75rem 1rem;
+  border-radius: 0.7rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  outline: none;
+  transition: all 0.18s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.CSPage-amountField:focus {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.CSPage-currencyUnit {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.CSPage-tafqeetPreview {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-primary, #0d9488);
+  background: rgba(20, 184, 166, 0.08);
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
+/* Diff Banner */
+.CSPage-diffBanner {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.CSPage-diffBanner .diff-content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.CSPage-diffBanner.balanced {
+  background: rgba(16, 185, 129, 0.08);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.CSPage-diffBanner.safe-left {
+  background: rgba(245, 158, 11, 0.08);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.CSPage-diffBanner.shortage {
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* Fields */
+.CSPage-fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.CSPage-fieldLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.CSPage-input {
+  width: 100%;
+  border-radius: 0.7rem;
+  border: 1.5px solid var(--border-color);
+  padding: 0.6rem 0.85rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  outline: none;
+  transition: all 0.18s ease;
+}
+
+.CSPage-input:focus,
+.CSPage-textarea:focus {
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.CSPage-input--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.CSPage-twoCols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 700px) {
+  .CSPage-twoCols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.CSPage-textarea {
+  width: 100%;
+  border-radius: 0.7rem;
+  border: 1.5px solid var(--border-color);
+  padding: 0.6rem 0.85rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  transition: all 0.18s ease;
+}
+
+/* Submit Button (Matching ExpensesPage-addBtn) */
+.CSPage-submitBtn {
+  border: none;
+  border-radius: 0.75rem;
+  padding: 0.85rem 1.4rem;
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  width: 100%;
+}
+
+.CSPage-submitBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.CSPage-submitBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ------------------------------------------------------------
+   TABLE CARD (Matching ExpensesPage)
+   ------------------------------------------------------------ */
+.CSPage-tableCard {
+  border-radius: 1.1rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.CSPage-tableHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 1.45rem;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.CSPage-tableTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.CSPage-tableHeader h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.CSPage-tableTotalPill {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background: rgba(20, 184, 166, 0.1);
+  color: var(--accent-primary, #0d9488);
+  border: 1px solid rgba(20, 184, 166, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+
+.CSPage-tableWrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.CSPage-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.CSPage-table th {
+  padding: 0.95rem 1.35rem;
+  text-align: start;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  font-weight: 800;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  white-space: nowrap;
+}
+
+.CSPage-table td {
+  padding: 1rem 1.35rem;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  vertical-align: middle;
+  transition: background 0.15s ease;
+}
+
+.CSPage-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.CSPage-table tbody tr:hover td {
+  background: var(--hover-bg);
+}
+
+.CSPage-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Badge ID */
+.CSPage-badgeId {
+  font-weight: 800;
+  background: rgba(20, 184, 166, 0.12);
+  color: var(--accent-primary, #0d9488);
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Date cells */
+.CSPage-dateMain {
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.CSPage-dateSub {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Number cells */
+.CSPage-numCell {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.CSPage-numCell--handed {
+  color: #0d9488;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+/* Status Pills */
+.CSPage-statusPill {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.CSPage-statusPill--balanced {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.CSPage-statusPill--surplus {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.CSPage-statusPill--shortage {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* Action Buttons */
+.CSPage-actionButtons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.CSPage-btnPrint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(20, 184, 166, 0.1);
+  color: var(--accent-primary, #0d9488);
+  border: 1px solid rgba(20, 184, 166, 0.25);
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.CSPage-btnPrint:hover {
+  background: rgba(20, 184, 166, 0.2);
+  border-color: rgba(20, 184, 166, 0.4);
+}
+
+.CSPage-btnDetail {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.55rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+}
+
+.CSPage-btnDetail:hover {
+  color: var(--text-primary);
+  border-color: rgba(20, 184, 166, 0.3);
+}
+
+.CSPage-btnDelete:hover {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.4);
+  background: rgba(220, 38, 38, 0.08);
+}
+
+/* Empty State (Matching ExpensesPage) */
+.CSPage-emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  gap: 1rem;
+  color: var(--text-secondary);
+}
+
+.CSPage-emptyIconWrap {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: rgba(20, 184, 166, 0.08);
+  border: 1.5px dashed rgba(20, 184, 166, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary, #0d9488);
+}
+
+.CSPage-emptyState h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.CSPage-emptyState p {
+  margin: 0;
+  font-size: 0.88rem;
+  max-width: 380px;
+}
+
+/* ------------------------------------------------------------
+   DETAIL MODAL
+   ------------------------------------------------------------ */
+.CSPage-detailOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+  padding: 1.5rem;
+  direction: rtl;
+  animation: modalOverlayFade 0.2s ease;
+}
+
+@keyframes modalOverlayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.CSPage-detailCard {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 1.35rem;
+  width: 100%;
+  max-width: 500px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+  animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.CSPage-detailCard .CSPage-detailBody {
+  overflow-y: auto;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.CSPage-detailHeader {
+  padding: 1.1rem 1.35rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-secondary);
+}
+
+.CSPage-detailHeader h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.CSPage-detailHeader button {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.3rem;
+  border-radius: 0.4rem;
+  display: flex;
+  transition: color 0.15s ease;
+}
+
+.CSPage-detailHeader button:hover {
+  color: var(--text-primary);
+}
+
+.CSPage-detailBody {
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.85rem;
+}
+
+.CSPage-detailRow {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 0.45rem;
+}
+
+.CSPage-detailRow span {
+  color: var(--text-secondary);
+}
+
+.CSPage-detailRow--total {
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.5rem 0;
+  font-size: 1rem;
+}
+
+.CSPage-detailRow .handed {
+  color: #0d9488;
+  font-size: 1.15rem;
+}
+
+.green { color: #0d9488 !important; }
+.red { color: #f43f5e !important; }
+
+.CSPage-detailTafqeet {
+  background: var(--bg-secondary);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-primary, #0d9488);
+  text-align: center;
+}
+
+.CSPage-detailNotes {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  color: #f59e0b;
+}
+
+.CSPage-detailNotes p {
+  margin: 0.25rem 0 0;
+}
+
+.CSPage-detailFooter {
+  padding: 1rem 1.35rem;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.CSPage-btnPrintBig {
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  color: #ffffff;
+  border: none;
+  padding: 0.55rem 1.15rem;
+  border-radius: 0.65rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.18s ease;
+  box-shadow: 0 3px 10px rgba(20, 184, 166, 0.25);
+}
+
+.CSPage-btnPrintBig:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px rgba(20, 184, 166, 0.35);
+}
+
+.CSPage-btnClose {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  padding: 0.55rem 1.15rem;
+  border-radius: 0.65rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.CSPage-btnClose:hover {
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}

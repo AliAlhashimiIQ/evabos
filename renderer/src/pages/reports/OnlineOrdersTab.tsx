@@ -24,6 +24,7 @@ const SOURCE_COLORS: Record<string, string> = {
   whatsapp: '#22c55e',
   tiktok: '#06b6d4',
   phone: '#3b82f6',
+  debt: '#f59e0b',
   other: '#8b5cf6',
 };
 
@@ -32,6 +33,7 @@ const SOURCE_ICONS: Record<string, JSX.Element> = {
   whatsapp: <MessageCircle size={15} style={{ color: '#22c55e' }} />,
   tiktok: <Globe size={15} style={{ color: '#06b6d4' }} />,
   phone: <Phone size={15} style={{ color: '#3b82f6' }} />,
+  debt: <DollarSign size={15} style={{ color: '#f59e0b' }} />,
   other: <Layers size={15} style={{ color: '#8b5cf6' }} />,
 };
 
@@ -40,6 +42,7 @@ const SOURCE_LABELS: Record<string, string> = {
   whatsapp: 'WhatsApp',
   tiktok: 'TikTok',
   phone: 'الهاتف / Phone',
+  debt: 'الديون / Debt',
   other: 'أخرى / Other',
 };
 

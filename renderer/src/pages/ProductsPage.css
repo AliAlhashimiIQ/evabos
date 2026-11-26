@@ -83,16 +83,16 @@
 
 .ProductsPage-btn:hover {
   background: var(--hover-bg);
-  border-color: var(--accent-primary, #6366f1);
-  color: var(--accent-primary, #6366f1);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
   transform: translateY(-1px);
 }
 
 .ProductsPage-btn.primary {
-  background: linear-gradient(135deg, var(--accent-primary, #6366f1), #4f46e5);
+  background: var(--accent-primary);
   color: white;
   border-color: transparent;
-  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 3px 10px var(--accent-glow);
 }
 
 .ProductsPage-btn.primary:hover {
@@ -182,28 +182,20 @@
 }
 
 .ProductsPage-filterRow {
-  display: grid;
-  grid-template-columns: 2fr 1.5fr 1fr 1fr auto auto;
-  gap: 0.85rem;
+  display: flex;
   align-items: center;
-}
-
-@media (max-width: 1100px) {
-  .ProductsPage-filterRow {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .ProductsPage-filterRow {
-    grid-template-columns: 1fr;
-  }
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
 .ProductsPage-searchBox {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 2 1 240px;
+  min-width: 200px;
+  height: 40px;
 }
 
 .ProductsPage-searchIcon {
@@ -220,15 +212,17 @@
 
 .ProductsPage-searchInput {
   width: 100%;
-  height: 38px;
+  height: 40px;
   padding: 0 2.5rem 0 0.85rem;
-  border-radius: 0.55rem;
-  border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  border-radius: 0.65rem;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-input, var(--bg-secondary));
   color: var(--text-primary);
   font-size: 0.88rem;
   font-weight: 500;
   box-sizing: border-box;
+  outline: none;
+  transition: all 0.18s ease;
 }
 
 [dir="ltr"] .ProductsPage-searchInput {
@@ -237,61 +231,144 @@
 
 .ProductsPage-searchInput:focus {
   outline: none;
-  border-color: var(--accent-primary, #6366f1);
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+/* Supplier Dropdown Wrapper to force identical height and radius */
+.ProductsPage-supplierWrap {
+  flex: 1.5 1 180px;
+  min-width: 160px;
+  height: 40px;
+}
+
+.ProductsPage-supplierWrap .Combobox-wrapper {
+  height: 40px;
+}
+
+.ProductsPage-supplierWrap .Combobox-input {
+  height: 40px !important;
+  padding: 0 0.85rem 0 2.2rem !important;
+  border-radius: 0.65rem !important;
+  border: 1.5px solid var(--border-color) !important;
+  background: var(--bg-input, var(--bg-secondary)) !important;
+  font-size: 0.88rem !important;
+  color: var(--text-primary) !important;
+  box-sizing: border-box !important;
+}
+
+[dir="rtl"] .ProductsPage-supplierWrap .Combobox-input {
+  padding: 0 2.2rem 0 0.85rem !important;
+}
+
+.ProductsPage-supplierWrap .Combobox-input:focus {
+  border-color: var(--accent-primary, #0d9488) !important;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15) !important;
+}
+
+/* Price Range Group */
+.ProductsPage-priceRange {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1.5 1 200px;
+  min-width: 180px;
+  height: 40px;
 }
 
 .ProductsPage-priceInput {
-  height: 38px;
+  flex: 1;
+  width: 100%;
+  height: 40px;
   padding: 0 0.75rem;
-  border-radius: 0.55rem;
-  border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  border-radius: 0.65rem;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-input, var(--bg-secondary));
   color: var(--text-primary);
   font-size: 0.88rem;
   font-weight: 500;
-  width: 100%;
   box-sizing: border-box;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  transition: all 0.18s ease;
 }
 
+.ProductsPage-priceInput:focus {
+  outline: none;
+  border-color: var(--accent-primary, #0d9488);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.ProductsPage-priceSep {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Deactivated Toggle Badge */
 .ProductsPage-toggleLabel {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
+  height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 0.65rem;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-input, var(--bg-secondary));
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.ProductsPage-toggleLabel:hover {
+  background: var(--hover-bg);
+  border-color: rgba(20, 184, 166, 0.35);
+  color: var(--text-primary);
+}
+
+.ProductsPage-toggleLabel.active {
+  background: rgba(20, 184, 166, 0.1);
+  border-color: var(--accent-primary, #0d9488);
+  color: var(--accent-primary, #0d9488);
 }
 
 .ProductsPage-toggleLabel input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--accent-primary, #6366f1);
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-primary, #0d9488);
   cursor: pointer;
+  margin: 0;
 }
 
+/* Clear Button */
 .ProductsPage-clearBtn {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  height: 38px;
-  padding: 0 0.85rem;
-  border-radius: 0.55rem;
-  border: 1px solid var(--border-color);
-  background: transparent;
+  height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 0.65rem;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-secondary);
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .ProductsPage-clearBtn:hover {
-  background: var(--hover-bg);
+  background: rgba(239, 68, 68, 0.1);
   color: #ef4444;
   border-color: rgba(239, 68, 68, 0.3);
 }
@@ -355,32 +432,55 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.25rem 1.5rem;
+  padding: 1.15rem 1.5rem;
   border-bottom: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  background: var(--bg-card);
+}
+
+.ProductsPage-modalHeaderTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ProductsPage-modalHeaderIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(20, 184, 166, 0.12);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .ProductsPage-modalHeader h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .ProductsPage-closeButton {
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  padding: 0.4rem;
-  border-radius: 0.45rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.15s ease;
+}
+
+.ProductsPage-closeButton:hover {
+  background: var(--hover-bg);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+  transform: rotate(90deg);
 }
 
 .ProductsPage-closeButton:hover {

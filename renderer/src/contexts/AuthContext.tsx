@@ -11,7 +11,7 @@ interface AuthContextType {
   refreshUser: () => Promise<void>;
   refreshPosLock: () => Promise<void>;
   lockPos: () => Promise<void>;
-  unlockPos: () => Promise<void>;
+  unlockPos: (password?: string) => Promise<void>;
   hasRole: (roles: Array<'admin' | 'manager' | 'cashier'>) => boolean;
 }
 
@@ -107,14 +107,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }): JSX.E
     }
   }, [token, refreshPosLock]);
 
-  const unlockPos = useCallback(async () => {
+  const unlockPos = useCallback(async (password?: string) => {
     if (!token || !window.evaApi) return;
-    try {
-      await window.evaApi.auth.unlockPos(token);
-      await refreshPosLock();
-    } catch (err) {
-      console.error('Failed to unlock POS:', err);
-    }
+    await window.evaApi.auth.unlockPos(token, password);
+    await refreshPosLock();
   }, [token, refreshPosLock]);
 
   const hasRole = useCallback(

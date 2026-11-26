@@ -198,12 +198,12 @@
 
 .LicenseInput input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 4px var(--accent-glow, rgba(20, 184, 166, 0.15));
 }
 
 .ActivateButton {
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  background: var(--accent-primary);
   color: #fff;
   border: none;
   padding: 1.25rem;
@@ -212,12 +212,13 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 10px 15px -3px var(--accent-glow, rgba(20, 184, 166, 0.3));
 }
 
 .ActivateButton:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 20px 25px -5px rgba(37, 99, 235, 0.4);
+  filter: brightness(1.1);
+  box-shadow: 0 20px 25px -5px var(--accent-glow, rgba(20, 184, 166, 0.4));
 }
 
 .ActivateButton:active:not(:disabled) {

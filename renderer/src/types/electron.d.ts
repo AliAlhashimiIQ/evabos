@@ -540,13 +540,21 @@ export interface EvaApi {
     close: (token: string, payload: ShiftCloseInput) => Promise<ShiftClosingRecord>;
     list: (token: string, branchId?: number) => Promise<ShiftClosingRecord[]>;
   };
+  bankDeposits: {
+    getSummary: (token: string, branchId?: number, customStart?: string, customEnd?: string) => Promise<BankReconciliationSummary>;
+    create: (token: string, payload: BankDepositInput) => Promise<BankDepositRecord>;
+    list: (token: string, branchId?: number, startDate?: string, endDate?: string) => Promise<BankDepositRecord[]>;
+    getById: (token: string, id: number) => Promise<BankDepositRecord | null>;
+    update: (token: string, id: number, payload: BankDepositUpdateInput) => Promise<BankDepositRecord>;
+    delete: (token: string, id: number) => Promise<{ success: boolean }>;
+  };
   auth: {
     login: (username: string, password: string) => Promise<LoginResponse | null>;
     logout: (token: string) => Promise<boolean>;
     getCurrentUser: (token: string) => Promise<CurrentUser | null>;
     getPosLockStatus: () => Promise<PosLockStatus>;
     lockPos: (token: string) => Promise<PosLockStatus>;
-    unlockPos: (token: string) => Promise<PosLockStatus>;
+    unlockPos: (token: string, password?: string) => Promise<PosLockStatus>;
     getActivityLogs: (token: string, limit?: number) => Promise<ActivityLogEntry[]>;
     changePassword: (token: string, currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
   };
@@ -748,7 +756,7 @@ export interface ActivityLogEntry {
 // ─── Online Orders ─────────────────────────────────────────────────────────────
 
 export type OnlineOrderStatus = 'pending' | 'confirmed' | 'rejected';
-export type OnlineOrderSource = 'instagram' | 'tiktok' | 'whatsapp' | 'phone' | 'other';
+export type OnlineOrderSource = 'instagram' | 'tiktok' | 'whatsapp' | 'phone' | 'other' | 'debt';
 
 export interface OnlineOrderItem {
   id: number;
@@ -980,6 +988,71 @@ export interface ShiftClosingRecord {
   actualCashIQD: number;
   differenceIQD: number;
   notes?: string | null;
+}
+
+export interface BankDepositRecord {
+  id: number;
+  branchId: number;
+  userId: number;
+  cashierName?: string;
+  depositDate: string;
+  periodStart: string;
+  periodEnd: string;
+  systemSalesCashIQD: number;
+  systemExpensesIQD: number;
+  systemRefundsIQD: number;
+  netSystemCashIQD: number;
+  amountHandedIQD: number;
+  remainingInSafeIQD: number;
+  bankName: string;
+  collectorName: string;
+  collectorPhone?: string | null;
+  receiptRef?: string | null;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface BankDepositInput {
+  branchId: number;
+  periodStart: string;
+  periodEnd: string;
+  systemSalesCashIQD: number;
+  systemExpensesIQD: number;
+  systemRefundsIQD: number;
+  netSystemCashIQD: number;
+  amountHandedIQD: number;
+  remainingInSafeIQD: number;
+  bankName: string;
+  collectorName: string;
+  collectorPhone?: string | null;
+  receiptRef?: string | null;
+  notes?: string | null;
+}
+
+export interface BankDepositUpdateInput {
+  amountHandedIQD: number;
+  bankName: string;
+  collectorName: string;
+  collectorPhone?: string | null;
+  receiptRef?: string | null;
+  notes?: string | null;
+}
+
+export interface BankReconciliationSummary {
+  branchId: number;
+  periodStart: string;
+  periodEnd: string;
+  cashSalesIQD: number;
+  mixedSalesCashIQD: number;
+  totalCashSalesIQD: number;
+  cardSalesIQD: number;
+  cashRefundsIQD: number;
+  cashExpensesIQD: number;
+  netSystemCashIQD: number;
+  salesCount: number;
+  expensesCount: number;
+  returnsCount: number;
+  lastDepositDate: string | null;
 }
 
 export interface ElectronAPI {

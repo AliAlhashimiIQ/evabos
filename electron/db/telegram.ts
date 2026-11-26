@@ -94,7 +94,36 @@ export const REPORT_INLINE_KEYBOARD = {
 };
 
 /**
- * Send an HTML formatted text message to the configured Telegram chat
+ * Parse comma, semicolon, space, or newline-separated chat IDs
+ * Supports multiple IDs, negative group IDs (e.g. -100123456789), and @channel usernames
+ * Example: "123456789, 987654321, -1001234567890" -> ["123456789", "987654321", "-1001234567890"]
+ */
+export function parseChatIds(rawChatId: string): string[] {
+  if (!rawChatId) return [];
+  return rawChatId
+    .split(/[,;\s\n\r]+/)
+    .map((id) => id.trim())
+    .filter((id) => id.length > 0 && (/^-?\d+$/.test(id) || /^@[a-zA-Z0-9_]{4,}$/.test(id)));
+}
+
+/**
+ * Checks whether an incoming chat ID is in the configured list of allowed chat IDs
+ */
+export function isChatIdAuthorized(incomingChatId: string | number, configuredChatId: string): boolean {
+  if (!configuredChatId || !configuredChatId.trim()) {
+    return true; // No restriction configured yet
+  }
+  const allowed = parseChatIds(configuredChatId);
+  if (allowed.length === 0) {
+    return true;
+  }
+  const inc = String(incomingChatId).trim().toLowerCase();
+  return allowed.some((a) => a.toLowerCase() === inc);
+}
+
+/**
+ * Send an HTML formatted text message to the configured Telegram chat(s)
+ * Automatically distributes to all comma-separated Chat IDs / Groups configured in settings
  */
 export async function sendTelegramMessage(
   text: string,
@@ -105,61 +134,89 @@ export async function sendTelegramMessage(
   try {
     const settings = await getTelegramSettings();
     const token = overrideSettings?.botToken || settings.botToken;
-    const chatId = overrideSettings?.chatId || settings.chatId;
 
-    if (!token || !chatId) {
-      log.warn('[telegram] Cannot send: botToken or chatId is missing in DB settings');
-      return { success: false, error: 'Telegram Bot Token or Chat ID is missing.' };
+    if (!token) {
+      log.warn('[telegram] Cannot send: botToken is missing');
+      return { success: false, error: 'Telegram Bot Token is missing.' };
     }
 
-    const payload: Record<string, unknown> = {
-      chat_id: chatId,
-      text,
-      parse_mode: parseMode,
-    };
-    if (replyMarkup) {
-      payload.reply_markup = replyMarkup;
+    const targetChatIds = overrideSettings?.chatId
+      ? [overrideSettings.chatId.trim()]
+      : parseChatIds(settings.chatId);
+
+    if (targetChatIds.length === 0) {
+      log.warn('[telegram] Cannot send: chatId is missing in DB settings');
+      return { success: false, error: 'Telegram Chat ID is missing.' };
     }
 
-    const url = `https://api.telegram.org/bot${token}/sendMessage`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    let atLeastOneSuccess = false;
+    let lastError: string | undefined;
+    let firstMessageId: number | undefined;
 
-    const data = (await response.json()) as { ok: boolean; result?: { message_id: number }; description?: string };
-    if (!data.ok) {
-      log.error('[telegram] API error sending message:', data.description);
-
-      // Fallback: If Telegram failed due to entity HTML parsing error, strip HTML and resend as plain text
-      if (parseMode === 'HTML') {
-        log.warn('[telegram] Retrying message without HTML tags due to parsing error...');
-        const plainText = text.replace(/<[^>]*>/g, '');
-        const fallbackPayload: Record<string, unknown> = {
+    for (const chatId of targetChatIds) {
+      try {
+        const payload: Record<string, unknown> = {
           chat_id: chatId,
-          text: plainText,
+          text,
+          parse_mode: parseMode,
         };
         if (replyMarkup) {
-          fallbackPayload.reply_markup = replyMarkup;
+          payload.reply_markup = replyMarkup;
         }
-        const retryRes = await fetch(url, {
+
+        const url = `https://api.telegram.org/bot${token}/sendMessage`;
+        const response = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(fallbackPayload),
+          body: JSON.stringify(payload),
         });
-        const retryData = (await retryRes.json()) as { ok: boolean; result?: { message_id: number }; description?: string };
-        if (retryData.ok) {
-          log.info('[telegram] Fallback plain text message sent successfully.');
-          return { success: true, messageId: retryData.result?.message_id };
-        }
-      }
 
-      return { success: false, error: data.description || 'Failed to send Telegram message' };
+        const data = (await response.json()) as { ok: boolean; result?: { message_id: number }; description?: string };
+        if (!data.ok) {
+          log.error(`[telegram] API error sending message to ${chatId}:`, data.description);
+
+          // Fallback: If Telegram failed due to entity HTML parsing error, strip HTML and resend as plain text
+          if (parseMode === 'HTML') {
+            log.warn(`[telegram] Retrying message to ${chatId} without HTML tags due to parsing error...`);
+            const plainText = text.replace(/<[^>]*>/g, '');
+            const fallbackPayload: Record<string, unknown> = {
+              chat_id: chatId,
+              text: plainText,
+            };
+            if (replyMarkup) {
+              fallbackPayload.reply_markup = replyMarkup;
+            }
+            const retryRes = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(fallbackPayload),
+            });
+            const retryData = (await retryRes.json()) as { ok: boolean; result?: { message_id: number }; description?: string };
+            if (retryData.ok) {
+              log.info(`[telegram] Fallback plain text message sent successfully to ${chatId}.`);
+              atLeastOneSuccess = true;
+              if (!firstMessageId) firstMessageId = retryData.result?.message_id;
+              continue;
+            }
+          }
+
+          lastError = data.description || 'Failed to send Telegram message';
+        } else {
+          log.info('[telegram] Message delivered successfully to chat_id:', chatId);
+          atLeastOneSuccess = true;
+          if (!firstMessageId) firstMessageId = data.result?.message_id;
+        }
+      } catch (sendErr) {
+        log.error(`[telegram] Network error sending to ${chatId}:`, sendErr);
+        lastError = sendErr instanceof Error ? sendErr.message : String(sendErr);
+      }
     }
 
-    log.info('[telegram] Message delivered successfully to chat_id:', chatId);
-    return { success: true, messageId: data.result?.message_id };
+    if (!atLeastOneSuccess && lastError) {
+      return { success: false, error: lastError };
+    }
+
+    return { success: true, messageId: firstMessageId };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     log.error('[telegram] Exception in sendTelegramMessage:', message);
@@ -236,6 +293,7 @@ export async function editTelegramMessageText(
 
 /**
  * Send a document/file attachment to Telegram (e.g. database backup file)
+ * Supports multiple chat IDs when overrideSettings is not specified
  */
 export async function sendTelegramDocument(
   filePath: string,
@@ -245,38 +303,61 @@ export async function sendTelegramDocument(
   try {
     const settings = await getTelegramSettings();
     const token = overrideSettings?.botToken || settings.botToken;
-    const chatId = overrideSettings?.chatId || settings.chatId;
 
-    if (!token || !chatId) {
-      return { success: false, error: 'Telegram Bot Token or Chat ID is missing.' };
+    if (!token) {
+      return { success: false, error: 'Telegram Bot Token is missing.' };
+    }
+
+    const targetChatIds = overrideSettings?.chatId
+      ? [overrideSettings.chatId.trim()]
+      : parseChatIds(settings.chatId);
+
+    if (targetChatIds.length === 0) {
+      return { success: false, error: 'Telegram Chat ID is missing.' };
     }
 
     const fileBuffer = await fs.readFile(filePath);
     const fileName = path.basename(filePath);
 
-    const formData = new FormData();
-    formData.append('chat_id', chatId);
-    if (caption) {
-      formData.append('caption', caption);
-      formData.append('parse_mode', 'HTML');
+    let atLeastOneSuccess = false;
+    let lastError: string | undefined;
+
+    for (const chatId of targetChatIds) {
+      try {
+        const formData = new FormData();
+        formData.append('chat_id', chatId);
+        if (caption) {
+          formData.append('caption', caption);
+          formData.append('parse_mode', 'HTML');
+        }
+
+        const fileBlob = new Blob([fileBuffer], { type: 'application/octet-stream' });
+        formData.append('document', fileBlob, fileName);
+
+        const url = `https://api.telegram.org/bot${token}/sendDocument`;
+        const response = await fetch(url, {
+          method: 'POST',
+          body: formData,
+        });
+
+        const data = (await response.json()) as { ok: boolean; description?: string };
+        if (!data.ok) {
+          log.error(`[telegram] API error sending document to ${chatId}:`, data.description);
+          lastError = data.description || 'Failed to upload document to Telegram';
+        } else {
+          log.info(`[telegram] Document "${fileName}" sent successfully to ${chatId}.`);
+          atLeastOneSuccess = true;
+        }
+      } catch (docErr) {
+        log.error(`[telegram] Network error sending document to ${chatId}:`, docErr);
+        lastError = docErr instanceof Error ? docErr.message : String(docErr);
+      }
     }
 
-    const fileBlob = new Blob([fileBuffer], { type: 'application/octet-stream' });
-    formData.append('document', fileBlob, fileName);
-
-    const url = `https://api.telegram.org/bot${token}/sendDocument`;
-    const response = await fetch(url, {
-      method: 'POST',
-      body: formData,
-    });
-
-    const data = (await response.json()) as { ok: boolean; description?: string };
-    if (!data.ok) {
-      log.error('[telegram] API error sending document:', data.description);
-      return { success: false, error: data.description || 'Failed to upload document to Telegram' };
+    if (!atLeastOneSuccess && lastError) {
+      return { success: false, error: lastError };
     }
 
-    log.info(`[telegram] Document "${fileName}" sent successfully.`);
     return { success: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -295,7 +376,8 @@ export async function notifyTelegramSale(sale: SaleDetail): Promise<void> {
       return;
     }
 
-    if (!settings.botToken || !settings.chatId) {
+    const targetChatIds = parseChatIds(settings.chatId);
+    if (!settings.botToken || targetChatIds.length === 0) {
       return;
     }
 
@@ -359,7 +441,7 @@ export async function notifyTelegramSale(sale: SaleDetail): Promise<void> {
       hour12: true,
     });
 
-    let message = `🛍️ <b>عملية بيع جديدة — Madar POS</b>\n`;
+    let message = `🛍️ <b>عملية بيع جديدة — Sanad POS</b>\n`;
     message += `━━━━━━━━━━━━━━━━━━━━\n`;
     message += `🧾 <b>رقم الفاتورة:</b> #<code>${sale.id}</code>\n`;
     message += `💰 <b>الإجمالي:</b> <b>${sale.totalIQD.toLocaleString('en-IQ')} د.ع</b>\n`;
@@ -420,7 +502,8 @@ export async function sendTelegramDailyReportAndBackup(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const settings = await getTelegramSettings();
-    if (!settings.botToken || !settings.chatId) {
+    const targetChatIds = overrideSettings?.chatId ? [overrideSettings.chatId.trim()] : parseChatIds(settings.chatId);
+    if (!settings.botToken || targetChatIds.length === 0) {
       return { success: false, error: 'Telegram Bot Token or Chat ID is not configured.' };
     }
 
@@ -456,7 +539,7 @@ export async function sendTelegramDailyReportAndBackup(
     const totalItems = reports.totalItemsSold || 0;
     const grossProfitIQD = (profit.revenueIQD || 0) - (profit.costIQD || 0);
 
-    let reportMsg = `📊 <b>تقرير نهاية اليوم — Madar POS</b>\n`;
+    let reportMsg = `📊 <b>تقرير نهاية اليوم — Sanad POS</b>\n`;
     reportMsg += `📅 <b>اليوم:</b> ${formattedDateStr}\n`;
     reportMsg += `━━━━━━━━━━━━━━━━━━━━\n`;
     reportMsg += `🧾 <b>عدد الفواتير:</b> ${totalOrders} فاتورة\n`;
@@ -532,7 +615,8 @@ export async function sendTelegramDailyReportAndBackup(
 export async function checkTelegramRecoveryOnStartup(): Promise<void> {
   try {
     const settings = await getTelegramSettings();
-    if (!settings.enabled || !settings.notifyOnClose || !settings.botToken || !settings.chatId) {
+    const targetChatIds = parseChatIds(settings.chatId);
+    if (!settings.enabled || !settings.notifyOnClose || !settings.botToken || targetChatIds.length === 0) {
       return;
     }
 
@@ -569,7 +653,7 @@ export async function sendTelegramTest(): Promise<{ success: boolean; error?: st
     hour12: true,
   });
 
-  const testMessage = `🤖 <b>تم الاتصال بنجاح مع بوت Madar POS الذكي!</b>\n━━━━━━━━━━━━━━━━━━━━\n✅ البوت يعمل وجاهز لاستقبال إشعارات المبيعات والتقارير المباشرة.\n\n💡 <b>الأوامر السريعة المتاحة:</b>\n📊 /report — تقرير مبيعات اليوم المباشر\n📅 /yesterday — تقرير يوم أمس\n🗓️ /month — تقرير مبيعات الشهر\n⚠️ /stock — تنبيه نواقص المخزون\n🏆 /top — أكثر 10 منتجات مبيعاً\n💵 /cash — فحص الصندوق وحساب الكاش\n📉 /expenses — مصروفات اليوم\n👥 /employees — مبيعات الكادر اليوم\n💾 /backup — نسخة احتياطية فورية\n❓ /help — قائمة بجميع الأوامر\n\n🕒 <b>الوقت:</b> ${now}`;
+  const testMessage = `🤖 <b>تم الاتصال بنجاح مع بوت Sanad POS الذكي!</b>\n━━━━━━━━━━━━━━━━━━━━\n✅ البوت يعمل وجاهز لاستقبال إشعارات المبيعات والتقارير المباشرة.\n\n💡 <b>الأوامر السريعة المتاحة:</b>\n📊 /report — تقرير مبيعات اليوم المباشر\n📅 /yesterday — تقرير يوم أمس\n🗓️ /month — تقرير مبيعات الشهر\n⚠️ /stock — تنبيه نواقص المخزون\n🏆 /top — أكثر 10 منتجات مبيعاً\n💵 /cash — فحص الصندوق وحساب الكاش\n📉 /expenses — مصروفات اليوم\n👥 /employees — مبيعات الكادر اليوم\n💾 /backup — نسخة احتياطية فورية\n❓ /help — قائمة بجميع الأوامر\n\n🕒 <b>الوقت:</b> ${now}`;
 
   return sendTelegramMessage(testMessage, 'HTML');
 }
@@ -582,7 +666,8 @@ export async function sendTelegramShiftCloseNotification(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const settings = await getTelegramSettings();
-    if (!settings.enabled || !settings.notifyOnClose || !settings.botToken || !settings.chatId) {
+    const targetChatIds = parseChatIds(settings.chatId);
+    if (!settings.enabled || !settings.notifyOnClose || !settings.botToken || targetChatIds.length === 0) {
       return { success: false, error: 'Telegram close notification disabled or unconfigured' };
     }
 
@@ -667,6 +752,14 @@ export async function startTelegramBotPolling(): Promise<void> {
 
   log.info('[telegram-bot] Starting Telegram Bot command listener (long-polling)...');
 
+  // Make sure getUpdates is not blocked by any leftover webhook
+  try {
+    const delWebhookUrl = `https://api.telegram.org/bot${settings.botToken}/deleteWebhook?drop_pending_updates=false`;
+    await fetch(delWebhookUrl);
+  } catch (webhookErr) {
+    log.warn('[telegram-bot] Non-critical error checking webhook:', webhookErr);
+  }
+
   (async () => {
     while (pollingActive) {
       try {
@@ -682,6 +775,8 @@ export async function startTelegramBotPolling(): Promise<void> {
         });
 
         if (!resp.ok) {
+          const errText = await resp.text().catch(() => '');
+          log.warn(`[telegram-bot] getUpdates HTTP ${resp.status}: ${errText}`);
           await new Promise((resolve) => setTimeout(resolve, 5000));
           continue;
         }
@@ -719,7 +814,7 @@ export async function startTelegramBotPolling(): Promise<void> {
               const cbData = cb.data || '';
               const chatIdStr = String(cb.message?.chat?.id || cb.from?.id);
 
-              if (currentSettings.chatId && chatIdStr !== currentSettings.chatId) {
+              if (!isChatIdAuthorized(chatIdStr, currentSettings.chatId)) {
                 await answerTelegramCallbackQuery(cb.id, '⛔ غير مصرح لك باستخدام هذا البوت', true, currentSettings.botToken);
                 continue;
               }
@@ -740,8 +835,20 @@ export async function startTelegramBotPolling(): Promise<void> {
             const chatIdStr = String(msg.chat.id);
 
             // Security: match authorized chat ID if configured
-            if (currentSettings.chatId && chatIdStr !== currentSettings.chatId) {
-              log.warn(`[telegram-bot] Ignored message from unauthorized chat ID: ${chatIdStr}`);
+            if (!isChatIdAuthorized(chatIdStr, currentSettings.chatId)) {
+              log.warn(`[telegram-bot] Message from unauthorized chat ID: ${chatIdStr}`);
+              const unauthorizedMsg =
+                `⛔ <b>هذا الحساب أو الكروب غير مصرح له باستخدام البوت حالياً.</b>\n` +
+                `━━━━━━━━━━━━━━━━━━━━\n` +
+                `معرف المحادثة الخاص بك (Chat ID): <code>${chatIdStr}</code>\n\n` +
+                `💡 <b>لتفعيل التحكم واستلام الإشعارات:</b>\n` +
+                `قم بإضافة هذا الرقم في إعدادات نظام <b>سَنَد (Sanad POS)</b> داخل خانة <i>معرف المحادثة (Chat ID)</i>.\n` +
+                `<i>يمكنك إضافة أكثر من معرف بفصلها بفاصلة (مثال: <code>${chatIdStr}, 12345678</code>)</i>.`;
+
+              await sendTelegramMessage(unauthorizedMsg, 'HTML', {
+                botToken: currentSettings.botToken,
+                chatId: chatIdStr,
+              });
               continue;
             }
 
@@ -1188,7 +1295,7 @@ async function handleTelegramBotCommand(commandText: string, chatId: string, bot
       const netProfit = reports?.profitAnalysis?.netProfitIQD || 0;
       const totalOrders = reports?.dailySales?.reduce((acc: number, d: any) => acc + (d.orders || 0), 0) || 0;
 
-      let statusMsg = `🟢 <b>نظام Madar POS متصل ويعمل الآن</b>\n`;
+      let statusMsg = `🟢 <b>نظام Sanad POS متصل ويعمل الآن</b>\n`;
       statusMsg += `━━━━━━━━━━━━━━━━━━━━\n`;
       statusMsg += `🧾 <b>فواتير اليوم:</b> ${totalOrders} فاتورة\n`;
       statusMsg += `💰 <b>مبيعات اليوم:</b> <b>${totalRevenue.toLocaleString('en-IQ')} د.ع</b>\n`;
@@ -1272,7 +1379,7 @@ async function handleTelegramBotCommand(commandText: string, chatId: string, bot
       norm.includes('ازرار') ||
       norm.includes('منيو')
     ) {
-      let helpMsg = `🤖 <b>أزرار وقائمة بوت كاشير Madar POS الذكي:</b>\n`;
+      let helpMsg = `🤖 <b>أزرار وقائمة بوت كاشير Sanad POS الذكي:</b>\n`;
       helpMsg += `━━━━━━━━━━━━━━━━━━━━\n`;
       helpMsg += `💡 <i>تم تفعيل أزرار التحكم السريعة أسفل الشاشة للوصول المباشر!</i>\n\n`;
       helpMsg += `📊 <b>التقارير والمبيعات:</b>\n`;
@@ -1974,7 +2081,8 @@ let unlockSessionExpiresAt = 0;
 export async function requestTelegramUnlockOtp(): Promise<{ success: boolean; error?: string }> {
   try {
     const settings = await getTelegramSettings();
-    if (!settings.enabled || !settings.botToken || !settings.chatId) {
+    const targetChatIds = parseChatIds(settings.chatId);
+    if (!settings.enabled || !settings.botToken || targetChatIds.length === 0) {
       // If Telegram is not yet configured, allow editing directly to perform initial setup
       unlockSessionExpiresAt = Date.now() + 15 * 60 * 1000;
       return { success: true };
@@ -1992,7 +2100,7 @@ export async function requestTelegramUnlockOtp(): Promise<{ success: boolean; er
     const msg =
       `🔐 <b>رمز الأمان لفك قفل الإعدادات</b>\n` +
       `━━━━━━━━━━━━━━━━━━━━\n` +
-      `طلب شخص ما فك قفل وتعديل إعدادات التيليجرام والبريد في نظام Madar POS.\n\n` +
+      `طلب شخص ما فك قفل وتعديل إعدادات التيليجرام والبريد في نظام Sanad POS.\n\n` +
       `🔢 <b>رمز التحقق السري:</b> <code>${code}</code>\n` +
       `⏱️ <b>الصلاحية:</b> 5 دقائق\n` +
       `🕒 <b>الوقت:</b> ${now}\n\n` +

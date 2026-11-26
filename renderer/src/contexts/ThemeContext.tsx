@@ -73,18 +73,20 @@ export const DARK_TONE_PRESETS: DarkTonePreset[] = [
 ];
 
 export const ACCENT_COLOR_PRESETS = [
-  { id: 'royal-blue', label: 'أزرق ملكي (Royal Blue)', value: '#3b82f6' },
-  { id: 'electric-cobalt', label: 'كوبالت (Cobalt)', value: '#2563eb' },
+  { id: 'radiant-teal', label: 'فيروزي مشع (Radiant Teal - سَنَد)', value: '#14b8a6' },
+  { id: 'velvet-indigo', label: 'نيلي مخملي (Velvet Indigo)', value: '#6366f1' },
+  { id: 'cyan', label: 'تركواز سماوي (Cyan)', value: '#06b6d4' },
   { id: 'emerald', label: 'أخضر زمردي (Emerald)', value: '#10b981' },
   { id: 'royal-purple', label: 'بنفسجي ملكي (Violet)', value: '#8b5cf6' },
   { id: 'amber', label: 'عنبري / ذهبي (Amber)', value: '#f59e0b' },
+  { id: 'royal-blue', label: 'أزرق ملكي (Royal Blue)', value: '#3b82f6' },
+  { id: 'electric-cobalt', label: 'كوبالت (Cobalt)', value: '#2563eb' },
   { id: 'rose', label: 'ياقوتي (Rose)', value: '#f43f5e' },
-  { id: 'cyan', label: 'تركواز سماوي (Cyan)', value: '#06b6d4' },
   { id: 'crimson', label: 'أحمر قرمزي (Crimson)', value: '#ef4444' },
 ];
 
 export const DEFAULT_DARK_TONE_ID = 'anti-glare-slate';
-export const DEFAULT_ACCENT_COLOR = '#3b82f6';
+export const DEFAULT_ACCENT_COLOR = '#14b8a6';
 
 function adjustHex(hex: string, percent: number): string {
   const cleanHex = hex.replace('#', '');
@@ -124,6 +126,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
 
   const applyAccentColor = (color: string) => {
     document.documentElement.style.setProperty('--accent-primary', color);
+    document.documentElement.style.setProperty('--primary-color', color);
+    document.documentElement.style.setProperty('--primary', color);
     const hex = color.replace('#', '');
     if (hex.length === 6) {
       const r = parseInt(hex.substring(0, 2), 16);
@@ -185,9 +189,16 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       applyDarkTone(savedTone, savedCustomBg);
     }
 
-    const savedAccent = localStorage.getItem('appAccentColor') || DEFAULT_ACCENT_COLOR;
-    setAccentColorState(savedAccent);
-    applyAccentColor(savedAccent);
+    const savedAccent = localStorage.getItem('appAccentColor');
+    // If previously saved accent was the old blue, auto-migrate to Sanad Radiant Teal (#14b8a6)
+    const effectiveAccent = (!savedAccent || savedAccent === '#2563eb' || savedAccent === '#3b82f6' || savedAccent === '#1d4ed8')
+      ? DEFAULT_ACCENT_COLOR
+      : savedAccent;
+    if (savedAccent !== effectiveAccent) {
+      localStorage.setItem('appAccentColor', effectiveAccent);
+    }
+    setAccentColorState(effectiveAccent);
+    applyAccentColor(effectiveAccent);
   }, []);
 
   const setTheme = (newTheme: Theme) => {

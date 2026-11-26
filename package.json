@@ -1,8 +1,8 @@
 {
-  "name": "madar-pos",
-  "version": "6.1.3",
-  "productName": "Madar POS",
-  "description": "Madar POS Desktop Application - نظام مدار لإدارة المتاجر ونقاط البيع",
+  "name": "sanad-pos",
+  "version": "6.2.5",
+  "productName": "Sanad POS",
+  "description": "Sanad POS Desktop Application - نظام سَنَد لإدارة المتاجر ونقاط البيع",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "npm run build:electron && concurrently \"npm run dev:vite\" \"npm run dev:electron\"",
@@ -11,8 +11,9 @@
     "build": "npm run build:vite && npm run build:electron",
     "build:vite": "vite build --config renderer/vite.config.ts",
     "build:electron": "tsc -p electron/tsconfig.json",
+    "build:win": "npm run build && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win",
     "dist": "npm run build && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder",
-    "dist:win": "npm run build && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win",
+    "dist:win": "npm run build:win",
     "dist:portable": "npm run build && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win --config.win.target=portable",
     "pack": "npm run build && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --dir",
     "lint": "eslint . --ext .ts,.tsx"
@@ -22,12 +23,12 @@
     "electron",
     "react",
     "typescript",
-    "madar"
+    "sanad"
   ],
-  "author": "Madar POS",
+  "author": "Sanad POS",
   "license": "MIT",
   "build": {
-    "appId": "com.eva.pos",
+    "appId": "com.sanad.pos",
     "publish": [
       {
         "provider": "github",
@@ -35,7 +36,7 @@
         "repo": "evabos"
       }
     ],
-    "productName": "Madar POS",
+    "productName": "Sanad POS",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -65,7 +66,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Madar POS",
+      "shortcutName": "Sanad POS",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",

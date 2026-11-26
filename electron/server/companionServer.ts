@@ -417,22 +417,24 @@ function getCompanionHtml(): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#f1f5f9">
-  <title>Madar POS — الماسح الميداني</title>
+  <meta name="theme-color" content="#0f172a">
+  <title>Sanad POS — الماسح الميداني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="/vendor/html5-qrcode.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:          #f1f5f9;
-      --bg-card:     #fafbfc;
-      --bg-input:    #fafbfc;
-      --text:        #1e293b;
-      --text-muted:  rgba(30, 41, 59, 0.55);
-      --border:      rgba(30, 41, 59, 0.14);
-      --accent:      #3b82f6;
-      --accent-dim:  rgba(59, 130, 246, 0.12);
-      --accent-ring: rgba(59, 130, 246, 0.25);
+      --bg:          #f8fafc;
+      --bg-card:     #ffffff;
+      --bg-input:    #f1f5f9;
+      --text:        #0f172a;
+      --text-muted:  #64748b;
+      --border:      rgba(226, 232, 240, 0.9);
+      --accent:      #14b8a6;
+      --accent-dim:  rgba(20, 184, 166, 0.12);
+      --accent-ring: rgba(20, 184, 166, 0.25);
       --success:     #10b981;
       --success-dim: rgba(16, 185, 129, 0.1);
       --warning:     #f59e0b;
@@ -443,12 +445,28 @@ function getCompanionHtml(): string {
       --radius:      0.75rem;
       --radius-lg:   1rem;
       --radius-xl:   1.25rem;
-      --shadow-sm:   0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
-      --shadow:      0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.05);
+      --shadow-sm:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow:      0 4px 16px rgba(15,23,42,0.08), 0 1px 4px rgba(15,23,42,0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:          #0f172a;
+        --bg-card:     #1e293b;
+        --bg-input:    #131c31;
+        --text:        #ffffff;
+        --text-muted:  #94a3b8;
+        --border:      rgba(255, 255, 255, 0.14);
+        --accent:      #14b8a6;
+        --accent-dim:  rgba(20, 184, 166, 0.18);
+        --accent-ring: rgba(20, 184, 166, 0.35);
+        --shadow-sm:   0 1px 3px rgba(0,0,0,0.4);
+        --shadow:      0 4px 16px rgba(0,0,0,0.5);
+      }
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Cairo', 'Tajawal', sans-serif;
+      font-family: 'Cairo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -587,7 +605,7 @@ function getCompanionHtml(): string {
     /* Frame matches the actual qrbox decode area */
     .reticle-frame {
       width: 78%; height: 52%;
-      border: 2px solid rgba(59,130,246,0.95);
+      border: 2px solid var(--accent);
       border-radius: 10px;
       box-shadow: 0 0 0 9999px rgba(0,0,0,0.50);
       position: relative;
@@ -701,7 +719,7 @@ function getCompanionHtml(): string {
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
     }
-    .search-bar button:active { transform: scale(0.97); background: #2563eb; }
+    .search-bar button:active { transform: scale(0.97); background: #0f766e; }
 
     /* ── Card base ──────────────────────────────────────────── */
     .card {
@@ -793,7 +811,7 @@ function getCompanionHtml(): string {
     .mult-cell:active { transform: scale(0.95); }
     .mult-cell.sel {
       background: var(--accent-dim);
-      border-color: rgba(59,130,246,0.4);
+      border-color: var(--accent);
       box-shadow: 0 0 0 2px var(--accent-ring);
     }
     .mc-x  { font-size: 0.74rem; font-weight: 800; color: var(--accent); margin-bottom: 1px; }
@@ -893,7 +911,7 @@ function getCompanionHtml(): string {
     /* ── Results breakdown ──────────────────────────────────── */
     .result-panel {
       background: var(--accent-dim);
-      border: 1px solid rgba(59,130,246,0.2);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 12px;
       margin-bottom: 14px;
@@ -909,7 +927,7 @@ function getCompanionHtml(): string {
     .res-row:last-child {
       margin-bottom: 0;
       padding-top: 8px;
-      border-top: 1px solid rgba(59,130,246,0.15);
+      border-top: 1px solid var(--border);
       margin-top: 2px;
     }
     .res-row b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -935,7 +953,7 @@ function getCompanionHtml(): string {
       text-align: center;
       transition: all 0.15s;
     }
-    .deal-btn:active { transform: scale(0.96); background: var(--accent-dim); border-color: rgba(59,130,246,0.3); }
+    .deal-btn:active { transform: scale(0.96); background: var(--accent-dim); border-color: var(--accent); }
     .deal-btn.sel { background: var(--warning-dim); border-color: rgba(245,158,11,0.3); color: #92400e; }
 
     /* ── Primary CTA button ─────────────────────────────────── */
@@ -949,10 +967,10 @@ function getCompanionHtml(): string {
       font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(59,130,246,0.3);
+      box-shadow: 0 4px 14px var(--accent-ring);
       transition: background 0.15s, transform 0.1s;
     }
-    .btn-primary:active { transform: scale(0.98); background: #2563eb; }
+    .btn-primary:active { transform: scale(0.98); background: #0f766e; }
 
     /* ── History list ───────────────────────────────────────── */
     .history-empty {
@@ -984,7 +1002,7 @@ function getCompanionHtml(): string {
 
   <!-- Header -->
   <header class="app-header">
-    <div class="app-logo">EVA <b>POS</b></div>
+    <div class="app-logo">Sanad <b>POS</b></div>
     <div class="conn-dot">متصل بالكاشير</div>
   </header>
 
@@ -1011,11 +1029,11 @@ function getCompanionHtml(): string {
         <div id="scanStatusBadge" class="scan-status-badge">وجه الكاميرا نحو الباركود</div>
       </div>
       <div class="scanner-controls">
-        <button class="ctrl-btn" id="btnTorch" onclick="toggleTorch()">🔦 كشاف</button>
-        <button class="ctrl-btn" onclick="flipCamera()">🔄 تبديل</button>
-        <button class="ctrl-btn" id="btnPause" onclick="togglePause()">⏸ إيقاف</button>
-        <button class="ctrl-btn" id="btnReset" onclick="resetLock()" style="display:none;background:#ecfdf5;color:#065f46;border-color:#10b981;">🔄 صنف جديد</button>
-        <button class="ctrl-btn" id="btnRepeat" onclick="repeatPosScan()" style="display:none;background:#eff6ff;color:#1d4ed8;border-color:#3b82f6;">➕ قطعة أخرى</button>
+        <button class="ctrl-btn" id="btnTorch" onclick="toggleTorch()">كشاف</button>
+        <button class="ctrl-btn" onclick="flipCamera()">تبديل</button>
+        <button class="ctrl-btn" id="btnPause" onclick="togglePause()">إيقاف</button>
+        <button class="ctrl-btn" id="btnReset" onclick="resetLock()" style="display:none;background:#ecfdf5;color:#065f46;border-color:#10b981;">صنف جديد</button>
+        <button class="ctrl-btn" id="btnRepeat" onclick="repeatPosScan()" style="display:none;background:var(--accent-dim);color:var(--accent);border-color:var(--accent);">قطعة أخرى</button>
       </div>
     </div>
 
@@ -1032,7 +1050,7 @@ function getCompanionHtml(): string {
         <div class="prod-name" id="pName">—</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <div class="stock-pill ok" id="pStock">0 قطعة</div>
-          <button class="ctrl-btn" onclick="resetLock()" style="padding:4px 8px;font-size:0.75rem;background:var(--accent-dim);color:var(--accent);border-color:var(--accent);" title="فحص صنف آخر">🔄 فحص آخر</button>
+          <button class="ctrl-btn" onclick="resetLock()" style="padding:4px 8px;font-size:0.75rem;background:var(--accent-dim);color:var(--accent);border-color:var(--accent);" title="فحص صنف آخر">فحص آخر</button>
         </div>
       </div>
 
@@ -1201,7 +1219,7 @@ function getCompanionHtml(): string {
       if (badge) {
         if (locked) {
           badge.className = 'scan-status-badge locked';
-          badge.textContent = label || (mode === 'checker' ? '✓ تم الفحص — وجه الكاميرا لصنف آخر' : '✓ تم الإرسال للكاشير');
+          badge.textContent = label || (mode === 'checker' ? 'تم الفحص — وجه الكاميرا لصنف آخر' : 'تم الإرسال للكاشير');
         } else {
           badge.className = 'scan-status-badge';
           badge.textContent = mode === 'checker' ? 'وجه الكاميرا نحو الباركود لفحص السعر' : 'وجه الكاميرا نحو الباركود للإرسال للكاشير';
@@ -1326,7 +1344,7 @@ function getCompanionHtml(): string {
         lastScanTime = now;
         isLookingUp = true;
         chime();
-        setReticleState(true, '⏳ جاري جلب التفاصيل...');
+        setReticleState(true, 'جاري جلب التفاصيل...');
         updateControlButtons();
 
         try {
@@ -1347,7 +1365,7 @@ function getCompanionHtml(): string {
         lockedBarcode = code;
         lastScanTime = now;
         chime();
-        setReticleState(true, '✓ جاري الإرسال للكاشير...');
+        setReticleState(true, 'جاري الإرسال للكاشير...');
         updateControlButtons();
 
         try {
@@ -1359,9 +1377,9 @@ function getCompanionHtml(): string {
           const d = await r.json();
           if (d.success) {
             const displayName = d.productName ? (d.productName + ' (' + (d.barcode || code) + ')') : code;
-            toast('✓ تم إرسال (' + displayName + ') للكاشير');
+            toast('تم إرسال (' + displayName + ') للكاشير');
             addHistory(displayName);
-            setReticleState(true, '✓ أُرسل: ' + (d.productName || code));
+            setReticleState(true, 'أُرسل: ' + (d.productName || code));
           } else {
             toast('صنف غير معروف: ' + code, true);
             setReticleState(false);
@@ -1391,7 +1409,7 @@ function getCompanionHtml(): string {
         const d = await r.json();
         if (d.success) {
           const displayName = d.productName ? (d.productName + ' (' + (d.barcode || lockedBarcode) + ')') : lockedBarcode;
-          toast('✓ تم تكرار (+1) (' + displayName + ')');
+          toast('تم تكرار (+1) (' + displayName + ')');
           addHistory(displayName);
         }
       } catch {
@@ -1407,13 +1425,13 @@ function getCompanionHtml(): string {
           product = null;
           toast('لا يوجد منتج بهذا الباركود: ' + code, true);
           document.getElementById('productCard').style.display = 'none';
-          setReticleState(true, '⚠️ صنف غير مسجل: ' + code);
+          setReticleState(true, 'صنف غير مسجل: ' + code);
           updateControlButtons();
           return;
         }
         product = d.product;
         renderProduct(d);
-        setReticleState(true, '✓ ' + d.product.name);
+        setReticleState(true, d.product.name);
         updateControlButtons();
       } catch {
         product = null;
@@ -1724,7 +1742,7 @@ function ensureWindowsFirewallRule(port: number): void {
   if (process.platform !== 'win32') return;
   try {
     const ports = `${port - 1}-${port}`;
-    const cmd = `netsh advfirewall firewall show rule name="Madar POS Mobile Companion" >nul 2>&1 || netsh advfirewall firewall add rule name="Madar POS Mobile Companion" dir=in action=allow protocol=TCP localport=${ports} profile=private,domain`;
+    const cmd = `netsh advfirewall firewall show rule name="Sanad POS Mobile Companion" >nul 2>&1 || netsh advfirewall firewall add rule name="Sanad POS Mobile Companion" dir=in action=allow protocol=TCP localport=${ports} profile=private,domain`;
     exec(cmd, () => {});
   } catch {}
 }

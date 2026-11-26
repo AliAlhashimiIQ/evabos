@@ -58,10 +58,10 @@ function generateLicenseKey(machineId, expiryDate = 'lifetime', features = ['ful
     let encrypted = cipher.update(JSON.stringify(payload), 'utf8', 'hex');
     encrypted += cipher.final('hex');
 
-    // Format: EVA-XXXX-XXXX...
+    // Format: SANAD-XXXX-XXXX...
     const fullKey = iv.toString('hex') + encrypted;
     const formattedChunks = fullKey.match(/.{1,4}/g) || [];
-    const formatted = `EVA-${formattedChunks.join('-')}`.toUpperCase();
+    const formatted = `SANAD-${formattedChunks.join('-')}`.toUpperCase();
 
     return formatted;
 }
@@ -70,8 +70,8 @@ function generateLicenseKey(machineId, expiryDate = 'lifetime', features = ['ful
 const args = process.argv.slice(2);
 
 if (args.length === 0) {
-    console.log('EVA POS License Generator');
-    console.log('=========================');
+    console.log('Sanad POS License Generator');
+    console.log('===========================');
     console.log('');
     console.log('Usage: node generate-license.js <machineId> [expiryDate]');
     console.log('');

@@ -24,6 +24,7 @@ import UsersPage from './pages/UsersPage';
 import BranchesPage from './pages/BranchesPage';
 import SalesHistoryPage from './pages/SalesHistoryPage';
 import OnlineOrdersPage from './pages/OnlineOrdersPage';
+import BankDepositsPage from './pages/BankDepositsPage';
 import './App.css';
 
 function App(): JSX.Element {
@@ -97,6 +98,14 @@ function App(): JSX.Element {
             element={
               <ProtectedRoute requiredRoles={['admin', 'manager']}>
                 <ExpensesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/bank-deposits"
+            element={
+              <ProtectedRoute requiredRoles={['admin', 'manager']}>
+                <BankDepositsPage />
               </ProtectedRoute>
             }
           />

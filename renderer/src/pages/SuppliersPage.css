@@ -7,12 +7,19 @@
 
 .SuppliersPage-addButton {
   border: none;
-  border-radius: 0.9rem;
-  padding: 0.75rem 1.35rem;
-  background: linear-gradient(120deg, #f472b6, #ec4899);
-  color: #0f172a;
+  border-radius: 0.75rem;
+  padding: 0.65rem 1.25rem;
+  background: var(--accent-primary);
+  color: #ffffff;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.25));
+  transition: all 0.15s ease;
+}
+
+.SuppliersPage-addButton:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
 }
 
 .SuppliersPage-tableWrapper {
@@ -162,6 +169,7 @@
 }
 
 .SuppliersPage-actions button:not(.ghost) {
-  background: linear-gradient(120deg, #2563eb, #7c3aed);
+  background: var(--accent-primary);
   color: #fff;
+  box-shadow: 0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.25));
 }

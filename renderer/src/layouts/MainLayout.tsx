@@ -13,6 +13,7 @@ import {
   Users, 
   RotateCcw, 
   Wallet, 
+  Landmark,
   BarChart3, 
   UserCog, 
   Store, 
@@ -38,7 +39,7 @@ const MainLayout = (): JSX.Element => {
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
-  const [appVersion, setAppVersion] = useState<string>('6.1.3');
+  const [appVersion, setAppVersion] = useState<string>('6.2.4');
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
 
   useEffect(() => {
@@ -82,6 +83,7 @@ const MainLayout = (): JSX.Element => {
     { to: '/customers', label: t('customers') || 'العملاء', icon: Users },
     { to: '/returns', label: t('returns') || 'المرتجعات', icon: RotateCcw },
     { to: '/expenses', label: t('expenses') || 'المصاريف', icon: Wallet },
+    { to: '/bank-deposits', label: t('bankDeposits') || 'تسليم البنك', icon: Landmark },
     { to: '/reports', label: t('reports') || 'التقارير', icon: BarChart3 },
     { to: '/users', label: t('users') || 'المستخدمين', icon: UserCog },
     { to: '/branches', label: t('branches') || 'الفروع', icon: Store },
@@ -121,7 +123,7 @@ const MainLayout = (): JSX.Element => {
   };
 
   const currentRoute = routeMetaMap[location.pathname] || {
-    title: t('appName') || 'مدار نقاط البيع',
+    title: t('appName') || 'نظام سَنَد',
     subtitle: 'نظام إدارة المتاجر ونقاط البيع',
     icon: Store,
   };
@@ -149,13 +151,13 @@ const MainLayout = (): JSX.Element => {
           <div className="Layout-brandLogoWrap">
             <img
               src={logoImg}
-              alt="Madar POS"
+              alt="Sanad POS"
               className="Layout-brandLogo"
             />
           </div>
           <div className="Layout-brandMeta">
             <div className="Layout-brandName">
-              <span>مدار</span>
+              <span>سَنَد</span>
               <span className="Layout-brandBadge">POS</span>
             </div>
             <div className="Layout-brandSub">
@@ -232,13 +234,14 @@ const MainLayout = (): JSX.Element => {
           {/* End: Quick Controls & User Profile Badge */}
           <div className="Layout-headerActions">
             {/* Theme Toggle (Light / Dark) */}
+            {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
               className="Layout-actionButton Layout-themeButton"
               title={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الليلي'}
               aria-label="Toggle Theme"
             >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
 
             {/* Lock POS Security Toggle */}
@@ -250,17 +253,20 @@ const MainLayout = (): JSX.Element => {
               >
                 {posLocked ? (
                   <>
-                    <Lock size={16} />
+                    <Lock size={15} />
                     <span>{t('locked') || 'مقفل'}</span>
                   </>
                 ) : (
                   <>
-                    <Unlock size={16} />
-                    <span>{t('unlocked') || 'قفل الشاشة'}</span>
+                    <Unlock size={15} />
+                    <span>{t('lockPOS') || 'قفل الشاشة'}</span>
                   </>
                 )}
               </button>
             )}
+
+            {/* Subtle Divider */}
+            <div className="Layout-headerDivider" />
 
             {/* User Profile Chip */}
             <div className="Layout-userChip">

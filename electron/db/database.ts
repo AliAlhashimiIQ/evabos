@@ -83,6 +83,10 @@ import {
   CurrentShiftSummary,
   ShiftCloseInput,
   ShiftClosingRecord,
+  BankDepositRecord,
+  BankDepositInput,
+  BankDepositUpdateInput,
+  BankReconciliationSummary,
 } from './types';
 import { sendTelegramShiftCloseNotification } from './telegram';
 
@@ -2089,6 +2093,31 @@ export function lockPos(userId: number): void {
 export function unlockPos(_userId: number): void {
   posLocked = false;
   posLockedBy = null;
+}
+
+export async function verifyUnlockPassword(sessionUserId: number, password: string): Promise<boolean> {
+  if (!password || !password.trim()) {
+    return false;
+  }
+
+  // 1. Check current session user
+  const currentUser = await get<{ id: number; passwordHash: string; role: string }>(
+    'SELECT id, passwordHash, role FROM users WHERE id = ?',
+    [sessionUserId]
+  );
+  if (currentUser && (await verifyPassword(password, currentUser.passwordHash))) {
+    return true;
+  }
+
+  // 2. Check admin user (admin password can unlock any terminal)
+  const adminUser = await get<{ id: number; passwordHash: string; role: string }>(
+    'SELECT id, passwordHash, role FROM users WHERE username = "admin" OR role = "admin" ORDER BY id ASC LIMIT 1'
+  );
+  if (adminUser && (await verifyPassword(password, adminUser.passwordHash))) {
+    return true;
+  }
+
+  return false;
 }
 
 // ==================== USER MANAGEMENT ====================
@@ -4472,6 +4501,311 @@ export async function listShiftClosings(branchId?: number, limit = 50): Promise<
   params.push(limit);
 
   return all<ShiftClosingRecord>(query, params);
+}
+
+// ─── Bank Deposits / Cash Handover Settlements ──────────────────────────────
+
+export async function getBankReconciliationSummary(
+  branchId: number,
+  customStart?: string,
+  customEnd?: string
+): Promise<BankReconciliationSummary> {
+  const lastDep = await get<{ depositDate: string }>(
+    'SELECT depositDate FROM bank_deposits WHERE branchId = ? ORDER BY depositDate DESC, id DESC LIMIT 1',
+    [branchId]
+  );
+
+  const nowIso = new Date().toISOString();
+  const periodStart = customStart || lastDep?.depositDate || '1970-01-01T00:00:00.000Z';
+  const periodEnd = customEnd || nowIso;
+
+  // Query sales in period strictly: > periodStart AND <= periodEnd
+  const salesRows = await all<{
+    paymentMethod: string;
+    count: number;
+    total: number;
+    mixedCash: number;
+    mixedCard: number;
+  }>(
+    `SELECT COALESCE(paymentMethod, 'cash') as paymentMethod,
+            COUNT(*) as count,
+            COALESCE(SUM(totalIQD), 0) as total,
+            COALESCE(SUM(mixedCashIQD), 0) as mixedCash,
+            COALESCE(SUM(mixedCardIQD), 0) as mixedCard
+     FROM sales
+     WHERE branchId = ? AND saleDate > ? AND saleDate <= ?
+     GROUP BY paymentMethod`,
+    [branchId, periodStart, periodEnd]
+  );
+
+  let cashSalesIQD = 0;
+  let cardSalesIQD = 0;
+  let mixedSalesCashIQD = 0;
+  let salesCount = 0;
+
+  for (const row of salesRows) {
+    const c = Number(row.count || 0);
+    const tot = Number(row.total || 0);
+    salesCount += c;
+
+    const pm = (row.paymentMethod || 'cash').toLowerCase();
+    if (pm === 'cash') {
+      cashSalesIQD += tot;
+    } else if (pm === 'card') {
+      cardSalesIQD += tot;
+    } else if (pm === 'mixed') {
+      const hasSplit = Number(row.mixedCash || 0) > 0 || Number(row.mixedCard || 0) > 0;
+      const cashPart = hasSplit ? Number(row.mixedCash || 0) : tot;
+      mixedSalesCashIQD += cashPart;
+      cardSalesIQD += hasSplit ? Number(row.mixedCard || 0) : 0;
+    } else {
+      cashSalesIQD += tot;
+    }
+  }
+
+  // Query returns & exchange collections in period
+  const returnsRows = await all<{
+    paymentMethod: string;
+    count: number;
+    refunds: number;
+    customerPaid: number;
+  }>(
+    `SELECT COALESCE(paymentMethod, 'cash') as paymentMethod,
+            COUNT(*) as count,
+            COALESCE(SUM(refundAmountIQD), 0) as refunds,
+            COALESCE(SUM(customerPaidIQD), 0) as customerPaid
+     FROM returns
+     WHERE branchId = ? AND createdAt > ? AND createdAt <= ?
+     GROUP BY paymentMethod`,
+    [branchId, periodStart, periodEnd]
+  );
+
+  let cashRefundsIQD = 0;
+  let exchangeCashIQD = 0;
+  let returnsCount = 0;
+
+  for (const row of returnsRows) {
+    returnsCount += Number(row.count || 0);
+    const pm = (row.paymentMethod || 'cash').toLowerCase();
+    if (pm === 'cash') {
+      cashRefundsIQD += Number(row.refunds || 0);
+      exchangeCashIQD += Number(row.customerPaid || 0);
+    }
+  }
+
+  // Query expenses taken from cash in period
+  const expensesRows = await all<{ count: number; total: number }>(
+    `SELECT COUNT(*) as count, COALESCE(SUM(amountIQD), 0) as total
+     FROM expenses
+     WHERE branchId = ? AND expenseDate > ? AND expenseDate <= ?`,
+    [branchId, periodStart, periodEnd]
+  );
+
+  const expensesCount = Number(expensesRows[0]?.count || 0);
+  const cashExpensesIQD = Number(expensesRows[0]?.total || 0);
+
+  const totalCashSalesIQD = cashSalesIQD + mixedSalesCashIQD + exchangeCashIQD;
+  const netSystemCashIQD = totalCashSalesIQD - (cashRefundsIQD + cashExpensesIQD);
+
+  return {
+    branchId,
+    periodStart,
+    periodEnd,
+    cashSalesIQD,
+    mixedSalesCashIQD,
+    totalCashSalesIQD,
+    cardSalesIQD,
+    cashRefundsIQD,
+    cashExpensesIQD,
+    netSystemCashIQD: Math.max(0, netSystemCashIQD),
+    salesCount,
+    expensesCount,
+    returnsCount,
+    lastDepositDate: lastDep?.depositDate || null,
+  };
+}
+
+export async function getBankDepositById(id: number): Promise<BankDepositRecord | null> {
+  const row = await get<BankDepositRecord>(
+    `SELECT bd.*, u.username as cashierName
+     FROM bank_deposits bd
+     LEFT JOIN users u ON u.id = bd.userId
+     WHERE bd.id = ?`,
+    [id]
+  );
+  return row ?? null;
+}
+
+export async function createBankDeposit(
+  input: BankDepositInput,
+  userId: number
+): Promise<BankDepositRecord> {
+  const depositDate = new Date().toISOString();
+  const result = await runWithResult(
+    `INSERT INTO bank_deposits (
+      branchId, userId, depositDate, periodStart, periodEnd,
+      systemSalesCashIQD, systemExpensesIQD, systemRefundsIQD,
+      netSystemCashIQD, amountHandedIQD, remainingInSafeIQD,
+      bankName, collectorName, collectorPhone, receiptRef, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      input.branchId,
+      userId,
+      depositDate,
+      input.periodStart,
+      input.periodEnd,
+      input.systemSalesCashIQD,
+      input.systemExpensesIQD,
+      input.systemRefundsIQD,
+      input.netSystemCashIQD,
+      input.amountHandedIQD,
+      input.remainingInSafeIQD,
+      input.bankName,
+      input.collectorName,
+      input.collectorPhone ?? null,
+      input.receiptRef ?? null,
+      input.notes ?? null,
+    ]
+  );
+
+  const id = Number(result.lastID);
+
+  try {
+    await run(
+      `INSERT INTO activity_logs (userId, action, entity, entityId, metadata)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        userId,
+        'create_bank_deposit',
+        'bank_deposits',
+        id,
+        JSON.stringify({
+          amountHandedIQD: input.amountHandedIQD,
+          bankName: input.bankName,
+          collectorName: input.collectorName,
+        }),
+      ]
+    );
+  } catch (err) {
+    log.warn('[bank_deposits] Activity log failed:', err);
+  }
+
+  const record = await getBankDepositById(id);
+  if (!record) {
+    throw new Error('Failed to retrieve created bank deposit record');
+  }
+  return record;
+}
+
+export async function listBankDeposits(
+  branchId?: number,
+  startDate?: string,
+  endDate?: string
+): Promise<BankDepositRecord[]> {
+  let query = `
+    SELECT bd.*, u.username as cashierName
+    FROM bank_deposits bd
+    LEFT JOIN users u ON u.id = bd.userId
+    WHERE 1=1
+  `;
+  const params: SqlValue[] = [];
+
+  if (branchId && branchId > 0) {
+    query += ' AND bd.branchId = ?';
+    params.push(branchId);
+  }
+  if (startDate) {
+    query += ' AND bd.depositDate >= ?';
+    params.push(startDate);
+  }
+  if (endDate) {
+    query += ' AND bd.depositDate <= ?';
+    params.push(endDate);
+  }
+
+  query += ' ORDER BY bd.depositDate DESC, bd.id DESC';
+  return all<BankDepositRecord>(query, params);
+}
+
+export async function updateBankDeposit(
+  id: number,
+  input: BankDepositUpdateInput,
+  userId: number
+): Promise<BankDepositRecord> {
+  const existing = await getBankDepositById(id);
+  if (!existing) throw new Error('سند التسليم غير موجود');
+
+  const amount = Number(input.amountHandedIQD);
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error('المبلغ المسلّم غير صحيح');
+  if (!input.bankName?.trim()) throw new Error('اسم الجهة المحصلة مطلوب');
+  if (!input.collectorName?.trim()) throw new Error('اسم المحصل مطلوب');
+
+  const remaining = Number(existing.netSystemCashIQD || 0) - amount;
+
+  await run(
+    `UPDATE bank_deposits
+     SET amountHandedIQD = ?, remainingInSafeIQD = ?, bankName = ?, collectorName = ?,
+         collectorPhone = ?, receiptRef = ?, notes = ?
+     WHERE id = ?`,
+    [
+      amount,
+      remaining,
+      input.bankName.trim(),
+      input.collectorName.trim(),
+      input.collectorPhone?.trim() || null,
+      input.receiptRef?.trim() || null,
+      input.notes?.trim() || null,
+      id,
+    ]
+  );
+
+  try {
+    await run(
+      `INSERT INTO activity_logs (userId, action, entity, entityId, metadata) VALUES (?, ?, ?, ?, ?)`,
+      [
+        userId,
+        'update_bank_deposit',
+        'bank_deposits',
+        id,
+        JSON.stringify({ before: existing.amountHandedIQD, after: amount }),
+      ]
+    );
+  } catch (err) {
+    log.warn('[bank_deposits] Activity log failed:', err);
+  }
+
+  const record = await getBankDepositById(id);
+  if (!record) throw new Error('Failed to retrieve updated bank deposit record');
+  return record;
+}
+
+export async function deleteBankDeposit(id: number, userId: number): Promise<{ success: boolean }> {
+  const existing = await getBankDepositById(id);
+  if (!existing) throw new Error('سند التسليم غير موجود');
+
+  await run('DELETE FROM bank_deposits WHERE id = ?', [id]);
+
+  try {
+    await run(
+      `INSERT INTO activity_logs (userId, action, entity, entityId, metadata) VALUES (?, ?, ?, ?, ?)`,
+      [
+        userId,
+        'delete_bank_deposit',
+        'bank_deposits',
+        id,
+        JSON.stringify({
+          amountHandedIQD: existing.amountHandedIQD,
+          bankName: existing.bankName,
+          collectorName: existing.collectorName,
+          depositDate: existing.depositDate,
+        }),
+      ]
+    );
+  } catch (err) {
+    log.warn('[bank_deposits] Activity log failed:', err);
+  }
+
+  return { success: true };
 }
 
 

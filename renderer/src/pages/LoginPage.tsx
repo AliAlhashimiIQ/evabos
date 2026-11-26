@@ -101,7 +101,7 @@ const LoginPage = (): JSX.Element => {
         <div className="LoginPage-header">
           <img
             src={logoImg}
-            alt="Madar POS"
+            alt="Sanad POS"
             style={{
               width: '88px',
               height: '88px',

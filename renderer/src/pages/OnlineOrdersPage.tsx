@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   ShoppingBag, CheckCircle2, XCircle, AlertTriangle, Clock, Plus, Search,
   Loader2, Instagram, Phone, MessageCircle, Globe, Package,
-  ChevronDown, ChevronUp, X, Printer, RefreshCw, Pause, Play, Filter,
+  ChevronDown, ChevronUp, X, Printer, RefreshCw, Pause, Play, Filter, Wallet,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -25,6 +25,7 @@ const SOURCE_ICONS: Record<OnlineOrderSource, JSX.Element> = {
   whatsapp: <MessageCircle size={14} style={{ color: '#25D366' }} />,
   phone: <Phone size={14} style={{ color: '#3b82f6' }} />,
   other: <Globe size={14} style={{ color: '#6366f1' }} />,
+  debt: <Wallet size={14} style={{ color: '#f59e0b' }} />,
 };
 const SOURCE_LABELS: Record<OnlineOrderSource, string> = {
   instagram: 'انستغرام (Instagram)',
@@ -32,6 +33,7 @@ const SOURCE_LABELS: Record<OnlineOrderSource, string> = {
   whatsapp: 'واتساب (WhatsApp)',
   phone: 'هاتف (اتصال مباشر)',
   other: 'أخرى',
+  debt: 'دين / آجل',
 };
 const STATUS_CFG: Record<OnlineOrderStatus, { label: string; cls: string; icon: JSX.Element }> = {
   pending:   { label: 'قيد الانتظار',   cls: 'OO-badge--pending',   icon: <Clock size={12} /> },
@@ -45,6 +47,7 @@ const OnlineOrdersPage = (): JSX.Element => {
   const { token, user } = useAuth();
   const toast = useToast();
   const [allOrders, setAllOrders] = useState<OnlineOrder[]>([]);
+  const [activeSection, setActiveSection] = useState<'online' | 'debt'>('online');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<OnlineOrderStatus | 'all'>('pending');
@@ -72,7 +75,7 @@ const OnlineOrdersPage = (): JSX.Element => {
   // New Modals State
   const [printingOrder, setPrintingOrder] = useState<OnlineOrder | null>(null);
   const [whatsAppOrder, setWhatsAppOrder] = useState<OnlineOrder | null>(null);
-  const [storeName, setStoreName] = useState('Madar POS');
+  const [storeName, setStoreName] = useState('Sanad POS');
 
   // Auto-refresh state
   const [isAutoRefreshPaused, setIsAutoRefreshPaused] = useState(false);
@@ -154,24 +157,36 @@ const OnlineOrdersPage = (): JSX.Element => {
     toast.success('تم تحديث قائمة الطلبات');
   };
 
-  // --- Multi-Field Search & Counts ---
+  // --- Section Split & Multi-Field Search & Counts ---
+  const onlineOrdersList = useMemo(() => allOrders.filter(o => o.source !== 'debt'), [allOrders]);
+  const debtOrdersList = useMemo(() => allOrders.filter(o => o.source === 'debt'), [allOrders]);
+  const sectionOrders = activeSection === 'debt' ? debtOrdersList : onlineOrdersList;
+
+  const sectionSummary = useMemo(() => {
+    const onlinePending = onlineOrdersList.filter(o => o.status === 'pending').length;
+    const debtPendingList = debtOrdersList.filter(o => o.status === 'pending');
+    const debtPendingCount = debtPendingList.length;
+    const debtPendingTotalIQD = debtPendingList.reduce((sum, o) => sum + o.totalIQD, 0);
+    return { onlinePending, debtPendingCount, debtPendingTotalIQD };
+  }, [onlineOrdersList, debtOrdersList]);
+
   const counts = useMemo(() => ({
-    all: allOrders.length,
-    pending: allOrders.filter(o => o.status === 'pending').length,
-    confirmed: allOrders.filter(o => o.status === 'confirmed').length,
-    rejected: allOrders.filter(o => o.status === 'rejected').length,
-  }), [allOrders]);
+    all: sectionOrders.length,
+    pending: sectionOrders.filter(o => o.status === 'pending').length,
+    confirmed: sectionOrders.filter(o => o.status === 'confirmed').length,
+    rejected: sectionOrders.filter(o => o.status === 'rejected').length,
+  }), [sectionOrders]);
 
   const filteredOrders = useMemo(() => {
-    let result = allOrders;
+    let result = sectionOrders;
 
     // 1. Status Filter
     if (statusFilter !== 'all') {
       result = result.filter(o => o.status === statusFilter);
     }
 
-    // 2. Source Filter
-    if (sourceFilter !== 'all') {
+    // 2. Source Filter (only applies in online orders section)
+    if (activeSection === 'online' && sourceFilter !== 'all') {
       result = result.filter(o => o.source === sourceFilter);
     }
 
@@ -204,7 +219,7 @@ const OnlineOrdersPage = (): JSX.Element => {
     }
 
     return result;
-  }, [allOrders, statusFilter, sourceFilter, searchQuery]);
+  }, [sectionOrders, activeSection, statusFilter, sourceFilter, searchQuery]);
 
   // --- Products ---
   const loadProducts = useCallback(async () => {
@@ -456,13 +471,99 @@ const OnlineOrdersPage = (): JSX.Element => {
     }
   };
 
+  const handleToggleOrderDebt = async (order: OnlineOrder) => {
+    if (!window.evaApi || !token || !user) return;
+    const targetSource: OnlineOrderSource = order.source === 'debt' ? 'instagram' : 'debt';
+    setActionLoading(order.id);
+    try {
+      await window.evaApi.onlineOrders.update(token, order.id, {
+        branchId: order.branchId || user.branchId || 1,
+        customerName: order.customerName || null,
+        customerPhone: order.customerPhone || null,
+        source: targetSource,
+        note: order.note || null,
+        subtotalIQD: order.subtotalIQD,
+        discountIQD: order.discountIQD,
+        totalIQD: order.totalIQD,
+        items: order.items.map(i => ({
+          variantId: i.variantId,
+          quantity: i.quantity,
+          unitPriceIQD: i.unitPriceIQD,
+          lineTotalIQD: i.lineTotalIQD,
+        })),
+      });
+      toast.success(
+        targetSource === 'debt'
+          ? `تم نقل الطلب #${order.id} إلى قسم الديون`
+          : `تم نقل الطلب #${order.id} إلى الطلبات أونلاين`
+      );
+      await loadOrders(true);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'فشل نقل الطلب');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   return (
     <div className="Page OO">
+      {/* Main Section Switcher: Online Orders vs People Debt */}
+      <div className="OO-sectionSwitcher">
+        <button
+          type="button"
+          className={`OO-sectionBtn ${activeSection === 'online' ? 'OO-sectionBtn--active' : ''}`}
+          onClick={() => {
+            setActiveSection('online');
+            setExpandedId(null);
+          }}
+        >
+          <ShoppingBag size={20} />
+          <div className="OO-sectionBtn-text">
+            <span className="OO-sectionBtn-title">الطلبات أونلاين</span>
+            <span className="OO-sectionBtn-sub">انستغرام، تيك توك، واتساب، وهاتف</span>
+          </div>
+          <span className="OO-sectionBtn-badge">
+            {sectionSummary.onlinePending} قيد الانتظار
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`OO-sectionBtn OO-sectionBtn--debt ${activeSection === 'debt' ? 'OO-sectionBtn--active' : ''}`}
+          onClick={() => {
+            setActiveSection('debt');
+            setExpandedId(null);
+          }}
+        >
+          <Wallet size={20} />
+          <div className="OO-sectionBtn-text">
+            <span className="OO-sectionBtn-title">ديون الزبائن (البيع بالدين)</span>
+            <span className="OO-sectionBtn-sub">
+              {sectionSummary.debtPendingTotalIQD > 0
+                ? `إجمالي الديون المعلقة: ${sectionSummary.debtPendingTotalIQD.toLocaleString('en-IQ')} د.ع`
+                : 'قسم خاص بالبيع بالآجل منفصل عن الأونلاين'}
+            </span>
+          </div>
+          <span className="OO-sectionBtn-badge OO-sectionBtn-badge--debt">
+            {sectionSummary.debtPendingCount} قيد الانتظار
+          </span>
+        </button>
+      </div>
+
       {/* Header with Title & Action Controls */}
       <div className="OO-header">
         <div>
-          <h1><ShoppingBag size={26} style={{ verticalAlign: 'middle', marginInlineEnd: '0.5rem' }} />الطلبات أونلاين</h1>
-          <p>إدارة طلبات إنستغرام، تيك توك، وواتساب — يتم خصم المخزون <strong>فقط عند التأكيد</strong></p>
+          {activeSection === 'online' ? (
+            <>
+              <h1><ShoppingBag size={26} style={{ verticalAlign: 'middle', marginInlineEnd: '0.5rem' }} />الطلبات أونلاين</h1>
+              <p>إدارة طلبات إنستغرام، تيك توك، وواتساب — يتم خصم المخزون <strong>فقط عند التأكيد</strong></p>
+            </>
+          ) : (
+            <>
+              <h1><Wallet size={26} style={{ verticalAlign: 'middle', marginInlineEnd: '0.5rem', color: '#f59e0b' }} />ديون الزبائن (البيع بالدين)</h1>
+              <p>إدارة مبيعات الدين والآجل بشكل منفصل عن طلبات الأونلاين — يتم خصم المخزون <strong>فقط عند التأكيد</strong></p>
+            </>
+          )}
         </div>
         <div className="OO-header-right">
           {/* Live Sync Status Bar */}
@@ -488,11 +589,21 @@ const OnlineOrdersPage = (): JSX.Element => {
             </button>
           </div>
 
-          <button className="OO-newBtn" onClick={() => {
-            setEditOrderId(null);
-            setCart([]); setFormCustomerName(''); setFormCustomerPhone(''); setFormNote(''); setFormDiscount(0);
-            setShowForm(true);
-          }}><Plus size={18} /> طلب جديد أونلاين</button>
+          <button
+            className={`OO-newBtn ${activeSection === 'debt' ? 'OO-newBtn--debt' : ''}`}
+            onClick={() => {
+              setEditOrderId(null);
+              setCart([]);
+              setFormCustomerName('');
+              setFormCustomerPhone('');
+              setFormNote('');
+              setFormDiscount(0);
+              setFormSource(activeSection === 'debt' ? 'debt' : 'instagram');
+              setShowForm(true);
+            }}
+          >
+            <Plus size={18} /> {activeSection === 'debt' ? 'إضافة دين جديد' : 'طلب جديد أونلاين'}
+          </button>
         </div>
       </div>
 
@@ -514,7 +625,11 @@ const OnlineOrdersPage = (): JSX.Element => {
           <input
             type="text"
             className="OO-searchInput"
-            placeholder="بحث سريع برقم الطلب #، اسم العميل، الهاتف، أو المنتج…"
+            placeholder={
+              activeSection === 'debt'
+                ? 'بحث سريع برقم الدين #، اسم الزبون، الهاتف، أو المنتج…'
+                : 'بحث سريع برقم الطلب #، اسم العميل، الهاتف، أو المنتج…'
+            }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -525,22 +640,24 @@ const OnlineOrdersPage = (): JSX.Element => {
           )}
         </div>
 
-        {/* Source Filter Select */}
-        <div className="OO-sourceFilterWrap">
-          <Filter size={15} className="OO-sourceFilterIcon" />
-          <select
-            className="OO-sourceFilterSelect"
-            value={sourceFilter}
-            onChange={(e) => setSourceFilter(e.target.value as OnlineOrderSource | 'all')}
-          >
-            <option value="all">جميع المصادر</option>
-            <option value="instagram">انستغرام (Instagram)</option>
-            <option value="tiktok">تيك توك (TikTok)</option>
-            <option value="whatsapp">واتساب (WhatsApp)</option>
-            <option value="phone">هاتف (اتصال مباشر)</option>
-            <option value="other">أخرى</option>
-          </select>
-        </div>
+        {/* Source Filter Select (only in Online Orders section) */}
+        {activeSection === 'online' && (
+          <div className="OO-sourceFilterWrap">
+            <Filter size={15} className="OO-sourceFilterIcon" />
+            <select
+              className="OO-sourceFilterSelect"
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value as OnlineOrderSource | 'all')}
+            >
+              <option value="all">جميع المصادر</option>
+              <option value="instagram">انستغرام (Instagram)</option>
+              <option value="tiktok">تيك توك (TikTok)</option>
+              <option value="whatsapp">واتساب (WhatsApp)</option>
+              <option value="phone">هاتف (اتصال مباشر)</option>
+              <option value="other">أخرى</option>
+            </select>
+          </div>
+        )}
       </div>
 
       {loading && <div className="OO-loading"><Loader2 size={28} className="spin" /> جاري التحميل…</div>}
@@ -664,6 +781,15 @@ const OnlineOrdersPage = (): JSX.Element => {
                           <button className="OO-btn OO-btn--ghost" onClick={() => openEditForm(order)}>
                             تعديل
                           </button>
+                          <button
+                            className="OO-btn OO-btn--ghost"
+                            disabled={actionLoading === order.id}
+                            onClick={() => handleToggleOrderDebt(order)}
+                            title={order.source === 'debt' ? 'نقل هذا الطلب إلى قسم الطلبات أونلاين' : 'نقل هذا الطلب إلى قسم الديون'}
+                          >
+                            <Wallet size={14} style={{ color: '#f59e0b' }} />
+                            {order.source === 'debt' ? 'نقل للأونلاين' : 'نقل للديون'}
+                          </button>
                           <button className="OO-btn OO-btn--reject" onClick={() => setRejectingId(order.id)}>
                             <XCircle size={14} /> رفض
                           </button>
@@ -686,7 +812,15 @@ const OnlineOrdersPage = (): JSX.Element => {
         <div className="OO-overlay" onClick={(e) => e.target === e.currentTarget && setShowForm(false)}>
           <div className="OO-modal OO-modal--large">
             <div className="OO-modal-header" dir="rtl">
-              <h2>{editOrderId ? `تعديل طلب #${editOrderId}` : 'طلب جديد أونلاين'}</h2>
+              <h2>
+                {editOrderId
+                  ? formSource === 'debt'
+                    ? `تعديل دين #${editOrderId}`
+                    : `تعديل طلب #${editOrderId}`
+                  : formSource === 'debt'
+                  ? 'إضافة دين جديد (بيع بالآجل)'
+                  : 'طلب جديد أونلاين'}
+              </h2>
               <button className="OO-closeBtn" onClick={() => setShowForm(false)} title="إغلاق"><X size={20} /></button>
             </div>
             
@@ -828,13 +962,14 @@ const OnlineOrdersPage = (): JSX.Element => {
                   <div className="OO-formCol">
                     <label>الاسم<input value={formCustomerName} onChange={(e) => setFormCustomerName(e.target.value)} placeholder="اسم العميل" /></label>
                     <label>الهاتف<input value={formCustomerPhone} onChange={(e) => setFormCustomerPhone(e.target.value)} placeholder="07xx-xxx-xxxx" /></label>
-                    <label>المصدر
+                    <label>المصدر / القسم
                       <select value={formSource} onChange={(e) => setFormSource(e.target.value as OnlineOrderSource)}>
                         <option value="instagram">انستغرام (Instagram)</option>
                         <option value="tiktok">تيك توك (TikTok)</option>
                         <option value="whatsapp">واتساب (WhatsApp)</option>
                         <option value="phone">هاتف (اتصال مباشر)</option>
                         <option value="other">أخرى</option>
+                        <option value="debt">دين / بيع بالآجل (قسم الديون)</option>
                       </select>
                     </label>
                     <label>

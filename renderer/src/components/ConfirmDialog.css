@@ -83,12 +83,14 @@
 }
 
 .ConfirmDialog-btn--confirm {
-  background: #3b82f6;
+  background: var(--accent-primary);
   color: #fff;
+  box-shadow: 0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.25));
 }
 
 .ConfirmDialog-btn--confirm:hover {
-  background: #2563eb;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
 }
 
 .ConfirmDialog-btn--danger {
@@ -101,7 +103,7 @@
 }
 
 .ConfirmDialog-btn:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 

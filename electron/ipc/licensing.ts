@@ -87,8 +87,8 @@ type DecodeResult = {
  */
 function decodeLicenseKey(licenseKey: string): DecodeResult {
   try {
-    // Remove EVA- prefix and keep only hex characters
-    const cleanKey = licenseKey.replace(/^EVA-/i, '').replace(/[^a-fA-F0-9]/g, '');
+    // Remove SANAD-, MADAR-, or EVA- prefix and keep only hex characters
+    const cleanKey = licenseKey.replace(/^(SANAD|MADAR|EVA)-/i, '').replace(/[^a-fA-F0-9]/g, '');
 
     if (cleanKey.length < 32) { // Minimum 16 bytes IV + at least some ciphertext
       return { success: false, error: 'Invalid format (length)' };
@@ -173,9 +173,10 @@ async function validateLicense(): Promise<{ valid: boolean; reason?: string; isU
  */
 async function activateLicense(licenseKey: string): Promise<{ success: boolean; error?: string }> {
   try {
-    // Validate format (EVA- followed by segments of 4 chars)
-    if (!licenseKey.toUpperCase().startsWith('EVA-')) {
-      return { success: false, error: 'Invalid license key format (Missing EVA- prefix)' };
+    // Validate format (SANAD-, MADAR-, or legacy EVA- followed by segments of 4 chars)
+    const upperKey = licenseKey.trim().toUpperCase();
+    if (!upperKey.startsWith('SANAD-') && !upperKey.startsWith('MADAR-') && !upperKey.startsWith('EVA-')) {
+      return { success: false, error: 'Invalid license key format (Missing SANAD- prefix)' };
     }
 
     // Decode and validate

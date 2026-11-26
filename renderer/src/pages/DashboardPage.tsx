@@ -19,7 +19,6 @@ import {
   ShoppingCart,
   Database,
   LayoutDashboard,
-  Layers,
   ArrowUpRight,
   TrendingDown,
   Building2,
@@ -372,12 +371,12 @@ const DashboardPage = (): JSX.Element => {
           <div className="Dashboard-bentoCard col-4">
             <div className="Dashboard-cardHeader">
               <div className="Dashboard-cardHeaderLeft">
-                <div className="Dashboard-badgeIcon purple">
+                <div className="Dashboard-badgeIcon blue">
                   <ShoppingBag size={18} />
                 </div>
                 <span className="Dashboard-cardTitle">{t('avgTicket')}</span>
               </div>
-              <span className="Dashboard-pillBadge purple">
+              <span className="Dashboard-pillBadge blue">
                 {t('perSale')}
               </span>
             </div>
@@ -509,7 +508,7 @@ const DashboardPage = (): JSX.Element => {
         <div className="Dashboard-chartCardMid col-5">
           <div className="Dashboard-chartHead">
             <h3 className="Dashboard-chartTitleMid">
-              <Calendar size={18} style={{ color: '#a855f7' }} />
+              <Calendar size={18} style={{ color: 'var(--accent-primary)' }} />
               <span>{t('peakDays')}</span>
             </h3>
             {(() => {

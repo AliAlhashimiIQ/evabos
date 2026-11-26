@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import JsBarcode from 'jsbarcode';
-import { X } from 'lucide-react';
+import { X, Printer, Eye, Tag, AlertCircle, Loader2, Minus, Plus } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import './BarcodeLabelModal.css';
 import NumberInput from './NumberInput';
@@ -15,7 +15,6 @@ interface BarcodeLabelModalProps {
 }
 
 interface LabelSettings {
-  // labelSize removed, fixed to 50x25mm
   showProductName: boolean;
   showVariant: boolean;
   showSku: boolean;
@@ -29,13 +28,11 @@ interface LabelSettings {
   customText2: string;
   customText3: string;
   fieldOrder: string[];
-  // Fake discount feature
   showFakeDiscount: boolean;
   fakeDiscountPercent: number;
 }
 
 const defaultSettings: LabelSettings = {
-  // labelSize fixed to 50x25mm
   showProductName: true,
   showVariant: true,
   showSku: true,
@@ -49,7 +46,6 @@ const defaultSettings: LabelSettings = {
   customText2: '',
   customText3: '',
   fieldOrder: ['productName', 'variant', 'barcode', 'sku', 'price'],
-  // Fake discount defaults
   showFakeDiscount: false,
   fakeDiscountPercent: 30,
 };
@@ -85,13 +81,13 @@ const BarcodeLabelModal = ({ product, isOpen = true, onClose }: BarcodeLabelModa
     loadSettings();
   }, [isOpen]);
 
+  // Generate barcode on canvas
   useEffect(() => {
     if (!isOpen || !barcodeCanvasRef.current || !product.barcode || loadingSettings) {
       setBarcodeReady(false);
       return;
     }
 
-    // Generate barcode image safely with CODE128 (supports all barcode formats & lengths)
     try {
       const canvas = barcodeCanvasRef.current;
       canvas.width = 300;
@@ -137,6 +133,7 @@ const BarcodeLabelModal = ({ product, isOpen = true, onClose }: BarcodeLabelModa
     }
   }, [isOpen, product.barcode, settings.barcodeHeight, settings.barcodeWidth, loadingSettings]);
 
+  // Load available printers
   useEffect(() => {
     if (!isOpen) return;
     let mounted = true;
@@ -150,7 +147,6 @@ const BarcodeLabelModal = ({ product, isOpen = true, onClose }: BarcodeLabelModa
           if (savedPrinter && list.some((p: any) => p.name === savedPrinter)) {
             setPrinterName(savedPrinter);
           } else {
-            // Auto-detect a dedicated label/barcode printer if available in system
             const labelPrinter = list.find((p: any) =>
               /label|barcode|xp-3|xp-2|tsc|zebra|xprinter|hprt|gprinter|postek|godex/i.test(p.name)
             );
@@ -178,45 +174,50 @@ const BarcodeLabelModal = ({ product, isOpen = true, onClose }: BarcodeLabelModa
   if (!product.barcode) {
     return (
       <PortalModal onClose={onClose}>
-        <div style={{ width: '100%', maxWidth: '700px' }}>
+        <div className="BarcodeLabelModal-container" dir="rtl">
           <div className="BarcodeLabelModal-header">
-            <h2>{t('printBarcodeLabel')}</h2>
-            <button className="BarcodeLabelModal-close" onClick={onClose} aria-label="إغلاق" title="إغلاق">
+            <div className="BarcodeLabelModal-titleGroup">
+              <div className="BarcodeLabelModal-headerIcon">
+                <Printer size={18} />
+              </div>
+              <h2>{t('printBarcodeLabel') || 'طباعة ملصق الباركود'}</h2>
+            </div>
+            <button className="BarcodeLabelModal-close" onClick={onClose} aria-label={t('close')}>
               <X size={18} />
             </button>
           </div>
           <div className="BarcodeLabelModal-body">
-            <div className="BarcodeLabelModal-error">
-              {t('thisProductNoBarcode')}
+            <div className="BarcodeLabelModal-noBarcodeAlert">
+              <AlertCircle size={28} />
+              <div className="BarcodeLabelModal-noBarcodeText">
+                <h4>{t('thisProductNoBarcode') || 'هذا المنتج ليس له باركود'}</h4>
+                <p>يرجى تحديد أو إنشاء باركود للمنتج قبل محاولة طباعة الملصقات.</p>
+              </div>
             </div>
-            <div className="BarcodeLabelModal-footer">
-              <button onClick={onClose}>{t('close')}</button>
-            </div>
+          </div>
+          <div className="BarcodeLabelModal-footer">
+            <button className="BarcodeLabelModal-btn secondary" onClick={onClose}>
+              {t('close')}
+            </button>
           </div>
         </div>
       </PortalModal>
     );
   }
 
-  const getLabelDimensions = () => {
-    // Always return 50x25mm (using 48x23mm for safety margins)
-    return { width: '48mm', height: '23mm' };
-  };
+  const dimensions = { width: '48mm', height: '23mm' };
+
+  // Calculate fake discount price if enabled
+  const fakeOriginalPrice = settings.showFakeDiscount && product.salePriceIQD
+    ? Math.round(product.salePriceIQD * (1 + settings.fakeDiscountPercent / 100) / 5000) * 5000
+    : null;
 
   const generateLabelHtml = (): string => {
-    const dimensions = getLabelDimensions();
-
-    // Ensure barcode is ready
     if (!barcodeCanvasRef.current || !barcodeReady) {
       throw new Error('Barcode not ready for printing');
     }
 
     const barcodeDataUrl = barcodeCanvasRef.current.toDataURL('image/png');
-
-    // Calculate fake original price if enabled
-    const fakeOriginalPrice = settings.showFakeDiscount && product.salePriceIQD
-      ? Math.round(product.salePriceIQD * (1 + settings.fakeDiscountPercent / 100) / 5000) * 5000
-      : null;
 
     return `
 <!DOCTYPE html>
@@ -320,12 +321,12 @@ const BarcodeLabelModal = ({ product, isOpen = true, onClose }: BarcodeLabelModa
 
   const handlePrint = async () => {
     if (!window.evaApi) {
-      alert(t('desktopBridgeUnavailable'));
+      alert(t('desktopBridgeUnavailable') || 'خدمة الطباعة غير متوفرة');
       return;
     }
 
     if (!barcodeReady || !barcodeCanvasRef.current) {
-      alert(t('barcodeNotReady'));
+      alert(t('barcodeNotReady') || 'الباركود غير جاهز للطباعة بعد');
       return;
     }
 
@@ -347,185 +348,191 @@ const BarcodeLabelModal = ({ product, isOpen = true, onClose }: BarcodeLabelModa
     } catch (error) {
       console.error('Failed to print label(s):', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      alert(t('failedToGenerateLabel', { error: errorMessage }));
+      alert(t('failedToGenerateLabel', { error: errorMessage }) || `فشل طباعة الملصق: ${errorMessage}`);
     } finally {
       setIsPrinting(false);
     }
   };
 
-  const dimensions = getLabelDimensions();
-
   return (
     <PortalModal onClose={onClose}>
-      <div style={{ width: '100%', maxWidth: '700px' }}>
+      <div className="BarcodeLabelModal-container" dir="rtl">
+        {/* Header */}
         <div className="BarcodeLabelModal-header">
-          <h2>{t('printBarcodeLabel')}</h2>
-          <button className="BarcodeLabelModal-close" onClick={onClose} aria-label="إغلاق" title="إغلاق">
+          <div className="BarcodeLabelModal-titleGroup">
+            <div className="BarcodeLabelModal-headerIcon">
+              <Printer size={18} />
+            </div>
+            <h2>{t('printBarcodeLabel') || 'طباعة ملصق الباركود'}</h2>
+          </div>
+          <button className="BarcodeLabelModal-close" onClick={onClose} aria-label={t('close')}>
             <X size={18} />
           </button>
         </div>
 
+        {/* Body */}
         <div className="BarcodeLabelModal-body">
-          {loadingSettings ? (
-            <div style={{ textAlign: 'center', padding: '2rem', color: '#999' }}>
-              {t('loadingLabelSettings')}
+          {/* Product Summary Tag */}
+          <div className="BarcodeLabelModal-productSummary">
+            <div className="BarcodeLabelModal-prodName">
+              <Tag size={14} className="BarcodeLabelModal-prodIcon" />
+              <span>{product.productName || product.name}</span>
             </div>
-          ) : (
-            <>
-              <div className="BarcodeLabelModal-controls">
-                <div className="BarcodeLabelModal-controlGroup">
-                  <label>
-                    {t('quantity')}
-                    <NumberInput
-                      min="1"
-                      max="100"
-                      value={quantity}
-                      onChange={(e) => setQuantity(Math.max(1, Math.min(100, parseInt(e.target.value) || 1)))}
-                    />
-                  </label>
-                </div>
+            <div className="BarcodeLabelModal-prodPrice">
+              {(Number(product.salePriceIQD) || 0).toLocaleString('en-IQ')} IQD
+            </div>
+          </div>
 
-                <div className="BarcodeLabelModal-controlGroup">
-                  <label>
-                    {t('printer')}
-                    <select
-                      value={printerName ?? ''}
-                      onChange={(e) => {
-                        const val = e.target.value || null;
-                        setPrinterName(val);
-                        if (val) {
-                          window.electronAPI.setSetting('label_printer_name', val);
-                        }
-                      }}
-                    >
-                      <option value="">{t('systemDefault')}</option>
-                      {(printers || []).map((printer) => (
-                        <option key={printer.name} value={printer.name}>
-                          {printer.name} {printer.isDefault ? '(افتراضي)' : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-              </div>
-
-              <div className="BarcodeLabelModal-preview">
-                <h3>{t('preview')}</h3>
-                <div
-                  className="BarcodeLabelModal-previewLabel"
-                  style={{
-                    width: dimensions.width,
-                    height: dimensions.height,
-                    minHeight: '96px',
-                    padding: `${settings.labelPadding}px`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    overflow: 'hidden',
-                    textAlign: 'center',
-                    border: '1px solid #ddd',
-                    backgroundColor: '#fff'
-                  }}
+          {/* Settings Row */}
+          <div className="BarcodeLabelModal-settingsGrid">
+            {/* Quantity Stepper */}
+            <div className="BarcodeLabelModal-field">
+              <label>{t('quantity') || 'عدد الملصقات'}</label>
+              <div className="BarcodeLabelModal-stepper">
+                <button
+                  type="button"
+                  className="BarcodeLabelModal-stepBtn"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  disabled={quantity <= 1}
                 >
+                  <Minus size={14} />
+                </button>
+                <NumberInput
+                  className="BarcodeLabelModal-qtyInput"
+                  min="1"
+                  max="500"
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.max(1, Math.min(500, parseInt(e.target.value) || 1)))}
+                />
+                <button
+                  type="button"
+                  className="BarcodeLabelModal-stepBtn"
+                  onClick={() => setQuantity((q) => Math.min(500, q + 1))}
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+            </div>
+
+            {/* Printer Selection */}
+            <div className="BarcodeLabelModal-field">
+              <label>{t('printer') || 'طابعة الملصقات'}</label>
+              <select
+                className="BarcodeLabelModal-select"
+                value={printerName ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value || null;
+                  setPrinterName(val);
+                  if (val) {
+                    window.electronAPI.setSetting('label_printer_name', val);
+                  }
+                }}
+              >
+                <option value="">{t('systemDefault') || 'الطابعة الافتراضية'}</option>
+                {(printers || []).map((printer) => (
+                  <option key={printer.name} value={printer.name}>
+                    {printer.name} {printer.isDefault ? '(افتراضي)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Live Preview Section */}
+          <div className="BarcodeLabelModal-previewSection">
+            <div className="BarcodeLabelModal-previewHeader">
+              <Eye size={15} />
+              <span>{t('preview') || 'معاينة الملصق (50×25 مم)'}</span>
+            </div>
+
+            <div className="BarcodeLabelModal-stickerStage">
+              {loadingSettings ? (
+                <div className="BarcodeLabelModal-loading">
+                  <Loader2 size={24} className="spinning" />
+                  <span>{t('loadingLabelSettings') || 'جاري تحميل الإعدادات...'}</span>
+                </div>
+              ) : (
+                <div className="BarcodeLabelModal-sticker">
                   {settings.showProductName && product.productName && (
-                    <div
-                      style={{
-                        fontSize: `${settings.fontSize}px`,
-                        fontWeight: 'bold',
-                        color: '#000',
-                        lineHeight: '1.2',
-                        marginBottom: '2px',
-                        width: '100%',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
+                    <div className="BarcodeLabelModal-stickerTitle">
                       {product.productName}
                     </div>
                   )}
+
                   {settings.showPrice && product.salePriceIQD && (
-                    <div style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '6px',
-                      marginBottom: '2px',
-                    }}>
-                      {settings.showFakeDiscount && (
-                        <span style={{
-                          fontSize: `${settings.fontSize * 0.9}px`,
-                          fontWeight: 'normal',
-                          color: '#666',
-                          textDecoration: 'line-through',
-                          lineHeight: '1.2',
-                        }}>
-                          {Math.round(product.salePriceIQD * (1 + settings.fakeDiscountPercent / 100) / 5000) * 5000}
+                    <div className="BarcodeLabelModal-stickerPriceRow">
+                      {settings.showFakeDiscount && fakeOriginalPrice && (
+                        <span className="BarcodeLabelModal-stickerOldPrice">
+                          {fakeOriginalPrice.toLocaleString('en-IQ')}
                         </span>
                       )}
-                      <span style={{
-                        fontSize: `${settings.fontSize * 1.2}px`,
-                        fontWeight: '900',
-                        color: '#000',
-                        lineHeight: '1.2',
-                      }}>
+                      <span className="BarcodeLabelModal-stickerPrice">
                         {(Number(product.salePriceIQD) || 0).toLocaleString('en-IQ')} د.ع
                       </span>
                     </div>
                   )}
+
                   {settings.showSku && product.sku && (
-                    <div className="BarcodeLabelModal-previewSku" style={{ fontSize: `${settings.fontSize * 0.8}px` }}>
+                    <div className="BarcodeLabelModal-stickerSku">
                       SKU: {product.sku}
                     </div>
                   )}
+
                   {settings.customText3 && (
-                    <div style={{
-                      fontSize: `${settings.fontSize * 0.8}px`,
-                      color: '#333',
-                      marginTop: '2px',
-                    }}>
+                    <div className="BarcodeLabelModal-stickerStore">
                       {settings.customText3}
                     </div>
                   )}
 
-                  <div className="BarcodeLabelModal-previewBarcode" style={{ marginTop: 'auto' }}>
+                  <div className="BarcodeLabelModal-stickerBarcodeWrapper">
                     <canvas
                       ref={barcodeCanvasRef}
-                      style={{
-                        display: barcodeReady ? 'block' : 'none',
-                        maxWidth: '100%',
-                        maxHeight: settings.barcodeHeight,
-                        height: '100%',
-                        objectFit: 'contain',
-                      }}
+                      className="BarcodeLabelModal-barcodeCanvas"
+                      style={{ display: barcodeReady ? 'block' : 'none' }}
                     />
                     {!barcodeReady && (
-                      <div style={{ color: '#ff6b6b', fontSize: '10px', padding: '10px' }}>
-                        {t('generatingBarcode')}
+                      <div className="BarcodeLabelModal-barcodeLoading">
+                        {t('generatingBarcode') || 'جاري إنشاء الباركود...'}
                       </div>
                     )}
                   </div>
                 </div>
-                <p className="BarcodeLabelModal-previewNote">
-                  {t('size')}: {dimensions.width} × {dimensions.height} | {t('quantity')}: {quantity}
-                </p>
-              </div>
-            </>
-          )}
+              )}
+            </div>
+
+            <div className="BarcodeLabelModal-previewFooter">
+              <span>{t('size') || 'القياس'}: 48mm × 23mm (50×25)</span>
+              <span>{t('quantity') || 'الكمية'}: {quantity}</span>
+            </div>
+          </div>
         </div>
 
+        {/* Footer Actions */}
         <div className="BarcodeLabelModal-footer">
-          <button className="BarcodeLabelModal-cancelButton" onClick={onClose}>
+          <button
+            type="button"
+            className="BarcodeLabelModal-btn secondary"
+            onClick={onClose}
+          >
             {t('cancel')}
           </button>
           <button
-            className="BarcodeLabelModal-printButton"
+            type="button"
+            className="BarcodeLabelModal-btn primary"
             onClick={handlePrint}
             disabled={!barcodeReady || loadingSettings || isPrinting}
           >
-            {isPrinting ? (t('printing') || 'جاري الطباعة...') : t('print')}
+            {isPrinting ? (
+              <>
+                <Loader2 size={16} className="spinning" />
+                <span>{t('printing') || 'جاري الطباعة...'}</span>
+              </>
+            ) : (
+              <>
+                <Printer size={16} />
+                <span>{t('print') || 'طباعة'} ({quantity})</span>
+              </>
+            )}
           </button>
         </div>
       </div>

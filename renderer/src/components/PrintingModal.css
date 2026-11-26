@@ -93,8 +93,9 @@
 }
 
 .PrintingModal-actions button:not(.ghost) {
-  background: linear-gradient(120deg, #22d3ee, #3b82f6);
-  color: #0f172a;
+  background: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.25));
 }
 
 /* Print Animation Overlay */

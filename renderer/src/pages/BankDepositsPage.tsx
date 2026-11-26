@@ -1,0 +1,1163 @@
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import {
+  Landmark,
+  Plus,
+  History,
+  Printer,
+  Calendar,
+  DollarSign,
+  TrendingUp,
+  TrendingDown,
+  RefreshCw,
+  Search,
+  CheckCircle,
+  AlertCircle,
+  FileText,
+  Clock,
+  User,
+  Phone,
+  ArrowRight,
+  Filter,
+  Download,
+  Info,
+  Receipt,
+  Layers,
+  Inbox,
+  X,
+  Pencil,
+  Trash2,
+} from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import type { BankDepositRecord, BankDepositInput, BankReconciliationSummary } from '../types/electron';
+import { BankDepositReceiptModal } from '../components/BankDepositReceiptModal';
+import { confirmDialog } from '../components/ConfirmDialog';
+import { tafqeetIQD } from '../utils/tafqeet';
+import './Pages.css';
+import './BankDepositsPage.css';
+
+const formatDateTime = (dateStr?: string): string => {
+  if (!dateStr) return '—';
+  let normalized = dateStr.trim();
+  if (normalized.includes(' ') && !normalized.includes('T')) {
+    normalized = normalized.replace(' ', 'T') + (normalized.endsWith('Z') ? '' : 'Z');
+  }
+  const d = new Date(normalized);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleString('ar-IQ', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
+
+const formatDateOnly = (d: Date) => {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const BankDepositsPage: React.FC = () => {
+  const { token, user } = useAuth();
+  const { t } = useLanguage();
+  const effectiveBranchId = user?.branchId || 1;
+
+  // Tabs
+  const [activeTab, setActiveTab] = useState<'create' | 'history'>('create');
+
+  // Create Form State
+  const [loadingSummary, setLoadingSummary] = useState(false);
+  const [summary, setSummary] = useState<BankReconciliationSummary | null>(null);
+  const [useCustomRange, setUseCustomRange] = useState(false);
+  const [customStart, setCustomStart] = useState('');
+  const [customEnd, setCustomEnd] = useState('');
+
+  const [amountHandedStr, setAmountHandedStr] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [collectorName, setCollectorName] = useState('');
+  const [collectorPhone, setCollectorPhone] = useState('');
+  const [receiptRef, setReceiptRef] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formSuccess, setFormSuccess] = useState<string | null>(null);
+
+  // History State
+  const [historyList, setHistoryList] = useState<BankDepositRecord[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyStartDate, setHistoryStartDate] = useState('');
+  const [historyEndDate, setHistoryEndDate] = useState('');
+  const [historySearch, setHistorySearch] = useState('');
+
+  // Modals
+  const [receiptModalDeposit, setReceiptModalDeposit] = useState<BankDepositRecord | null>(null);
+  const [detailModalDeposit, setDetailModalDeposit] = useState<BankDepositRecord | null>(null);
+
+  // Edit
+  const [editDeposit, setEditDeposit] = useState<BankDepositRecord | null>(null);
+  const [editForm, setEditForm] = useState({
+    amount: '',
+    bankName: '',
+    collectorName: '',
+    collectorPhone: '',
+    receiptRef: '',
+    notes: '',
+  });
+  const [editSaving, setEditSaving] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const openEdit = (dep: BankDepositRecord) => {
+    setEditDeposit(dep);
+    setEditError(null);
+    setEditForm({
+      amount: String(dep.amountHandedIQD ?? ''),
+      bankName: dep.bankName || '',
+      collectorName: dep.collectorName || '',
+      collectorPhone: dep.collectorPhone || '',
+      receiptRef: dep.receiptRef || '',
+      notes: dep.notes || '',
+    });
+  };
+
+  // Load summary for reconciliation
+  const fetchSummary = useCallback(async () => {
+    if (!token || !window.evaApi?.bankDeposits) return;
+    setLoadingSummary(true);
+    setFormError(null);
+    try {
+      const data = await window.evaApi.bankDeposits.getSummary(
+        token,
+        effectiveBranchId,
+        useCustomRange && customStart ? new Date(`${customStart}T00:00:00`).toISOString() : undefined,
+        useCustomRange && customEnd ? new Date(`${customEnd}T23:59:59.999`).toISOString() : undefined,
+      );
+      setSummary(data);
+      if (!amountHandedStr) {
+        setAmountHandedStr(String(data.netSystemCashIQD || 0));
+      }
+    } catch (err: any) {
+      console.error('Failed to load reconciliation summary:', err);
+      setFormError(err.message || 'فشل تحميل بيانات التطابق');
+    } finally {
+      setLoadingSummary(false);
+    }
+  }, [token, effectiveBranchId, useCustomRange, customStart, customEnd]);
+
+  // Load history list
+  const fetchHistory = useCallback(async () => {
+    if (!token || !window.evaApi?.bankDeposits) return;
+    setLoadingHistory(true);
+    try {
+      const list = await window.evaApi.bankDeposits.list(
+        token,
+        effectiveBranchId,
+        historyStartDate ? `${historyStartDate}T00:00:00.000Z` : undefined,
+        historyEndDate ? `${historyEndDate}T23:59:59.999Z` : undefined,
+      );
+      setHistoryList(Array.isArray(list) ? list : []);
+    } catch (err) {
+      console.error('Failed to load deposit history:', err);
+    } finally {
+      setLoadingHistory(false);
+    }
+  }, [token, effectiveBranchId, historyStartDate, historyEndDate]);
+
+  useEffect(() => {
+    if (activeTab === 'create') {
+      fetchSummary();
+    } else {
+      fetchHistory();
+    }
+  }, [activeTab, fetchSummary, fetchHistory]);
+
+  // Amount numbers calculation
+  const amountHanded = parseFloat(amountHandedStr) || 0;
+  const netSystemCash = summary?.netSystemCashIQD || 0;
+  const remainingInSafe = netSystemCash - amountHanded;
+
+  // Handle Quick Fill
+  const handleFillExactSystemAmount = () => {
+    if (summary) {
+      setAmountHandedStr(String(summary.netSystemCashIQD || 0));
+    }
+  };
+
+  // Submit Handler
+  const handleSubmitDeposit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token || !window.evaApi?.bankDeposits || !summary) return;
+
+    if (amountHanded <= 0) {
+      setFormError('يرجى إدخال مبلغ صحيح وموجب للتسليم');
+      return;
+    }
+    if (!bankName.trim()) {
+      setFormError('يرجى إدخال اسم الجهة المحصلة / المستلمة');
+      return;
+    }
+    if (!collectorName.trim()) {
+      setFormError('يرجى إدخال اسم المحصل المستلم');
+      return;
+    }
+
+    setSubmitting(true);
+    setFormError(null);
+    setFormSuccess(null);
+
+    try {
+      const payload: BankDepositInput = {
+        branchId: effectiveBranchId,
+        periodStart: summary.periodStart,
+        periodEnd: summary.periodEnd,
+        systemSalesCashIQD: summary.totalCashSalesIQD,
+        systemExpensesIQD: summary.cashExpensesIQD,
+        systemRefundsIQD: summary.cashRefundsIQD,
+        netSystemCashIQD: summary.netSystemCashIQD,
+        amountHandedIQD: amountHanded,
+        remainingInSafeIQD: remainingInSafe,
+        bankName: bankName.trim(),
+        collectorName: collectorName.trim(),
+        collectorPhone: collectorPhone.trim() || undefined,
+        receiptRef: receiptRef.trim() || undefined,
+        notes: notes.trim() || undefined,
+      };
+
+      const created = await window.evaApi.bankDeposits.create(token, payload);
+      setFormSuccess(`تم حفظ عملية تسليم النقدية بنجاح (#DEP-${created.id})`);
+
+      // Reset form
+      setAmountHandedStr('');
+      setBankName('');
+      setCollectorName('');
+      setCollectorPhone('');
+      setReceiptRef('');
+      setNotes('');
+
+      // Open print modal
+      setReceiptModalDeposit(created);
+
+      // Refresh summary
+      fetchSummary();
+    } catch (err: any) {
+      console.error('Failed to create deposit:', err);
+      setFormError(err.message || 'حدث خطأ أثناء حفظ عملية التسليم');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Filtered History
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token || !editDeposit) return;
+    const amount = parseFloat(editForm.amount) || 0;
+    if (amount <= 0) return setEditError('يرجى إدخال مبلغ صحيح');
+    if (!editForm.bankName.trim()) return setEditError('يرجى إدخال اسم الجهة المحصلة');
+    if (!editForm.collectorName.trim()) return setEditError('يرجى إدخال اسم المحصل');
+
+    setEditSaving(true);
+    setEditError(null);
+    try {
+      const updated = await window.evaApi.bankDeposits.update(token, editDeposit.id, {
+        amountHandedIQD: amount,
+        bankName: editForm.bankName,
+        collectorName: editForm.collectorName,
+        collectorPhone: editForm.collectorPhone,
+        receiptRef: editForm.receiptRef,
+        notes: editForm.notes,
+      });
+      setHistoryList((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      setEditDeposit(null);
+    } catch (err: any) {
+      setEditError(err?.message || 'فشل حفظ التعديل');
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+  const handleDelete = async (dep: BankDepositRecord) => {
+    if (!token) return;
+    const ok = await confirmDialog({
+      title: 'حذف سند التسليم',
+      message: `هل أنت متأكد من حذف السند #DEP-${String(dep.id).padStart(4, '0')} بمبلغ ${dep.amountHandedIQD.toLocaleString('en-IQ')} د.ع؟ لا يمكن التراجع عن هذا الإجراء.`,
+      confirmText: 'حذف',
+      cancelText: 'إلغاء',
+      variant: 'danger',
+    });
+    if (!ok) return;
+    try {
+      await window.evaApi.bankDeposits.delete(token, dep.id);
+      setHistoryList((prev) => prev.filter((d) => d.id !== dep.id));
+      if (detailModalDeposit?.id === dep.id) setDetailModalDeposit(null);
+    } catch (err: any) {
+      console.error('Failed to delete deposit:', err);
+      await confirmDialog({ title: 'خطأ', message: err?.message || 'فشل حذف السند', confirmText: 'حسناً' });
+    }
+  };
+
+  const filteredHistory = useMemo(() => {
+    let list = historyList;
+    if (historySearch.trim()) {
+      const q = historySearch.toLowerCase().trim();
+      list = list.filter((item) => {
+        const idMatch = String(item.id).includes(q);
+        const bankMatch = (item.bankName || '').toLowerCase().includes(q);
+        const collectorMatch = (item.collectorName || '').toLowerCase().includes(q);
+        const notesMatch = (item.notes || '').toLowerCase().includes(q);
+        const refMatch = (item.receiptRef || '').toLowerCase().includes(q);
+        return idMatch || bankMatch || collectorMatch || notesMatch || refMatch;
+      });
+    }
+    return list;
+  }, [historyList, historySearch]);
+
+  // History Metrics
+  const historyMetrics = useMemo(() => {
+    const totalHanded = filteredHistory.reduce((acc, item) => acc + (item.amountHandedIQD || 0), 0);
+    const count = filteredHistory.length;
+    const avgHanded = count > 0 ? Math.round(totalHanded / count) : 0;
+    const totalSafe = filteredHistory.reduce((acc, item) => acc + (item.remainingInSafeIQD || 0), 0);
+    return { totalHanded, count, avgHanded, totalSafe };
+  }, [filteredHistory]);
+
+  // History Quick Filter Buttons
+  const setQuickDateFilter = (filterType: 'today' | 'last7' | 'thisMonth' | 'all') => {
+    const now = new Date();
+    if (filterType === 'today') {
+      const todayStr = formatDateOnly(now);
+      setHistoryStartDate(todayStr);
+      setHistoryEndDate(todayStr);
+    } else if (filterType === 'last7') {
+      const past7 = new Date();
+      past7.setDate(now.getDate() - 7);
+      setHistoryStartDate(formatDateOnly(past7));
+      setHistoryEndDate(formatDateOnly(now));
+    } else if (filterType === 'thisMonth') {
+      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+      setHistoryStartDate(formatDateOnly(firstDay));
+      setHistoryEndDate(formatDateOnly(now));
+    } else {
+      setHistoryStartDate('');
+      setHistoryEndDate('');
+    }
+  };
+
+  // Export to CSV
+  const handleExportCSV = () => {
+    if (filteredHistory.length === 0) return;
+    const headers = [
+      'رقم السند',
+      'تاريخ التسليم',
+      'بداية الفترة',
+      'نهاية الفترة',
+      'الجهة المحصلة',
+      'اسم المحصل',
+      'هاتف المحصل',
+      'مبيعات الكاش',
+      'المصاريف',
+      'صافي السستم',
+      'المبلغ المسلم',
+      'المتبقي بالقاصة',
+      'المسؤول',
+      'ملاحظات',
+    ];
+
+    const rows = filteredHistory.map((item) => [
+      `DEP-${item.id}`,
+      item.depositDate,
+      item.periodStart,
+      item.periodEnd,
+      `"${item.bankName}"`,
+      `"${item.collectorName}"`,
+      `"${item.collectorPhone || ''}"`,
+      item.systemSalesCashIQD,
+      item.systemExpensesIQD,
+      item.netSystemCashIQD,
+      item.amountHandedIQD,
+      item.remainingInSafeIQD,
+      `"${item.cashierName || ''}"`,
+      `"${item.notes || ''}"`,
+    ]);
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `cash_settlements_${formatDateOnly(new Date())}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  return (
+    <div className="Page Page--transparent CashSettlementPage">
+      {/* 1. Header */}
+      <div className="CSPage-header">
+        <div className="CSPage-titleBlock">
+          <div className="CSPage-titleRow">
+            <h1>تسليم النقدية للمحصل</h1>
+            <span className="CSPage-countBadge">
+              <Receipt size={13} />
+              {historyMetrics.count} سند
+            </span>
+          </div>
+          <p>تطابق مبيعات ومصاريف المتجر، تسليم الأموال للمحصل، وطباعة إيصالات التسوية المزدوجة</p>
+        </div>
+
+        <div className="CSPage-headerActions">
+          {activeTab === 'history' && (
+            <button className="CSPage-exportBtn" onClick={handleExportCSV} disabled={filteredHistory.length === 0} title="تصدير إلى Excel">
+              <Download size={16} />
+              <span>تصدير Excel</span>
+            </button>
+          )}
+          <div className="CSPage-tabControls">
+            <button
+              type="button"
+              className={`CSPage-tabBtn ${activeTab === 'create' ? 'active' : ''}`}
+              onClick={() => setActiveTab('create')}
+            >
+              <Plus size={16} />
+              <span>تسليم جديد</span>
+            </button>
+            <button
+              type="button"
+              className={`CSPage-tabBtn ${activeTab === 'history' ? 'active' : ''}`}
+              onClick={() => setActiveTab('history')}
+            >
+              <History size={16} />
+              <span>سجل العمليات</span>
+              {historyList.length > 0 && <span className="CSPage-countPill">{historyList.length}</span>}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="CSPage-content">
+        {activeTab === 'create' ? (
+          /* TAB 1: CREATE SETTLEMENT */
+          <>
+            {/* Bento Summary Cards */}
+            {summary && (
+              <section className="CSPage-bentoGrid">
+                <div className="CSPage-bentoCard">
+                  <div className="CSPage-bentoTop">
+                    <div className="CSPage-bentoLabel">
+                      <div className="CSPage-bentoIcon CSPage-bentoIcon--sales">
+                        <TrendingUp size={18} />
+                      </div>
+                      <span className="CSPage-bentoTitle">مبيعات الكاش</span>
+                    </div>
+                    <span className="CSPage-bentoBadge">{summary.salesCount} عملية</span>
+                  </div>
+                  <div className="CSPage-bentoValue">
+                    <span className="CSPage-bentoMainNumber CSPage-bentoMainNumber--green">
+                      +{summary.totalCashSalesIQD.toLocaleString('en-IQ')} د.ع
+                    </span>
+                  </div>
+                  <div className="CSPage-bentoFooter">
+                    <span>الفترة:</span>
+                    <strong>{summary.lastDepositDate ? `من آخر تسليم` : 'من بداية النظام'} — الآن</strong>
+                  </div>
+                </div>
+
+                <div className="CSPage-bentoCard">
+                  <div className="CSPage-bentoTop">
+                    <div className="CSPage-bentoLabel">
+                      <div className="CSPage-bentoIcon CSPage-bentoIcon--expenses">
+                        <TrendingDown size={18} />
+                      </div>
+                      <span className="CSPage-bentoTitle">المصاريف + المرتجعات</span>
+                    </div>
+                    <span className="CSPage-bentoBadge">{summary.expensesCount + summary.returnsCount} حركة</span>
+                  </div>
+                  <div className="CSPage-bentoValue">
+                    <span className="CSPage-bentoMainNumber CSPage-bentoMainNumber--red">
+                      -{(summary.cashExpensesIQD + summary.cashRefundsIQD).toLocaleString('en-IQ')} د.ع
+                    </span>
+                  </div>
+                  <div className="CSPage-bentoFooter">
+                    <span>مصاريف:</span>
+                    <strong>{summary.cashExpensesIQD.toLocaleString('en-IQ')}</strong>
+                    <span style={{ margin: '0 4px' }}>|</span>
+                    <span>مرتجعات:</span>
+                    <strong>{summary.cashRefundsIQD.toLocaleString('en-IQ')}</strong>
+                  </div>
+                </div>
+
+                <div className="CSPage-bentoCard CSPage-bentoCard--highlight">
+                  <div className="CSPage-bentoTop">
+                    <div className="CSPage-bentoLabel">
+                      <div className="CSPage-bentoIcon CSPage-bentoIcon--net">
+                        <DollarSign size={18} />
+                      </div>
+                      <span className="CSPage-bentoTitle">صافي النقدية بالسستم</span>
+                    </div>
+                    <span className="CSPage-bentoBadge CSPage-bentoBadge--accent">رقم السستم</span>
+                  </div>
+                  <div className="CSPage-bentoValue">
+                    <span className="CSPage-bentoMainNumber">
+                      {summary.netSystemCashIQD.toLocaleString('en-IQ')} د.ع
+                    </span>
+                  </div>
+                  <div className="CSPage-bentoFooter">
+                    <span>هذا المبلغ هو صافي النقدية المستحقة بعد خصم المصاريف والمرتجعات</span>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Custom Range Toggle */}
+            <section className="CSPage-filterDeck">
+              <div className="CSPage-filterRow">
+                <div className="CSPage-customRangeToggle">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={useCustomRange}
+                      onChange={(e) => setUseCustomRange(e.target.checked)}
+                    />
+                    <span>تحديد فترة مخصصة يدوياً</span>
+                  </label>
+
+                  {useCustomRange && (
+                    <div className="CSPage-dateInputs" style={{ marginTop: '0.5rem' }}>
+                      <div className="CSPage-dateField">
+                        <label>من:</label>
+                        <input
+                          type="date"
+                          value={customStart}
+                          onChange={(e) => setCustomStart(e.target.value)}
+                          className="CSPage-dateInput"
+                        />
+                      </div>
+                      <div className="CSPage-dateField">
+                        <label>إلى:</label>
+                        <input
+                          type="date"
+                          value={customEnd}
+                          onChange={(e) => setCustomEnd(e.target.value)}
+                          className="CSPage-dateInput"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="CSPage-refreshBtn"
+                  onClick={fetchSummary}
+                  disabled={loadingSummary}
+                >
+                  <RefreshCw size={14} className={loadingSummary ? 'spin' : ''} />
+                  <span>تحديث الأرقام</span>
+                </button>
+              </div>
+
+              {summary && (
+                <div className="CSPage-periodInfo">
+                  <div className="CSPage-periodItem">
+                    <Calendar size={14} />
+                    <span>بداية الفترة:</span>
+                    <strong>{summary.lastDepositDate ? `من آخر تسليم: ${formatDateTime(summary.periodStart)}` : 'من بداية عمل النظام'}</strong>
+                  </div>
+                  <div className="CSPage-periodItem">
+                    <Clock size={14} />
+                    <span>نهاية الفترة:</span>
+                    <strong>حتى اللحظة الحالية ({formatDateTime(summary.periodEnd)})</strong>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Handover Form */}
+            <section className="CSPage-formCard">
+              <header className="CSPage-formHeader">
+                <div className="CSPage-formTitleGroup">
+                  <h3>
+                    <User size={18} />
+                    <span>بيانات التسليم والمحصل المستلم</span>
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  className="CSPage-fillBtn"
+                  onClick={handleFillExactSystemAmount}
+                  title="تسليم كامل صافي السستم"
+                >
+                  ⚡ تعيين نفس رقم السستم
+                </button>
+              </header>
+
+              <form onSubmit={handleSubmitDeposit} className="CSPage-form">
+                {formError && (
+                  <div className="CSPage-alert CSPage-alert--error">
+                    <AlertCircle size={16} />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+                {formSuccess && (
+                  <div className="CSPage-alert CSPage-alert--success">
+                    <CheckCircle size={16} />
+                    <span>{formSuccess}</span>
+                  </div>
+                )}
+
+                {/* Handed Amount Primary Input */}
+                <div className="CSPage-amountBox">
+                  <span className="CSPage-amountLabel">المبلغ المسلَّم للمحصل (IQD) *</span>
+                  <div className="CSPage-amountInputRow">
+                    <input
+                      id="amountHandedInput"
+                      type="number"
+                      min="0"
+                      step="any"
+                      required
+                      placeholder="أدخل المبلغ المسلّم (مثلاً: 4000000)"
+                      value={amountHandedStr}
+                      onChange={(e) => setAmountHandedStr(e.target.value)}
+                      className="CSPage-amountField"
+                    />
+                    <span className="CSPage-currencyUnit">د.ع</span>
+                  </div>
+                  {amountHanded > 0 && (
+                    <div className="CSPage-tafqeetPreview">{tafqeetIQD(amountHanded)}</div>
+                  )}
+                </div>
+
+                {/* Variance Live Pill */}
+                {amountHanded > 0 && summary && (
+                  <div className={`CSPage-diffBanner ${remainingInSafe === 0 ? 'balanced' : remainingInSafe > 0 ? 'safe-left' : 'shortage'}`}>
+                    {remainingInSafe === 0 ? (
+                      <div className="diff-content">
+                        <CheckCircle size={16} />
+                        <span>المبلغ مطابق تماماً لرقم السستم — تم تسليم كامل الصافي</span>
+                      </div>
+                    ) : remainingInSafe > 0 ? (
+                      <div className="diff-content">
+                        <Info size={16} />
+                        <span>
+                          تم إبقاء مبلغ <strong>{remainingInSafe.toLocaleString('en-IQ')} د.ع</strong> بالقاصة كرصيد مدور
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="diff-content">
+                        <AlertCircle size={16} />
+                        <span>
+                          المبلغ المسلم أكبر من صافي السستم بفارق <strong>{Math.abs(remainingInSafe).toLocaleString('en-IQ')} د.ع</strong>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Collector Entity Name */}
+                <div className="CSPage-fieldGroup">
+                  <label className="CSPage-fieldLabel">اسم الجهة المحصلة *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="اكتب اسم الجهة المحصلة هنا..."
+                    value={bankName}
+                    onChange={(e) => setBankName(e.target.value)}
+                    className="CSPage-input"
+                  />
+                </div>
+
+                {/* Collector Info */}
+                <div className="CSPage-twoCols">
+                  <div className="CSPage-fieldGroup">
+                    <label className="CSPage-fieldLabel">اسم المحصل المستلم *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="اسم المحصل كاملاً"
+                      value={collectorName}
+                      onChange={(e) => setCollectorName(e.target.value)}
+                      className="CSPage-input"
+                    />
+                  </div>
+
+                  <div className="CSPage-fieldGroup">
+                    <label className="CSPage-fieldLabel">رقم هاتف المحصل (اختياري)</label>
+                    <input
+                      type="tel"
+                      placeholder="07XXXXXXXXX"
+                      value={collectorPhone}
+                      onChange={(e) => setCollectorPhone(e.target.value)}
+                      className="CSPage-input"
+                    />
+                  </div>
+                </div>
+
+                {/* Receipt Ref & Responsible */}
+                <div className="CSPage-twoCols">
+                  <div className="CSPage-fieldGroup">
+                    <label className="CSPage-fieldLabel">رقم الوصل الدفتري (اختياري)</label>
+                    <input
+                      type="text"
+                      placeholder="رقم إيصال أو السند الورقي"
+                      value={receiptRef}
+                      onChange={(e) => setReceiptRef(e.target.value)}
+                      className="CSPage-input"
+                    />
+                  </div>
+
+                  <div className="CSPage-fieldGroup">
+                    <label className="CSPage-fieldLabel">المسؤول القائم بالتسليم</label>
+                    <input
+                      type="text"
+                      disabled
+                      value={user?.username || 'الإدارة'}
+                      className="CSPage-input CSPage-input--disabled"
+                    />
+                  </div>
+                </div>
+
+                <div className="CSPage-fieldGroup">
+                  <label className="CSPage-fieldLabel">ملاحظات التسليم والتسوية</label>
+                  <textarea
+                    rows={2}
+                    placeholder="أي ملاحظات تخص هذه الدفعة أو سبب إبقاء مبلغ في القاصة..."
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="CSPage-textarea"
+                  />
+                </div>
+
+                {/* Submit button */}
+                <button
+                  type="submit"
+                  className="CSPage-submitBtn"
+                  disabled={submitting || loadingSummary || amountHanded <= 0}
+                >
+                  <Printer size={18} />
+                  <span>{submitting ? 'جاري الحفظ والتسوية...' : 'تأكيد التسليم وحفظ السند وطباعة الإيصال (نسختين)'}</span>
+                </button>
+              </form>
+            </section>
+          </>
+        ) : (
+          /* TAB 2: HISTORY & LOGS */
+          <>
+            {/* Bento Metrics */}
+            <section className="CSPage-bentoGrid">
+              <div className="CSPage-bentoCard CSPage-bentoCard--highlight">
+                <div className="CSPage-bentoTop">
+                  <div className="CSPage-bentoLabel">
+                    <div className="CSPage-bentoIcon CSPage-bentoIcon--net">
+                      <Landmark size={18} />
+                    </div>
+                    <span className="CSPage-bentoTitle">إجمالي المسلَّم بالفترة</span>
+                  </div>
+                </div>
+                <div className="CSPage-bentoValue">
+                  <span className="CSPage-bentoMainNumber">
+                    {historyMetrics.totalHanded.toLocaleString('en-IQ')} <small>د.ع</small>
+                  </span>
+                </div>
+              </div>
+
+              <div className="CSPage-bentoCard">
+                <div className="CSPage-bentoTop">
+                  <div className="CSPage-bentoLabel">
+                    <div className="CSPage-bentoIcon CSPage-bentoIcon--sales">
+                      <FileText size={18} />
+                    </div>
+                    <span className="CSPage-bentoTitle">عدد عمليات التسليم</span>
+                  </div>
+                </div>
+                <div className="CSPage-bentoValue">
+                  <span className="CSPage-bentoMainNumber">
+                    {historyMetrics.count} <small>دفعات</small>
+                  </span>
+                </div>
+                <div className="CSPage-bentoFooter">
+                  <span>متوسط الدفعة:</span>
+                  <strong>{historyMetrics.avgHanded.toLocaleString('en-IQ')} د.ع</strong>
+                </div>
+              </div>
+
+              <div className="CSPage-bentoCard">
+                <div className="CSPage-bentoTop">
+                  <div className="CSPage-bentoLabel">
+                    <div className="CSPage-bentoIcon CSPage-bentoIcon--expenses">
+                      <TrendingDown size={18} />
+                    </div>
+                    <span className="CSPage-bentoTitle">مجموع المتبقي بالقاصة</span>
+                  </div>
+                </div>
+                <div className="CSPage-bentoValue">
+                  <span className="CSPage-bentoMainNumber">
+                    {historyMetrics.totalSafe.toLocaleString('en-IQ')} <small>د.ع</small>
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* Filter Deck */}
+            <section className="CSPage-filterDeck">
+              <div className="CSPage-segmentedSwitch">
+                <button type="button" className="CSPage-segmentBtn" onClick={() => setQuickDateFilter('today')}>اليوم</button>
+                <button type="button" className="CSPage-segmentBtn" onClick={() => setQuickDateFilter('last7')}>آخر 7 أيام</button>
+                <button type="button" className="CSPage-segmentBtn" onClick={() => setQuickDateFilter('thisMonth')}>هذا الشهر</button>
+                <button type="button" className="CSPage-segmentBtn" onClick={() => setQuickDateFilter('all')}>كل الفترات</button>
+              </div>
+
+              <div className="CSPage-filterRow">
+                <div className="CSPage-searchBox">
+                  <Search size={16} className="CSPage-searchIcon" />
+                  <input
+                    type="text"
+                    className="CSPage-searchInput"
+                    placeholder="بحث باسم الجهة المحصلة، المحصل، رقم السند، الملاحظات..."
+                    value={historySearch}
+                    onChange={(e) => setHistorySearch(e.target.value)}
+                  />
+                  {historySearch && (
+                    <button type="button" className="CSPage-searchClear" onClick={() => setHistorySearch('')}>
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+
+                <div className="CSPage-dateInputs">
+                  <div className="CSPage-dateField">
+                    <label>من:</label>
+                    <input
+                      type="date"
+                      value={historyStartDate}
+                      onChange={(e) => setHistoryStartDate(e.target.value)}
+                      className="CSPage-dateInput"
+                    />
+                  </div>
+                  <span className="CSPage-dateSep">—</span>
+                  <div className="CSPage-dateField">
+                    <label>إلى:</label>
+                    <input
+                      type="date"
+                      value={historyEndDate}
+                      onChange={(e) => setHistoryEndDate(e.target.value)}
+                      className="CSPage-dateInput"
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Table Card */}
+            <section className="CSPage-tableCard">
+              <header className="CSPage-tableHeader">
+                <div className="CSPage-tableTitleGroup">
+                  <h3>
+                    <Layers size={18} />
+                    <span>سجل سندات تسليم النقدية</span>
+                  </h3>
+                  <span className="CSPage-countBadge">{filteredHistory.length} سند</span>
+                </div>
+                <div className="CSPage-tableTotalPill">
+                  المجموع: {historyMetrics.totalHanded.toLocaleString('en-IQ')} د.ع
+                </div>
+              </header>
+
+              {loadingHistory ? (
+                <div className="CSPage-emptyState">جاري تحميل سجل التسليمات...</div>
+              ) : filteredHistory.length === 0 ? (
+                <div className="CSPage-emptyState">
+                  <div className="CSPage-emptyIconWrap">
+                    <Inbox size={28} />
+                  </div>
+                  <h4>لا توجد سندات تسليم مسجلة</h4>
+                  <p>عندما تقوم بتسليم مبالغ للمحصل ستظهر جميع السندات هنا مع خيار إعادة طباعتها وتفاصيلها.</p>
+                </div>
+              ) : (
+                <div className="CSPage-tableWrap">
+                  <table className="CSPage-table">
+                    <thead>
+                      <tr>
+                        <th>رقم السند</th>
+                        <th>تاريخ التسليم</th>
+                        <th>الجهة المحصلة</th>
+                        <th>المحصل المستلم</th>
+                        <th>صافي السستم</th>
+                        <th>المبلغ المسلَّم</th>
+                        <th>المتبقي بالقاصة</th>
+                        <th>المسؤول</th>
+                        <th style={{ textAlign: 'center' }}>الإجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredHistory.map((item) => {
+                        const isExact = item.remainingInSafeIQD === 0;
+                        return (
+                          <tr key={item.id}>
+                            <td>
+                              <span className="CSPage-badgeId">#DEP-{String(item.id).padStart(4, '0')}</span>
+                            </td>
+                            <td>
+                              <div className="CSPage-dateMain">{formatDateTime(item.depositDate)}</div>
+                              <div className="CSPage-dateSub">عن فترة: من {formatDateTime(item.periodStart)}</div>
+                            </td>
+                            <td>
+                              <strong>{item.bankName}</strong>
+                              {item.receiptRef && <div className="CSPage-dateSub">وصل: {item.receiptRef}</div>}
+                            </td>
+                            <td>
+                              <div>{item.collectorName}</div>
+                              {item.collectorPhone && <div className="CSPage-dateSub">{item.collectorPhone}</div>}
+                            </td>
+                            <td className="CSPage-numCell">
+                              {item.netSystemCashIQD.toLocaleString('en-IQ')} د.ع
+                            </td>
+                            <td className="CSPage-numCell CSPage-numCell--handed">
+                              {item.amountHandedIQD.toLocaleString('en-IQ')} د.ع
+                            </td>
+                            <td>
+                              {isExact ? (
+                                <span className="CSPage-statusPill CSPage-statusPill--balanced">مطابق (0)</span>
+                              ) : item.remainingInSafeIQD > 0 ? (
+                                <span className="CSPage-statusPill CSPage-statusPill--surplus">+{item.remainingInSafeIQD.toLocaleString('en-IQ')} د.ع</span>
+                              ) : (
+                                <span className="CSPage-statusPill CSPage-statusPill--shortage">{item.remainingInSafeIQD.toLocaleString('en-IQ')} د.ع</span>
+                              )}
+                            </td>
+                            <td>{item.cashierName || 'الإدارة'}</td>
+                            <td style={{ textAlign: 'center' }}>
+                              <div className="CSPage-actionButtons">
+                                <button
+                                  type="button"
+                                  className="CSPage-btnPrint"
+                                  onClick={() => setReceiptModalDeposit(item)}
+                                  title="طباعة إيصال التسوية (نسختين)"
+                                >
+                                  <Printer size={14} />
+                                  <span>طباعة</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="CSPage-btnDetail"
+                                  onClick={() => setDetailModalDeposit(item)}
+                                  title="عرض التفاصيل"
+                                >
+                                  <FileText size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="CSPage-btnDetail"
+                                  onClick={() => openEdit(item)}
+                                  title="تعديل السند"
+                                >
+                                  <Pencil size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="CSPage-btnDetail CSPage-btnDelete"
+                                  onClick={() => handleDelete(item)}
+                                  title="حذف السند"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </div>
+
+      {/* Detail Modal */}
+      {detailModalDeposit && (
+        <div className="CSPage-detailOverlay" onClick={(e) => e.target === e.currentTarget && setDetailModalDeposit(null)}>
+          <div className="CSPage-detailCard">
+            <div className="CSPage-detailHeader">
+              <h3>تفاصيل سند التسليم #DEP-{String(detailModalDeposit.id).padStart(4, '0')}</h3>
+              <button type="button" onClick={() => setDetailModalDeposit(null)}><X size={18} /></button>
+            </div>
+            <div className="CSPage-detailBody">
+              <div className="CSPage-detailRow">
+                <span>تاريخ التسليم:</span>
+                <strong>{formatDateTime(detailModalDeposit.depositDate)}</strong>
+              </div>
+              <div className="CSPage-detailRow">
+                <span>الفترة المحسوبة:</span>
+                <strong>من {formatDateTime(detailModalDeposit.periodStart)} إلى {formatDateTime(detailModalDeposit.periodEnd)}</strong>
+              </div>
+              <div className="CSPage-detailRow">
+                <span>الجهة المحصلة:</span>
+                <strong>{detailModalDeposit.bankName}</strong>
+              </div>
+              <div className="CSPage-detailRow">
+                <span>المحصل المستلم:</span>
+                <strong>{detailModalDeposit.collectorName} ({detailModalDeposit.collectorPhone || 'لا يوجد هاتف'})</strong>
+              </div>
+              <div className="CSPage-detailRow">
+                <span>مبيعات الكاش الإجمالية:</span>
+                <strong className="green">+{detailModalDeposit.systemSalesCashIQD.toLocaleString('en-IQ')} د.ع</strong>
+              </div>
+              <div className="CSPage-detailRow">
+                <span>المصاريف المخصومة:</span>
+                <strong className="red">-{detailModalDeposit.systemExpensesIQD.toLocaleString('en-IQ')} د.ع</strong>
+              </div>
+              <div className="CSPage-detailRow">
+                <span>صافي نقدية السستم:</span>
+                <strong>{detailModalDeposit.netSystemCashIQD.toLocaleString('en-IQ')} د.ع</strong>
+              </div>
+              <div className="CSPage-detailRow CSPage-detailRow--total">
+                <span>المبلغ المسلَّم للمحصل:</span>
+                <strong className="handed">{detailModalDeposit.amountHandedIQD.toLocaleString('en-IQ')} د.ع</strong>
+              </div>
+              <div className="CSPage-detailTafqeet">
+                {tafqeetIQD(detailModalDeposit.amountHandedIQD)}
+              </div>
+              <div className="CSPage-detailRow">
+                <span>المتبقي في القاصة / الفارق:</span>
+                <strong>{detailModalDeposit.remainingInSafeIQD.toLocaleString('en-IQ')} د.ع</strong>
+              </div>
+              {detailModalDeposit.notes && (
+                <div className="CSPage-detailNotes">
+                  <span>الملاحظات:</span>
+                  <p>{detailModalDeposit.notes}</p>
+                </div>
+              )}
+            </div>
+            <div className="CSPage-detailFooter">
+              <button
+                type="button"
+                className="CSPage-btnPrintBig"
+                onClick={() => {
+                  setReceiptModalDeposit(detailModalDeposit);
+                  setDetailModalDeposit(null);
+                }}
+              >
+                <Printer size={16} />
+                <span>طباعة هذا السند (نسختين)</span>
+              </button>
+              <button type="button" className="CSPage-btnClose" onClick={() => setDetailModalDeposit(null)}>
+                إغلاق
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editDeposit && (
+        <div className="CSPage-detailOverlay" onClick={(e) => e.target === e.currentTarget && !editSaving && setEditDeposit(null)}>
+          <form className="CSPage-detailCard" onSubmit={handleSaveEdit}>
+            <div className="CSPage-detailHeader">
+              <h3>تعديل سند التسليم #DEP-{String(editDeposit.id).padStart(4, '0')}</h3>
+              <button type="button" onClick={() => setEditDeposit(null)} disabled={editSaving}><X size={18} /></button>
+            </div>
+            <div className="CSPage-detailBody">
+              {editError && (
+                <div className="CSPage-alert CSPage-alert--error">
+                  <AlertCircle size={16} />
+                  <span>{editError}</span>
+                </div>
+              )}
+              <div className="CSPage-detailRow">
+                <span>صافي نقدية السستم:</span>
+                <strong>{editDeposit.netSystemCashIQD.toLocaleString('en-IQ')} د.ع</strong>
+              </div>
+              <div className="CSPage-fieldGroup">
+                <label className="CSPage-fieldLabel">المبلغ المسلَّم (IQD) *</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  className="CSPage-input"
+                  value={editForm.amount}
+                  onChange={(e) => setEditForm((f) => ({ ...f, amount: e.target.value }))}
+                />
+                {(parseFloat(editForm.amount) || 0) > 0 && (
+                  <div className="CSPage-tafqeetPreview">{tafqeetIQD(parseFloat(editForm.amount) || 0)}</div>
+                )}
+              </div>
+              <div className="CSPage-fieldGroup">
+                <label className="CSPage-fieldLabel">اسم الجهة المحصلة *</label>
+                <input
+                  type="text"
+                  className="CSPage-input"
+                  value={editForm.bankName}
+                  onChange={(e) => setEditForm((f) => ({ ...f, bankName: e.target.value }))}
+                />
+              </div>
+              <div className="CSPage-twoCols">
+                <div className="CSPage-fieldGroup">
+                  <label className="CSPage-fieldLabel">اسم المحصل *</label>
+                  <input
+                    type="text"
+                    className="CSPage-input"
+                    value={editForm.collectorName}
+                    onChange={(e) => setEditForm((f) => ({ ...f, collectorName: e.target.value }))}
+                  />
+                </div>
+                <div className="CSPage-fieldGroup">
+                  <label className="CSPage-fieldLabel">هاتف المحصل</label>
+                  <input
+                    type="tel"
+                    className="CSPage-input"
+                    value={editForm.collectorPhone}
+                    onChange={(e) => setEditForm((f) => ({ ...f, collectorPhone: e.target.value }))}
+                  />
+                </div>
+              </div>
+              <div className="CSPage-fieldGroup">
+                <label className="CSPage-fieldLabel">رقم الوصل الدفتري</label>
+                <input
+                  type="text"
+                  className="CSPage-input"
+                  value={editForm.receiptRef}
+                  onChange={(e) => setEditForm((f) => ({ ...f, receiptRef: e.target.value }))}
+                />
+              </div>
+              <div className="CSPage-fieldGroup">
+                <label className="CSPage-fieldLabel">ملاحظات</label>
+                <textarea
+                  rows={2}
+                  className="CSPage-textarea"
+                  value={editForm.notes}
+                  onChange={(e) => setEditForm((f) => ({ ...f, notes: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="CSPage-detailFooter">
+              <button type="submit" className="CSPage-btnPrintBig" disabled={editSaving}>
+                <CheckCircle size={16} />
+                <span>{editSaving ? 'جاري الحفظ...' : 'حفظ التعديل'}</span>
+              </button>
+              <button type="button" className="CSPage-btnClose" onClick={() => setEditDeposit(null)} disabled={editSaving}>
+                إلغاء
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Dual Receipt Print Modal */}
+      <BankDepositReceiptModal
+        visible={!!receiptModalDeposit}
+        onClose={() => setReceiptModalDeposit(null)}
+        deposit={receiptModalDeposit}
+        autoPrint={false}
+      />
+    </div>
+  );
+};
+
+export default BankDepositsPage;

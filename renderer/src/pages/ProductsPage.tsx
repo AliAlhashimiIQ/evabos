@@ -11,9 +11,7 @@ import {
   Search,
   AlertTriangle,
   Coins,
-  Store,
   Layers,
-  Sparkles,
 } from 'lucide-react';
 import ProductForm from '../components/ProductForm';
 import ProductVariantTable from '../components/ProductVariantTable';
@@ -396,7 +394,7 @@ const ProductsPage = (): JSX.Element => {
           </div>
 
           {/* Supplier Dropdown */}
-          <div>
+          <div className="ProductsPage-supplierWrap">
             <Combobox
               value={selectedSupplier}
               onChange={(val) => setSelectedSupplier(val)}
@@ -405,8 +403,8 @@ const ProductsPage = (): JSX.Element => {
             />
           </div>
 
-          {/* Min Price */}
-          <div>
+          {/* Price Range Pair */}
+          <div className="ProductsPage-priceRange">
             <NumberInput
               className="ProductsPage-priceInput"
               placeholder={t('minPrice') || 'أدنى سعر'}
@@ -414,10 +412,7 @@ const ProductsPage = (): JSX.Element => {
               onChange={(e) => setMinPrice(e.target.value)}
               min="0"
             />
-          </div>
-
-          {/* Max Price */}
-          <div>
+            <span className="ProductsPage-priceSep">—</span>
             <NumberInput
               className="ProductsPage-priceInput"
               placeholder={t('maxPrice') || 'أعلى سعر'}
@@ -427,8 +422,8 @@ const ProductsPage = (): JSX.Element => {
             />
           </div>
 
-          {/* Show Deactivated Checkbox */}
-          <label className="ProductsPage-toggleLabel">
+          {/* Show Deactivated Checkbox as aligned toggle badge */}
+          <label className={`ProductsPage-toggleLabel ${showDeactivated ? 'active' : ''}`}>
             <input
               type="checkbox"
               checked={showDeactivated}
@@ -439,7 +434,7 @@ const ProductsPage = (): JSX.Element => {
 
           {/* Clear Filters */}
           {(searchQuery || selectedSupplier || minPrice || maxPrice || showDeactivated) && (
-            <button className="ProductsPage-clearBtn" onClick={clearFilters}>
+            <button className="ProductsPage-clearBtn" onClick={clearFilters} title={t('clearFilters') || 'إعادة تعيين'}>
               <X size={14} />
               <span>{t('clearFilters') || 'إعادة تعيين'}</span>
             </button>
@@ -500,14 +495,20 @@ const ProductsPage = (): JSX.Element => {
       {/* ── Modals ────────────────────────────────────────── */}
       {isModalOpen && (
         <PortalModal onClose={() => setIsModalOpen(false)}>
-          <div className="ProductsPage-modal" style={{ width: 'min(640px, 90vw)' }}>
+          <div className="ProductsPage-modal" style={{ width: 'min(680px, 94vw)' }}>
             <div className="ProductsPage-modalHeader">
-              <h2>{t('addProduct')}</h2>
+              <div className="ProductsPage-modalHeaderTitle">
+                <div className="ProductsPage-modalHeaderIcon">
+                  <Package size={20} />
+                </div>
+                <h2>{t('addProduct')}</h2>
+              </div>
               <button
                 className="ProductsPage-closeButton"
                 onClick={() => setIsModalOpen(false)}
+                aria-label={t('close')}
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
             <ProductForm
@@ -549,6 +550,7 @@ const ProductsPage = (): JSX.Element => {
 
       {isImportModalOpen && (
         <ExcelImportModal
+          isOpen={isImportModalOpen}
           onClose={() => setIsImportModalOpen(false)}
           onSuccess={() => {
             setIsImportModalOpen(false);
@@ -610,7 +612,7 @@ const ProductsPage = (): JSX.Element => {
                   onChange={(e) => setEditSeason(e.target.value)}
                   className="ProductsPage-searchInput"
                   style={{ padding: '0 0.85rem' }}
-                  placeholder="e.g. Summer26"
+                  placeholder="مثل: صيف 2026"
                 />
               </div>
 
@@ -652,6 +654,9 @@ const ProductsPage = (): JSX.Element => {
           selectedIds={selectedIds}
           onClose={() => setIsBulkEditOpen(false)}
           onSuccess={handleBulkComplete}
+          existingSeasons={
+            Array.from(new Set(products.map((p) => p.season).filter(Boolean))) as string[]
+          }
         />
       )}
     </div>

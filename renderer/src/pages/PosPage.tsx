@@ -988,9 +988,9 @@ const PosPage = (): JSX.Element => {
               type="button"
               onClick={() => setIsCompanionModalOpen(true)}
               style={{
-                background: 'rgba(59, 130, 246, 0.12)',
-                border: '1px solid rgba(59, 130, 246, 0.3)',
-                color: '#60a5fa',
+                background: 'var(--accent-glow, rgba(20, 184, 166, 0.12))',
+                border: '1px solid var(--accent-primary)',
+                color: 'var(--accent-primary)',
                 borderRadius: '8px',
                 padding: '0 10px',
                 fontSize: '0.8rem',

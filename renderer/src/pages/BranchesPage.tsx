@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { Store, MapPin, Phone, DollarSign, Edit3, X, Plus, CheckCircle2, XCircle, Building2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
-import './Pages.css';
 import './BranchesPage.css';
 
 type Branch = import('../types/electron').Branch;
@@ -117,106 +116,160 @@ const BranchesPage = (): JSX.Element => {
     }
   };
 
-  if (loading && branches.length === 0) {
-    return (
-      <div className="Page">
-        <div className="Page-header">
-          <h1>{t('branches') || 'إدارة الفروع'}</h1>
-        </div>
-        <div className="Page-content">{t('loading') || 'جاري التحميل...'}</div>
-      </div>
-    );
-  }
-
   return (
-    <div className="Page Branches">
-      <div className="Page-header">
-        <h1>{t('branches') || 'إدارة الفروع'}</h1>
-        <button className="Branches-addButton" onClick={() => handleOpenModal()}>
-          + {t('addBranch') || 'إضافة فرع جديد'}
+    <div className="BranchesPage" dir="rtl">
+      {/* ── Page Header ── */}
+      <div className="BranchesPage-header">
+        <div className="BranchesPage-headerTitle">
+          <div className="BranchesPage-iconBadge">
+            <Store size={22} />
+          </div>
+          <div>
+            <h1>{t('branches') || 'الفروع والمستودعات'}</h1>
+            <p>إدارة نقاط البيع والمستودعات المتعددة وعملات التداول</p>
+          </div>
+        </div>
+        <button className="BranchesPage-addButton" onClick={() => handleOpenModal()}>
+          <Plus size={17} />
+          <span>{t('addBranch') || 'إضافة فرع جديد'}</span>
         </button>
       </div>
 
-      {error && <div className="Branches-error">{error}</div>}
+      {error && <div className="BranchesPage-error">{error}</div>}
 
-      <div className="Page-content">
-        <div className="Branches-table">
-          <table>
-            <thead>
-              <tr>
-                <th>{t('name') || 'اسم الفرع'}</th>
-                <th>{t('address') || 'العنوان'}</th>
-                <th>{t('phone') || 'الهاتف'}</th>
-                <th>{t('currency') || 'العملة'}</th>
-                <th>{t('status') || 'الحالة'}</th>
-                <th>{t('actions') || 'الإجراءات'}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {branches.map((branch) => (
-                <tr key={branch.id}>
-                  <td>{branch.name}</td>
-                  <td>{branch.address || '-'}</td>
-                  <td>{branch.phone || '-'}</td>
-                  <td>{branch.currency}</td>
-                  <td>
-                    {branch.isActive ? (
-                      <span className="Branches-status Branches-status-active">{t('active') || 'نشط'}</span>
+      {/* ── Table Card Container ── */}
+      <div className="BranchesPage-tableCard">
+        <table className="BranchesPage-table">
+          <thead>
+            <tr>
+              <th>{t('name') || 'اسم الفرع'}</th>
+              <th>{t('address') || 'العنوان'}</th>
+              <th>{t('phone') || 'رقم الهاتف'}</th>
+              <th>{t('currency') || 'العملة'}</th>
+              <th>{t('status') || 'الحالة'}</th>
+              <th className="BranchesPage-thActions">{t('actions') || 'الإجراءات'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {branches.map((branch) => (
+              <tr key={branch.id}>
+                <td>
+                  <div className="BranchesPage-branchNameCell">
+                    <div className="BranchesPage-branchIcon">
+                      <Building2 size={16} />
+                    </div>
+                    <span className="BranchesPage-branchName">{branch.name}</span>
+                  </div>
+                </td>
+                <td>
+                  <div className="BranchesPage-metaCell">
+                    {branch.address ? (
+                      <>
+                        <MapPin size={14} className="BranchesPage-metaIcon" />
+                        <span>{branch.address}</span>
+                      </>
                     ) : (
-                      <span className="Branches-status Branches-status-inactive">{t('inactive') || 'غير نشط'}</span>
+                      <span className="BranchesPage-muted">-</span>
                     )}
-                  </td>
-                  <td>
-                    <button className="Branches-edit" onClick={() => handleOpenModal(branch)}>
-                      {t('edit') || 'تعديل'}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </td>
+                <td>
+                  <div className="BranchesPage-metaCell">
+                    {branch.phone ? (
+                      <>
+                        <Phone size={14} className="BranchesPage-metaIcon" />
+                        <span dir="ltr">{branch.phone}</span>
+                      </>
+                    ) : (
+                      <span className="BranchesPage-muted">-</span>
+                    )}
+                  </div>
+                </td>
+                <td>
+                  <span className="BranchesPage-currencyTag">
+                    <DollarSign size={13} />
+                    <span>{branch.currency}</span>
+                  </span>
+                </td>
+                <td>
+                  {branch.isActive ? (
+                    <span className="BranchesPage-statusBadge active">
+                      <CheckCircle2 size={13} />
+                      <span>{t('active') || 'نشط'}</span>
+                    </span>
+                  ) : (
+                    <span className="BranchesPage-statusBadge inactive">
+                      <XCircle size={13} />
+                      <span>{t('inactive') || 'غير نشط'}</span>
+                    </span>
+                  )}
+                </td>
+                <td className="BranchesPage-tdActions">
+                  <button className="BranchesPage-editBtn" onClick={() => handleOpenModal(branch)}>
+                    <Edit3 size={14} />
+                    <span>{t('edit') || 'تعديل'}</span>
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {branches.length === 0 && !loading && (
+              <tr>
+                <td colSpan={6} className="BranchesPage-emptyCell">
+                  لا توجد فروع مسجلة حتى الآن.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
 
+      {/* ── Modern Modal Dialog ── */}
       {showModal && (
-        <div className="Branches-modalOverlay" onClick={handleCloseModal}>
-          <div className="Branches-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="Branches-modalHeader">
-              <h2>{editingBranch ? (t('editBranch') || 'تعديل بيانات الفرع') : (t('addBranch') || 'إضافة فرع جديد')}</h2>
-              <button className="Branches-modalClose" onClick={handleCloseModal} aria-label="إغلاق" title="إغلاق">
+        <div className="BranchesPage-modalOverlay" onClick={handleCloseModal}>
+          <div className="BranchesPage-modalCard" onClick={(e) => e.stopPropagation()}>
+            <div className="BranchesPage-modalHeader">
+              <div>
+                <h2>{editingBranch ? (t('editBranch') || 'تعديل بيانات الفرع') : (t('addBranch') || 'إضافة فرع جديد')}</h2>
+                <p>أدخل تفاصيل الفرع وموقع العمل والعملة المعتمدة</p>
+              </div>
+              <button className="BranchesPage-modalClose" onClick={handleCloseModal} aria-label="إغلاق" title="إغلاق">
                 <X size={18} />
               </button>
             </div>
-            <form className="Branches-form" onSubmit={handleSubmit}>
-              <div className="Branches-formGroup">
+            <form className="BranchesPage-form" onSubmit={handleSubmit}>
+              <div className="BranchesPage-formGroup">
                 <label>{t('branchName') || 'اسم الفرع'} *</label>
                 <input
                   type="text"
+                  placeholder="مثال: الفرع الرئيسي، مستودع أربيل..."
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
                 />
               </div>
 
-              <div className="Branches-formGroup">
+              <div className="BranchesPage-formGroup">
                 <label>{t('address') || 'العنوان'}</label>
                 <input
                   type="text"
+                  placeholder="المدينة، الشارع، أو الحي..."
                   value={formData.address ?? ''}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 />
               </div>
 
-              <div className="Branches-formGroup">
-                <label>{t('phone') || 'الهاتف'}</label>
+              <div className="BranchesPage-formGroup">
+                <label>{t('phone') || 'رقم الهاتف'}</label>
                 <input
                   type="text"
+                  placeholder="0770..."
                   value={formData.phone ?? ''}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  dir="ltr"
                 />
               </div>
 
-              <div className="Branches-formGroup">
+              <div className="BranchesPage-formGroup">
                 <label>{t('currency') || 'العملة الرئيسية'}</label>
                 <select
                   value={formData.currency}
@@ -228,24 +281,24 @@ const BranchesPage = (): JSX.Element => {
               </div>
 
               {editingBranch && (
-                <div className="Branches-formGroup">
+                <div className="BranchesPage-checkboxGroup">
                   <label>
                     <input
                       type="checkbox"
                       checked={formData.isActive ?? true}
                       onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                     />
-                    {t('active') || 'نشط'}
+                    <span>{t('active') || 'الفرع نشط ومتاح في النظام'}</span>
                   </label>
                 </div>
               )}
 
-              <div className="Branches-formActions">
-                <button type="button" className="Branches-cancel" onClick={handleCloseModal}>
+              <div className="BranchesPage-formActions">
+                <button type="button" className="BranchesPage-btnCancel" onClick={handleCloseModal}>
                   {t('cancel') || 'إلغاء'}
                 </button>
-                <button type="submit" className="Branches-save" disabled={loading}>
-                  {loading ? (t('saving') || 'جاري الحفظ...') : editingBranch ? (t('update') || 'تحديث') : (t('create') || 'إضافة')}
+                <button type="submit" className="BranchesPage-btnSave" disabled={loading}>
+                  {loading ? (t('saving') || 'جاري الحفظ...') : editingBranch ? (t('update') || 'حفظ التعديلات') : (t('create') || 'إنشاء الفرع')}
                 </button>
               </div>
             </form>
@@ -257,4 +310,3 @@ const BranchesPage = (): JSX.Element => {
 };
 
 export default BranchesPage;
-

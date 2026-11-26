@@ -139,8 +139,8 @@
 
 .ReturnsPage-formField select:focus,
 .ReturnsPage-formField textarea:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow, rgba(20, 184, 166, 0.15));
 }
 
 .ReturnsPage-btnSubmit {
@@ -252,25 +252,27 @@
 }
 
 .ReturnsPage-lookupInput:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow, rgba(20, 184, 166, 0.15));
 }
 
 .ReturnsPage-btnLookup {
   border: none;
   border-radius: 0.5rem;
   padding: 0.55rem 1.5rem;
-  background: #3b82f6;
+  background: var(--accent-primary);
   color: white;
   font-weight: 700;
   font-size: 0.88rem;
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  box-shadow: 0 2px 6px var(--accent-glow, rgba(20, 184, 166, 0.25));
 }
 
 .ReturnsPage-btnLookup:hover {
-  background: #2563eb;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
 }
 
 /* ── Loaded Sale Invoice card ───────────────────────────────────── */
@@ -377,8 +379,8 @@
 
 .ReturnsPage-cartTable input[type="number"]:focus,
 .ReturnsPage-cartTable select:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--accent-glow, rgba(20, 184, 166, 0.15));
 }
 
 .ReturnsPage-btnDeleteRow {

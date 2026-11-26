@@ -1,163 +1,600 @@
 /* ═══════════════════════════════════════════════════════════════════
-   EVA POS – Inventory Adjust Modal Styles
-   Modern, theme-adaptive, RTL-safe modal
+   EVA POS – Premium Inventory Adjust Modal Styles
+   Theme-adaptive (Dark/Light), RTL-first, tactile micro-interactions
    ═══════════════════════════════════════════════════════════════════ */
+
+/* Remove default PortalModal container styling to eliminate double border */
+.InventoryAdjustModal-portal .PortalModal-content {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
 
 .InventoryAdjustModal-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 1rem;
-  width: min(480px, 92vw);
-  box-shadow: 0 20px 40px var(--shadow);
+  border-radius: 1.15rem;
+  width: min(520px, 94vw);
+  box-shadow: 0 24px 50px var(--shadow), 0 4px 12px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: adjustModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
 }
 
+@keyframes adjustModalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   1. Header
+   ───────────────────────────────────────────────────────────────── */
 .InventoryAdjustModal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.25rem 1.5rem;
+  padding: 1.15rem 1.4rem;
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-secondary);
+  gap: 1rem;
 }
 
-.InventoryAdjustModal-headerTitles h3 {
+.InventoryAdjustModal-headerMain {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.InventoryAdjustModal-iconWrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 0.8rem;
+  background: rgba(20, 184, 166, 0.12);
+  border: 1px solid rgba(20, 184, 166, 0.25);
+  color: var(--accent-primary, #14b8a6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.InventoryAdjustModal-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.InventoryAdjustModal-title {
   margin: 0;
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.InventoryAdjustModal-productMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.InventoryAdjustModal-productName {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.InventoryAdjustModal-pillList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.InventoryAdjustModal-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.45rem;
+  letter-spacing: 0.01em;
+}
+
+.InventoryAdjustModal-closeBtn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.InventoryAdjustModal-closeBtn:hover {
+  background: var(--hover-bg);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   2. Calculation Hero Card (Live Real-time Status)
+   ───────────────────────────────────────────────────────────────── */
+.InventoryAdjustModal-calcHero {
+  margin: 1.15rem 1.4rem 0.5rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.9rem;
+  padding: 0.95rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.InventoryAdjustModal-calcItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.3rem;
+  flex: 1;
+}
+
+.InventoryAdjustModal-calcLabel {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  line-height: 1;
+}
+
+.InventoryAdjustModal-calcValue {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.InventoryAdjustModal-calcValue small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.InventoryAdjustModal-calcValue.accent {
+  color: var(--accent-primary, #14b8a6);
+}
+
+.InventoryAdjustModal-calcValue.danger {
+  color: #ef4444;
+}
+
+.InventoryAdjustModal-calcSeparator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.InventoryAdjustModal-calcDeltaBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  min-width: 48px;
+  text-align: center;
+}
+
+.InventoryAdjustModal-calcDeltaBadge.positive {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #10b981;
+}
+
+.InventoryAdjustModal-calcDeltaBadge.negative {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+}
+
+.InventoryAdjustModal-calcDeltaBadge.neutral {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-tertiary);
+}
+
+.InventoryAdjustModal-calcArrow {
+  color: var(--text-tertiary);
+}
+
+[dir="rtl"] .InventoryAdjustModal-calcArrow {
+  transform: rotate(180deg);
+}
+
+/* Warning & Error Alerts */
+.InventoryAdjustModal-warnBanner {
+  margin: 0 1.4rem 0.4rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.6rem;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #f59e0b;
+  font-size: 0.8rem;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.InventoryAdjustModal-headerTitles p {
-  margin: 0.25rem 0 0;
+.InventoryAdjustModal-alert {
+  margin: 0 1.4rem 0.4rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.6rem;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
   font-size: 0.82rem;
-  color: var(--text-secondary);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.InventoryAdjustModal-closeBtn {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  padding: 0.4rem;
-  border-radius: 0.45rem;
+/* ─────────────────────────────────────────────────────────────────
+   3. Form Body
+   ───────────────────────────────────────────────────────────────── */
+.InventoryAdjustModal-form {
+  padding: 0.75rem 1.4rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* Mode Switch Tabs (Segmented Control) */
+.InventoryAdjustModal-modeTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  background: var(--bg-secondary);
+  padding: 0.3rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-color);
+}
+
+.InventoryAdjustModal-modeTab {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.16s ease;
 }
 
-.InventoryAdjustModal-closeBtn:hover {
-  background: var(--hover-bg);
+.InventoryAdjustModal-modeTab:hover:not(.active) {
   color: var(--text-primary);
+  background: var(--hover-bg);
 }
 
-.InventoryAdjustModal-form {
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
+.InventoryAdjustModal-modeTab.active {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--accent-primary, #14b8a6);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
+/* Fields */
 .InventoryAdjustModal-field {
   display: flex;
   flex-direction: column;
+  gap: 0.4rem;
+}
+
+.InventoryAdjustModal-fieldLabel {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
   gap: 0.35rem;
 }
 
-.InventoryAdjustModal-field label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+/* Stepper Input Row */
+.InventoryAdjustModal-inputRow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
 }
 
-.InventoryAdjustModal-input,
-.InventoryAdjustModal-select,
+.InventoryAdjustModal-stepBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.InventoryAdjustModal-stepBtn:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+
+.InventoryAdjustModal-stepBtn.plus:hover {
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.InventoryAdjustModal-stepBtn.minus:hover {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.InventoryAdjustModal-input {
+  flex: 1;
+  height: 44px;
+  padding: 0 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+  box-sizing: border-box;
+  transition: all 0.16s ease;
+  font-family: inherit;
+}
+
+.InventoryAdjustModal-input:focus {
+  outline: none;
+  border-color: var(--accent-primary, #14b8a6);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+/* Quick Chips Bar */
+.InventoryAdjustModal-chipsBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-top: 0.2rem;
+}
+
+.InventoryAdjustModal-chipsHint {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-tertiary);
+}
+
+.InventoryAdjustModal-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.InventoryAdjustModal-chip {
+  height: 26px;
+  padding: 0 0.55rem;
+  border-radius: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  transition: all 0.14s ease;
+}
+
+.InventoryAdjustModal-chip.add {
+  color: #10b981;
+}
+
+.InventoryAdjustModal-chip.add:hover {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  transform: translateY(-1px);
+}
+
+.InventoryAdjustModal-chip.sub {
+  color: #ef4444;
+}
+
+.InventoryAdjustModal-chip.sub:hover {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.4);
+  transform: translateY(-1px);
+}
+
+.InventoryAdjustModal-chipsDivider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-color);
+  margin: 0 0.2rem;
+}
+
+/* Styled Select */
+.InventoryAdjustModal-selectWrap {
+  position: relative;
+  width: 100%;
+}
+
+.InventoryAdjustModal-select {
+  width: 100%;
+  height: 40px;
+  padding: 0 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 0.9rem center;
+}
+
+[dir="rtl"] .InventoryAdjustModal-select {
+  background-position: left 0.9rem center;
+  padding-left: 2.2rem;
+}
+
+[dir="ltr"] .InventoryAdjustModal-select {
+  background-position: right 0.9rem center;
+  padding-right: 2.2rem;
+}
+
+.InventoryAdjustModal-select:focus {
+  outline: none;
+  border-color: var(--accent-primary, #14b8a6);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+/* Textarea */
 .InventoryAdjustModal-textarea {
-  height: 38px;
-  padding: 0 0.85rem;
-  border-radius: 0.55rem;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.6rem;
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-primary);
   font-size: 0.88rem;
   font-weight: 500;
   box-sizing: border-box;
-  width: 100%;
-  transition: all 0.15s ease;
-}
-
-.InventoryAdjustModal-textarea {
-  height: auto;
-  min-height: 70px;
-  padding: 0.65rem 0.85rem;
   resize: vertical;
+  transition: all 0.15s ease;
+  font-family: inherit;
 }
 
-.InventoryAdjustModal-input:focus,
-.InventoryAdjustModal-select:focus,
 .InventoryAdjustModal-textarea:focus {
   outline: none;
-  border-color: var(--accent-primary, #6366f1);
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+  border-color: var(--accent-primary, #14b8a6);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
 }
 
+/* ─────────────────────────────────────────────────────────────────
+   4. Footer Actions
+   ───────────────────────────────────────────────────────────────── */
 .InventoryAdjustModal-actions {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border-light, rgba(255, 255, 255, 0.06));
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-color);
 }
 
 .InventoryAdjustModal-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  height: 38px;
-  padding: 0 1.25rem;
-  border-radius: 0.55rem;
-  font-size: 0.88rem;
-  font-weight: 600;
+  gap: 0.5rem;
+  height: 42px;
+  padding: 0 1.35rem;
+  border-radius: 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+  font-family: inherit;
 }
 
-.InventoryAdjustModal-btn:hover {
+.InventoryAdjustModal-btn.secondary {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.InventoryAdjustModal-btn.secondary:hover:not(:disabled) {
   background: var(--hover-bg);
-  border-color: var(--accent-primary, #6366f1);
-  color: var(--accent-primary, #6366f1);
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
 }
 
 .InventoryAdjustModal-btn.primary {
-  background: linear-gradient(135deg, var(--accent-primary, #6366f1), #4f46e5);
-  color: white;
+  background: linear-gradient(135deg, var(--accent-primary, #14b8a6), #0f766e);
+  color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
 }
 
 .InventoryAdjustModal-btn.primary:hover:not(:disabled) {
   filter: brightness(1.1);
-  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(20, 184, 166, 0.45);
 }
 
-.InventoryAdjustModal-alert {
-  padding: 0.75rem 1rem;
-  border-radius: 0.55rem;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #ef4444;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin: 0 1.5rem;
+.InventoryAdjustModal-btn.primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.InventoryAdjustModal-spin {
+  animation: adjustModalSpin 0.9s linear infinite;
+}
+
+@keyframes adjustModalSpin {
+  100% {
+    transform: rotate(360deg);
+  }
 }

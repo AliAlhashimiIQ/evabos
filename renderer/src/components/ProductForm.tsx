@@ -2,7 +2,17 @@ import React, { useEffect, useState } from 'react';
 import NumberInput from './NumberInput';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
-import { Calculator, Package, Layers, FileText } from 'lucide-react';
+import {
+  Package,
+  Layers,
+  Coins,
+  FileText,
+  Calculator,
+  TrendingUp,
+  Sparkles,
+  Plus,
+  Loader2,
+} from 'lucide-react';
 import Combobox from './Combobox';
 import './ProductForm.css';
 
@@ -127,7 +137,7 @@ const ProductForm = ({
     event.preventDefault();
 
     if (!formState.name.trim()) {
-      setFormError(t('nameRequired'));
+      setFormError(t('nameRequired') || 'اسم المنتج مطلوب');
       return;
     }
 
@@ -135,7 +145,7 @@ const ProductForm = ({
     const purchaseCostUSD = Number(formState.purchaseCostUSD);
 
     if (!Number.isFinite(salePriceIQD) || salePriceIQD <= 0) {
-      setFormError(t('pricePositive'));
+      setFormError(t('pricePositive') || 'يجب تحديد سعر بيع صحيح أكبر من صفر');
       return;
     }
 
@@ -159,225 +169,283 @@ const ProductForm = ({
     }
   };
 
+  const costUSDNumber = Number(formState.purchaseCostUSD);
+  const costIQDEquivalent =
+    costUSDNumber > 0 ? (costUSDNumber * exchangeRate).toLocaleString('en-IQ', { maximumFractionDigits: 0 }) : null;
+
   return (
-    <form className="ProductForm" onSubmit={handleSubmit}>
+    <form className="ProductForm" onSubmit={handleSubmit} dir="rtl">
       {formError && <div className="ProductForm-alert">{formError}</div>}
 
-      {/* Section 1: Basic Info */}
-      <div className="ProductForm-section">
-        <span className="ProductForm-sectionTitle">
-          <Package size={16} />
-          <span>{t('basicInfo')}</span>
-        </span>
-        <div className="ProductForm-grid">
-          <div className="ProductForm-field">
-            <label>
-              {t('productName')}
-              <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              className="ProductForm-input"
-              value={formState.name}
-              onChange={handleChange('name')}
-              placeholder="e.g. طقم رسمي 22"
-              required
-            />
+      <div className="ProductForm-scrollArea">
+        {/* 1. Basic Product Information */}
+        <div className="ProductForm-section">
+          <div className="ProductForm-sectionHeader">
+            <Package size={16} className="ProductForm-sectionIcon" />
+            <span>{t('basicInfo')}</span>
           </div>
 
-          <div className="ProductForm-field">
-            <label>{t('supplier')}</label>
-            <Combobox
-              value={supplierSearch}
-              onChange={(val) => setSupplierSearch(val)}
-              options={suppliers.map((s) => s.name)}
-              placeholder={t('selectSupplier')}
-            />
-          </div>
+          <div className="ProductForm-grid">
+            {/* Product Name */}
+            <div className="ProductForm-field">
+              <label>
+                {t('productName')}
+                <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                className="ProductForm-input"
+                value={formState.name}
+                onChange={handleChange('name')}
+                placeholder="اسم المنتج أو الموديل..."
+                required
+                autoFocus
+              />
+            </div>
 
-          <div className="ProductForm-field">
-            <label>{t('code')}</label>
-            <input
-              type="text"
-              className="ProductForm-input"
-              value={formState.code ?? ''}
-              onChange={handleChange('code')}
-              placeholder="e.g. EVA-22XX"
-            />
-          </div>
+            {/* Category */}
+            <div className="ProductForm-field">
+              <label>{t('category')}</label>
+              <input
+                type="text"
+                className="ProductForm-input"
+                value={formState.category ?? ''}
+                onChange={handleChange('category')}
+                placeholder="أطقم، فساتين، بنطلون..."
+              />
+            </div>
 
-          <div className="ProductForm-field">
-            <label>{t('barcode')}</label>
-            <input
-              type="text"
-              className="ProductForm-input"
-              value={formState.barcode ?? ''}
-              onChange={handleChange('barcode')}
-              placeholder="e.g. 6416307152412"
-            />
-          </div>
+            {/* Season */}
+            <div className="ProductForm-field">
+              <label>{t('season')}</label>
+              <Combobox
+                value={formState.season ?? ''}
+                onChange={(value) => setFormState((prev) => ({ ...prev, season: value }))}
+                options={existingSeasons}
+                placeholder="صيف 2026، شتاء 2026..."
+              />
+            </div>
 
-          <div className="ProductForm-field">
-            <label>{t('category')}</label>
-            <input
-              type="text"
-              className="ProductForm-input"
-              value={formState.category ?? ''}
-              onChange={handleChange('category')}
-              placeholder="e.g. أطقم / فساتين"
-            />
-          </div>
-
-          <div className="ProductForm-field">
-            <label>{t('season')}</label>
-            <Combobox
-              value={formState.season ?? ''}
-              onChange={(value) => setFormState((prev) => ({ ...prev, season: value }))}
-              options={existingSeasons}
-              placeholder="e.g. Summer26 / Winter26"
-            />
+            {/* Supplier */}
+            <div className="ProductForm-field">
+              <label>{t('supplier')}</label>
+              <Combobox
+                value={supplierSearch}
+                onChange={(val) => setSupplierSearch(val)}
+                options={suppliers.map((s) => s.name)}
+                placeholder={t('selectSupplier') || 'اختر مورد أو اكتب اسمه'}
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Section 2: Variant & Pricing */}
-      <div className="ProductForm-section">
-        <span className="ProductForm-sectionTitle">
-          <Layers size={16} />
-          <span>{t('variantAndPricing')}</span>
-        </span>
-        <div className="ProductForm-grid">
-          <div className="ProductForm-field">
-            <label>{t('color')}</label>
-            <input
-              type="text"
-              className="ProductForm-input"
-              value={formState.color ?? ''}
-              onChange={handleChange('color')}
-              placeholder="e.g. أسود / أزرق"
-            />
+        {/* 2. Variant & Codes Specifications */}
+        <div className="ProductForm-section">
+          <div className="ProductForm-sectionHeader">
+            <Layers size={16} className="ProductForm-sectionIcon" />
+            <span>{t('variantInformation')}</span>
           </div>
 
-          <div className="ProductForm-field">
-            <label>{t('size')}</label>
-            <input
-              type="text"
-              className="ProductForm-input"
-              value={formState.size ?? ''}
-              onChange={handleChange('size')}
-              placeholder="e.g. M / L / XL"
-            />
+          <div className="ProductForm-grid">
+            {/* SKU */}
+            <div className="ProductForm-field">
+              <label>
+                {t('sku')}
+                <span className="ProductForm-fieldHint">({t('autoGenerated') || 'تلقائي'})</span>
+              </label>
+              <input
+                type="text"
+                className="ProductForm-input mono"
+                value={formState.code ?? ''}
+                onChange={handleChange('code')}
+                placeholder="تلقائي (مثل: EVA-22XX)"
+                dir="ltr"
+              />
+            </div>
+
+            {/* Barcode */}
+            <div className="ProductForm-field">
+              <label>
+                {t('barcodeEAN')}
+                <span className="ProductForm-fieldHint">({t('autoGenerated') || 'تلقائي'})</span>
+              </label>
+              <input
+                type="text"
+                className="ProductForm-input mono"
+                value={formState.barcode ?? ''}
+                onChange={handleChange('barcode')}
+                placeholder="امسح الباركود أو اتركه للتوليد"
+                dir="ltr"
+              />
+            </div>
+
+            {/* Color */}
+            <div className="ProductForm-field">
+              <label>{t('color')}</label>
+              <input
+                type="text"
+                className="ProductForm-input"
+                value={formState.color ?? ''}
+                onChange={handleChange('color')}
+                placeholder="أسود، أزرق، بيج..."
+              />
+            </div>
+
+            {/* Size */}
+            <div className="ProductForm-field">
+              <label>{t('size')}</label>
+              <input
+                type="text"
+                className="ProductForm-input"
+                value={formState.size ?? ''}
+                onChange={handleChange('size')}
+                placeholder="S, M, L, XL, 42..."
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* 3. Pricing, Stock & Live Profit Margin */}
+        <div className="ProductForm-section">
+          <div className="ProductForm-sectionHeader">
+            <Coins size={16} className="ProductForm-sectionIcon" />
+            <span>{t('pricingAndCosts') || 'التسعير والمخزون'}</span>
           </div>
 
-          <div className="ProductForm-field">
-            <label>
-              {t('sellingPriceIQD')}
-              <span className="required">*</span>
-            </label>
-            <NumberInput
-              className="ProductForm-input"
-              min="0"
-              step="250"
-              value={formState.salePriceIQD}
-              onChange={handleChange('salePriceIQD')}
-              placeholder="75,000"
-              required
-            />
+          <div className="ProductForm-pricingGrid">
+            {/* Selling Price */}
+            <div className="ProductForm-field">
+              <label>
+                {t('sellingPriceIQD')}
+                <span className="required">*</span>
+              </label>
+              <div className="ProductForm-inputWithBadge">
+                <NumberInput
+                  className="ProductForm-input primary-highlight"
+                  min="0"
+                  step="250"
+                  value={formState.salePriceIQD}
+                  onChange={handleChange('salePriceIQD')}
+                  placeholder="0"
+                  required
+                />
+                <span className="ProductForm-badge">IQD</span>
+              </div>
+            </div>
+
+            {/* Cost USD */}
+            <div className="ProductForm-field">
+              <label>
+                {t('costUSD') || 'التكلفة (USD)'}
+                {costIQDEquivalent && (
+                  <span className="ProductForm-costConvert">≈ {costIQDEquivalent} IQD</span>
+                )}
+              </label>
+              <div className="ProductForm-inputWithBadge">
+                <NumberInput
+                  className="ProductForm-input"
+                  min="0"
+                  step="0.01"
+                  value={formState.purchaseCostUSD}
+                  onChange={handleChange('purchaseCostUSD')}
+                  placeholder="0.00"
+                />
+                <span className="ProductForm-badge">USD</span>
+              </div>
+            </div>
+
+            {/* Initial Stock */}
+            <div className="ProductForm-field">
+              <label>{t('initialStock')}</label>
+              <div className="ProductForm-inputWithBadge">
+                <NumberInput
+                  className="ProductForm-input"
+                  min="0"
+                  value={initialStockStr}
+                  onChange={(e) => setInitialStockStr(e.target.value)}
+                  placeholder="0"
+                />
+                <span className="ProductForm-badge">{t('items') || 'قطعة'}</span>
+              </div>
+            </div>
           </div>
 
-          <div className="ProductForm-field">
-            <label>{t('costUSD')}</label>
-            <NumberInput
-              className="ProductForm-input"
-              min="0"
-              step="0.01"
-              value={formState.purchaseCostUSD}
-              onChange={handleChange('purchaseCostUSD')}
-              placeholder="15.00"
-            />
-          </div>
+          {/* Live Profit Margin Bar */}
+          {profitInfo ? (
+            <div className="ProductForm-profitBar">
+              <div className="ProductForm-profitHeader">
+                <Calculator size={14} className="ProductForm-profitIcon" />
+                <span>{t('profitMarginCalculator')}</span>
+              </div>
+              <div className="ProductForm-profitMetrics">
+                <div className="ProductForm-metric">
+                  <span className="ProductForm-metricLabel">{t('markup')}</span>
+                  <span
+                    className={`ProductForm-metricValue ${
+                      profitInfo.margin >= 0 ? 'positive' : 'negative'
+                    }`}
+                  >
+                    <TrendingUp size={13} />
+                    <span>{profitInfo.margin.toFixed(1)}%</span>
+                  </span>
+                </div>
 
+                <div className="ProductForm-metric">
+                  <span className="ProductForm-metricLabel">{t('profitAmount') || 'صافي الربح'}</span>
+                  <span
+                    className={`ProductForm-metricValue ${
+                      profitInfo.profitIQD >= 0 ? 'positive' : 'negative'
+                    }`}
+                  >
+                    {profitInfo.profitIQD.toLocaleString('en-IQ')} IQD
+                    <small>(${profitInfo.profitUSD.toFixed(2)})</small>
+                  </span>
+                </div>
+
+                <div className="ProductForm-metric">
+                  <span className="ProductForm-metricLabel">{t('multiplier')}</span>
+                  <span className="ProductForm-metricValue">{profitInfo.multiplier.toFixed(2)}x</span>
+                </div>
+
+                <div className="ProductForm-metric">
+                  <span className="ProductForm-metricLabel">سعر الصرف المعتمد</span>
+                  <span className="ProductForm-metricValue muted">1$ = {exchangeRate} IQD</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="ProductForm-profitHint">
+              <Sparkles size={14} />
+              <span>أدخل سعر البيع وتكلفة الشراء لاحتساب هامش وصافي الربح والمضاعف تلقائياً.</span>
+            </div>
+          )}
+        </div>
+
+        {/* 4. Optional Description */}
+        <div className="ProductForm-section">
+          <div className="ProductForm-sectionHeader">
+            <FileText size={16} className="ProductForm-sectionIcon" />
+            <span>{t('description')}</span>
+            <span className="ProductForm-fieldHint">({t('optional') || 'اختياري'})</span>
+          </div>
           <div className="ProductForm-field full-width">
-            <label>{t('initialStock')}</label>
-            <NumberInput
+            <input
+              type="text"
               className="ProductForm-input"
-              value={initialStockStr}
-              onChange={(e) => setInitialStockStr(e.target.value)}
-              placeholder="0"
+              value={formState.description ?? ''}
+              onChange={handleChange('description')}
+              placeholder={t('optionalDetails') || 'ملاحظات إضافية حول القماش أو الموديل...'}
             />
           </div>
         </div>
       </div>
 
-      {/* Live Profit Margin Calculator */}
-      {profitInfo && (
-        <div className="ProductForm-profitCard">
-          <div className="ProductForm-profitHeader">
-            <Calculator size={15} style={{ color: 'var(--accent-primary)' }} />
-            <span>{t('profitMarginCalculator')}</span>
-          </div>
-          <div className="ProductForm-profitGrid">
-            <div className="ProductForm-profitItem">
-              <span className="ProductForm-profitLabel">{t('markup')}</span>
-              <span
-                className={`ProductForm-profitValue ${
-                  profitInfo.margin >= 0 ? 'positive' : 'negative'
-                }`}
-              >
-                {profitInfo.margin.toFixed(1)}%
-              </span>
-            </div>
-            <div className="ProductForm-profitItem">
-              <span className="ProductForm-profitLabel">{t('multiplier')}</span>
-              <span className="ProductForm-profitValue">{profitInfo.multiplier.toFixed(2)}x</span>
-            </div>
-            <div className="ProductForm-profitItem">
-              <span className="ProductForm-profitLabel">{t('profitAmount')}</span>
-              <span
-                className={`ProductForm-profitValue ${
-                  profitInfo.profitIQD >= 0 ? 'positive' : 'negative'
-                }`}
-              >
-                {profitInfo.profitIQD.toLocaleString('en-IQ')} IQD
-              </span>
-            </div>
-            <div className="ProductForm-profitItem">
-              <span className="ProductForm-profitLabel">{t('profitUSD')}</span>
-              <span
-                className={`ProductForm-profitValue ${
-                  profitInfo.profitUSD >= 0 ? 'positive' : 'negative'
-                }`}
-              >
-                ${profitInfo.profitUSD.toFixed(2)}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Section 3: Description */}
-      <div className="ProductForm-section">
-        <span className="ProductForm-sectionTitle">
-          <FileText size={16} />
-          <span>{t('description')}</span>
-        </span>
-        <div className="ProductForm-field full-width">
-          <textarea
-            className="ProductForm-input"
-            value={formState.description ?? ''}
-            onChange={handleChange('description')}
-            rows={2}
-            placeholder={t('optionalDetails')}
-          />
-        </div>
-      </div>
-
-      {/* Actions */}
+      {/* Sticky Actions Footer */}
       <div className="ProductForm-actions">
         <button
           type="button"
           onClick={onCancel}
-          className="ProductForm-btn"
+          className="ProductForm-btn secondary"
           disabled={loading}
         >
           {t('cancel')}
@@ -387,7 +455,17 @@ const ProductForm = ({
           className="ProductForm-btn primary"
           disabled={loading}
         >
-          {loading ? t('saving') : t('saveProduct')}
+          {loading ? (
+            <>
+              <Loader2 size={16} className="spinning" />
+              <span>{t('saving')}</span>
+            </>
+          ) : (
+            <>
+              <Plus size={16} />
+              <span>{t('saveProduct')}</span>
+            </>
+          )}
         </button>
       </div>
     </form>

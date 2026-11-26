@@ -216,7 +216,7 @@ const generateReceiptHtml = (payload: ReceiptPayload, barcodeDataUrl?: string): 
   <body>
     <div class="header">
       ${payload.showLogo && payload.logoBase64 ? `<div class="logo" style="text-align: center; margin-bottom: 10px;"><img src="${payload.logoBase64}" alt="Logo" style="max-width: 150px; max-height: 80px; object-fit: contain;" /></div>` : ''}
-      <div class="store-name">${payload.storeName || 'Madar Store'}</div>
+      <div class="store-name">${payload.storeName || 'متجر سَنَد'}</div>
       <div class="store-info">
         ${payload.branchName ? `<div><strong>الفرع:</strong> ${payload.branchName}</div>` : ''}
         ${payload.branchAddress ? `<div>${payload.branchAddress}</div>` : ''}
@@ -452,7 +452,7 @@ const generateInvoiceHtml = (payload: ReceiptPayload, barcodeDataUrl?: string): 
     <div class="header">
       <div class="header-left">
         ${payload.showLogo && payload.logoBase64 ? `<div class="logo" style="margin-bottom: 15px;"><img src="${payload.logoBase64}" alt="Logo" style="max-width: 200px; max-height: 100px; object-fit: contain;" /></div>` : ''}
-        <div class="store-name">${payload.storeName || 'Madar Store'}</div>
+        <div class="store-name">${payload.storeName || 'متجر سَنَد'}</div>
         <div class="store-info">
           ${payload.branchName ? `<div><strong>الفرع:</strong> ${payload.branchName}</div>` : ''}
           ${payload.branchAddress ? `<div>${payload.branchAddress}</div>` : ''}
@@ -673,7 +673,7 @@ const PrintingModal = ({ visible, onClose, sale, returnData, salesSummary, zRepo
     const localShowCustomer = typeof window !== 'undefined' ? localStorage.getItem('receipt_show_customer') : null;
 
     return {
-      storeName: localStore || 'Madar Store',
+      storeName: localStore || 'متجر سَنَد',
       footerText: localFooter || DEFAULT_STORE_FOOTER,
       showLogo: localShowLogo === 'true',
       logoBase64: localLogoBase64 || '',
@@ -711,7 +711,7 @@ const PrintingModal = ({ visible, onClose, sale, returnData, salesSummary, zRepo
 
         if (!mounted) return;
 
-        const effectiveStore = storeName || localStorage.getItem('receipt_store_name') || 'Madar Store';
+        const effectiveStore = storeName || localStorage.getItem('receipt_store_name') || 'متجر سَنَد';
         const effectiveFooter = footerText || localStorage.getItem('receipt_footer_text') || DEFAULT_STORE_FOOTER;
 
         if (storeName) localStorage.setItem('receipt_store_name', storeName);
@@ -960,7 +960,7 @@ const PrintingModal = ({ visible, onClose, sale, returnData, salesSummary, zRepo
         subtitle: `إغلاق الصندوق #${zReportData.id}`,
         items: [],
         totals: totalsList,
-        footer: `Madar POS • نتيجة الجرد: ${statusStr}`,
+        footer: `Sanad POS • نتيجة الجرد: ${statusStr}`,
         barcodeValue: `ZREP${zReportData.id}`,
         branchName: zReportData.branchName || branchInfo?.name,
         branchAddress: branchInfo?.address || undefined,
@@ -1049,7 +1049,7 @@ const PrintingModal = ({ visible, onClose, sale, returnData, salesSummary, zRepo
     if (!payload) return null;
     return {
       ...payload,
-      storeName: customSettings.storeName || 'Madar Store',
+      storeName: customSettings.storeName || 'متجر سَنَد',
       footer: customSettings.footerText || DEFAULT_STORE_FOOTER,
       showLogo: customSettings.showLogo,
       logoBase64: customSettings.logoBase64,

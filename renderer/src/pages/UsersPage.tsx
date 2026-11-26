@@ -306,7 +306,7 @@ const UsersPage = (): JSX.Element => {
                     <td>{user.username}</td>
                     <td>
                       <span className={`Users-role Users-role-${user.role}`}>
-                        {user.role === 'admin' ? (t('adminRole') || 'مسؤول النظام (Admin)') : user.role === 'manager' ? (t('managerRole') || 'مدير') : (t('cashierRole') || 'كاشير')}
+                        {user.role === 'admin' ? (t('adminRole') || 'مسؤول النظام') : user.role === 'manager' ? (t('managerRole') || 'مدير') : (t('cashierRole') || 'كاشير')}
                       </span>
                     </td>
                     <td>{user.branchName || t('noBranch') || 'بدون فرع (عام)'}</td>
@@ -432,9 +432,9 @@ const UsersPage = (): JSX.Element => {
                   }
                   required
                 >
-                  <option value="cashier">{t('cashierRole') || 'كاشير (محاسب)'}</option>
+                  <option value="cashier">{t('cashierRole') || 'كاشير'}</option>
                   <option value="manager">{t('managerRole') || 'مدير'}</option>
-                  <option value="admin">{t('adminRole') || 'مسؤول النظام (Admin)'}</option>
+                  <option value="admin">{t('adminRole') || 'مسؤول النظام'}</option>
                 </select>
               </div>
 

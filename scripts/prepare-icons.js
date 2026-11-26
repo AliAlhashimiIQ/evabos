@@ -141,7 +141,7 @@ export async function processBrandIcon(sourceJpgPath) {
   const meta = await sharp(sourceJpgPath).metadata();
   let masked;
 
-  if (meta.format === 'png' && meta.hasAlpha && meta.width === 896 && meta.height === 896) {
+  if (meta.format === 'png' && meta.hasAlpha) {
     masked = await sharp(sourceJpgPath).toBuffer();
   } else {
     const cropSize = 896;

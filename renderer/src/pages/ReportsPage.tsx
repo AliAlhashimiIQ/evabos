@@ -163,7 +163,7 @@ const ReportsPage = (): JSX.Element => {
   const printReport = async () => {
     if (!reports || !window.evaApi) return;
     const pa = reports.profitAnalysis;
-    const reportHtml = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>مدار نقاط البيع - تقرير المبيعات</title>
+    const reportHtml = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>سَنَد نقاط البيع - تقرير المبيعات</title>
 <style>@media print{@page{margin:1cm}body{margin:0}}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;padding:20px;color:#333;direction:rtl;text-align:right}
 h1{text-align:center;color:#2c3e50;border-bottom:3px solid #3498db;padding-bottom:10px;margin-bottom:30px}
 .report-header{text-align:center;margin-bottom:30px;color:#7f8c8d}
@@ -174,7 +174,7 @@ table{width:100%;border-collapse:collapse;margin-bottom:30px;page-break-inside:a
 table th{background:#34495e;color:white;padding:10px;text-align:right;font-weight:bold}
 table td{padding:8px 10px;border-bottom:1px solid #ddd;text-align:right}table tr:nth-child(even){background:#f9f9f9}
 .section-title{font-size:18px;font-weight:bold;margin:30px 0 15px 0;color:#2c3e50;border-right:4px solid #3498db;padding-right:10px}</style>
-</head><body><h1>مدار نقاط البيع - تقرير المبيعات</h1>
+</head><body><h1>سَنَد نقاط البيع - تقرير المبيعات</h1>
 <div class="report-header"><p><strong>الفترة:</strong> من ${range.startDate} إلى ${range.endDate}</p>
 <p><strong>تاريخ وتوقيت الاستخراج:</strong> ${new Date().toLocaleString('ar-IQ')}</p></div>
 <div class="stats-grid">

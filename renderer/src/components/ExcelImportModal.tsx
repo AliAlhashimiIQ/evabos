@@ -6,12 +6,12 @@ import './ExcelImportModal.css';
 type ExcelImportResult = import('../types/electron').ExcelImportResult;
 
 interface ExcelImportModalProps {
-  isOpen: boolean;
+  isOpen?: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-const ExcelImportModal = ({ isOpen, onClose, onSuccess }: ExcelImportModalProps): JSX.Element | null => {
+const ExcelImportModal = ({ isOpen = true, onClose, onSuccess }: ExcelImportModalProps): JSX.Element | null => {
   const { token } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);

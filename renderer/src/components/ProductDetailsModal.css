@@ -1,46 +1,82 @@
 /* ═══════════════════════════════════════════════════════════════════
-   EVA POS – Product Details Modal Styles
-   Modern, elegant retail product inspector
+   EVA POS – Product Details Modal (Reorganized & Polished)
+   Ultra-modern, retail product inspector with Apple-grade polish
    ═══════════════════════════════════════════════════════════════════ */
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
 
 .ProductDetailsModal-content {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 1rem;
-  width: min(650px, 94vw);
-  max-height: 85vh;
+  border-radius: 1.25rem;
+  width: min(640px, 94vw);
+  max-height: 88vh;
   overflow-y: auto;
-  box-shadow: 0 20px 40px var(--shadow);
+  box-shadow: 0 24px 48px var(--shadow), 0 4px 12px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
+  animation: modalFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--text-primary);
+  font-family: inherit;
 }
 
+/* ─────────────────────────────────────────────────────────────────
+   1. Modal Header
+   ───────────────────────────────────────────────────────────────── */
 .ProductDetailsModal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.25rem 1.5rem;
+  padding: 1.15rem 1.5rem;
   border-bottom: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  background: var(--bg-card);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.ProductDetailsModal-titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ProductDetailsModal-iconWrapper {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(20, 184, 166, 0.12);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .ProductDetailsModal-header h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .ProductDetailsModal-close {
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  padding: 0.4rem;
-  border-radius: 0.45rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -49,109 +85,440 @@
 
 .ProductDetailsModal-close:hover {
   background: var(--hover-bg);
+  border-color: var(--border-color);
   color: var(--text-primary);
+  transform: rotate(90deg);
 }
 
+/* ─────────────────────────────────────────────────────────────────
+   2. Modal Body
+   ───────────────────────────────────────────────────────────────── */
 .ProductDetailsModal-body {
-  padding: 1.5rem;
+  padding: 1.25rem 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-.ProductDetailsModal-section {
+/* ─────────────────────────────────────────────────────────────────
+   3. Hero Identity Card
+   ───────────────────────────────────────────────────────────────── */
+.ProductDetailsModal-hero {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 1.15rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
 }
 
-.ProductDetailsModal-section h3 {
-  margin: 0;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--accent-primary, #6366f1);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.06));
-  padding-bottom: 0.4rem;
-}
-
-.ProductDetailsModal-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-}
-
-@media (max-width: 550px) {
-  .ProductDetailsModal-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.ProductDetailsModal-field {
+.ProductDetailsModal-heroMain {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.ProductDetailsModal-field label {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+.ProductDetailsModal-heroTitleWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
-.ProductDetailsModal-value {
-  padding: 0.65rem 0.85rem;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 0.55rem;
+.ProductDetailsModal-heroTitle {
+  margin: 0;
+  font-size: 1.22rem;
+  font-weight: 700;
   color: var(--text-primary);
-  font-size: 0.92rem;
-  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
 }
 
-.ProductDetailsModal-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.88rem;
-  letter-spacing: 0.03em;
-  color: var(--accent-primary, #6366f1);
-}
-
-.ProductDetailsModal-status {
+.ProductDetailsModal-statusBadge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.6rem;
+  padding: 0.25rem 0.75rem;
   border-radius: 99px;
   font-size: 0.78rem;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
-.ProductDetailsModal-status.active {
+.ProductDetailsModal-statusBadge.active {
   background: rgba(16, 185, 129, 0.12);
   color: #10b981;
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
 
-.ProductDetailsModal-status.inactive {
+.ProductDetailsModal-statusBadge.inactive {
   background: rgba(239, 68, 68, 0.12);
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.25);
 }
 
+.ProductDetailsModal-heroChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ProductDetailsModal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 0.55rem;
+  font-size: 0.8rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.ProductDetailsModal-chipIcon {
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.ProductDetailsModal-chipLabel {
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.ProductDetailsModal-chipValue {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   4. Sections & Headers
+   ───────────────────────────────────────────────────────────────── */
+.ProductDetailsModal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ProductDetailsModal-sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  letter-spacing: 0.02em;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.06));
+}
+
+.ProductDetailsModal-sectionIcon {
+  color: var(--accent-primary);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   5. Specification Grid (2x2)
+   ───────────────────────────────────────────────────────────────── */
+.ProductDetailsModal-specGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .ProductDetailsModal-specGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ProductDetailsModal-specCard {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: all 0.15s ease;
+}
+
+.ProductDetailsModal-specCard:hover {
+  border-color: rgba(20, 184, 166, 0.4);
+}
+
+.ProductDetailsModal-specTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ProductDetailsModal-specLabel {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.ProductDetailsModal-copyBtn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 0.4rem;
+  padding: 0.2rem 0.45rem;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.ProductDetailsModal-copyBtn:hover {
+  background: var(--hover-bg);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.ProductDetailsModal-copyBtn .copied {
+  color: #10b981;
+}
+
+.ProductDetailsModal-copyBtn .copied-text {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.ProductDetailsModal-specValue {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-height: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.ProductDetailsModal-specValue.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: var(--accent-primary);
+}
+
+.ProductDetailsModal-specValue.is-empty {
+  color: var(--text-tertiary);
+  font-style: italic;
+  font-weight: 400;
+  font-family: inherit;
+}
+
+.ProductDetailsModal-pill {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   6. Inventory Card (Stock on Hand)
+   ───────────────────────────────────────────────────────────────── */
+.ProductDetailsModal-inventoryCard {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.85rem;
+  padding: 0.75rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: all 0.15s ease;
+}
+
+.ProductDetailsModal-inventoryCard.available {
+  border-inline-start: 4px solid #10b981;
+}
+
+.ProductDetailsModal-inventoryCard.low {
+  border-inline-start: 4px solid #f59e0b;
+}
+
+.ProductDetailsModal-inventoryCard.out {
+  border-inline-start: 4px solid #ef4444;
+}
+
+.ProductDetailsModal-invLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ProductDetailsModal-invIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ProductDetailsModal-invMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.ProductDetailsModal-invLabel {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+}
+
+.ProductDetailsModal-invCount {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ProductDetailsModal-invCount small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-inline-start: 0.2rem;
+}
+
+.ProductDetailsModal-stockTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.ProductDetailsModal-stockTag.available {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.ProductDetailsModal-stockTag.low {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.ProductDetailsModal-stockTag.out {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   7. Financial KPI Grid
+   ───────────────────────────────────────────────────────────────── */
+.ProductDetailsModal-financialGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .ProductDetailsModal-financialGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ProductDetailsModal-finCard {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  transition: all 0.15s ease;
+}
+
+.ProductDetailsModal-finCard:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.ProductDetailsModal-finCard.highlight {
+  border-color: rgba(20, 184, 166, 0.35);
+  background: linear-gradient(135deg, var(--bg-secondary), rgba(20, 184, 166, 0.04));
+}
+
+.ProductDetailsModal-finLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.ProductDetailsModal-finValue {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ProductDetailsModal-finValue.primary {
+  color: var(--accent-primary);
+}
+
+.ProductDetailsModal-finValue.success {
+  color: #10b981;
+}
+
+.ProductDetailsModal-finCurrency {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.ProductDetailsModal-finSub {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   8. Footer Actions
+   ───────────────────────────────────────────────────────────────── */
 .ProductDetailsModal-footer {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 0.75rem;
-  padding: 1.15rem 1.5rem;
+  padding: 1rem 1.5rem;
   border-top: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  background: var(--bg-card);
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
 }
 
 .ProductDetailsModal-btn {
@@ -161,30 +528,40 @@
   gap: 0.45rem;
   height: 38px;
   padding: 0 1.25rem;
-  border-radius: 0.55rem;
+  border-radius: 0.6rem;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   border: 1px solid var(--border-color);
-  background: var(--bg-card);
+  background: var(--bg-secondary);
   color: var(--text-primary);
+  font-family: inherit;
 }
 
 .ProductDetailsModal-btn:hover {
   background: var(--hover-bg);
-  border-color: var(--accent-primary, #6366f1);
-  color: var(--accent-primary, #6366f1);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.ProductDetailsModal-btn:active {
+  transform: scale(0.98);
 }
 
 .ProductDetailsModal-btn.primary {
-  background: linear-gradient(135deg, var(--accent-primary, #6366f1), #4f46e5);
+  background: linear-gradient(135deg, var(--accent-primary), #0f766e);
   color: white;
   border-color: transparent;
-  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 3px 12px var(--accent-glow);
 }
 
 .ProductDetailsModal-btn.primary:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.08);
   color: white;
+  transform: translateY(-1px);
+}
+
+.ProductDetailsModal-btn.primary:active {
+  transform: scale(0.98);
 }

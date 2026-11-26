@@ -66,7 +66,8 @@
 
 .LoginPage-field input:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow, rgba(20, 184, 166, 0.2));
 }
 
 .LoginPage-field input:disabled {
@@ -85,7 +86,7 @@
 }
 
 .LoginPage-button {
-  background: linear-gradient(120deg, #2563eb, #7c3aed);
+  background: var(--accent-primary);
   color: white;
   border: none;
   border-radius: 0.75rem;
@@ -93,8 +94,9 @@
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: all 0.2s ease;
   margin-top: 0.5rem;
+  box-shadow: 0 4px 14px var(--accent-glow, rgba(20, 184, 166, 0.3));
 }
 
 .LoginPage-button:hover:not(:disabled) {

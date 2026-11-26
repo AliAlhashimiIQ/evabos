@@ -36,6 +36,8 @@ const resolveDbPath = (): string => {
     // Check all potential alternative / legacy userData directories across installer updates
     const appData = app.getPath('appData');
     const potentialPaths = [
+      path.join(appData, 'Madar POS', 'eva-pos.db'),
+      path.join(appData, 'madar-pos', 'eva-pos.db'),
       path.join(appData, 'EVA POS', 'eva-pos.db'),
       path.join(appData, 'EVA-POS', 'eva-pos.db'),
       path.join(appData, 'eva-pos-desktop', 'eva-pos.db'),
@@ -178,6 +180,7 @@ const createTables = async (): Promise<void> => {
   await run(`CREATE TABLE IF NOT EXISTS online_orders (id INTEGER PRIMARY KEY AUTOINCREMENT, branchId INTEGER NOT NULL, cashierId INTEGER NOT NULL, customerId INTEGER, customerName TEXT, customerPhone TEXT, source TEXT NOT NULL DEFAULT 'other', note TEXT, status TEXT NOT NULL DEFAULT 'pending', subtotalIQD REAL NOT NULL DEFAULT 0, discountIQD REAL NOT NULL DEFAULT 0, totalIQD REAL NOT NULL DEFAULT 0, createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, confirmedAt TEXT, rejectedAt TEXT, rejectionReason TEXT, saleId INTEGER, FOREIGN KEY (branchId) REFERENCES branches(id), FOREIGN KEY (cashierId) REFERENCES users(id), FOREIGN KEY (customerId) REFERENCES customers(id), FOREIGN KEY (saleId) REFERENCES sales(id))`);
   await run(`CREATE TABLE IF NOT EXISTS online_order_items (id INTEGER PRIMARY KEY AUTOINCREMENT, orderId INTEGER NOT NULL, variantId INTEGER NOT NULL, quantity REAL NOT NULL, unitPriceIQD REAL NOT NULL, lineTotalIQD REAL NOT NULL, FOREIGN KEY (orderId) REFERENCES online_orders(id) ON DELETE CASCADE, FOREIGN KEY (variantId) REFERENCES product_variants(id))`);
   await run(`CREATE TABLE IF NOT EXISTS shift_closings (id INTEGER PRIMARY KEY AUTOINCREMENT, branchId INTEGER NOT NULL, cashierId INTEGER NOT NULL, closedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, openingCashIQD REAL NOT NULL DEFAULT 0, cashSalesIQD REAL NOT NULL DEFAULT 0, cardSalesIQD REAL NOT NULL DEFAULT 0, mixedSalesCashIQD REAL NOT NULL DEFAULT 0, mixedSalesCardIQD REAL NOT NULL DEFAULT 0, exchangeCashIQD REAL NOT NULL DEFAULT 0, cashRefundsIQD REAL NOT NULL DEFAULT 0, expensesIQD REAL NOT NULL DEFAULT 0, expectedCashIQD REAL NOT NULL DEFAULT 0, actualCashIQD REAL NOT NULL DEFAULT 0, differenceIQD REAL NOT NULL DEFAULT 0, notes TEXT, FOREIGN KEY (branchId) REFERENCES branches(id), FOREIGN KEY (cashierId) REFERENCES users(id))`);
+  await run(`CREATE TABLE IF NOT EXISTS bank_deposits (id INTEGER PRIMARY KEY AUTOINCREMENT, branchId INTEGER NOT NULL, userId INTEGER NOT NULL, depositDate TEXT NOT NULL, periodStart TEXT NOT NULL, periodEnd TEXT NOT NULL, systemSalesCashIQD REAL NOT NULL DEFAULT 0, systemExpensesIQD REAL NOT NULL DEFAULT 0, systemRefundsIQD REAL NOT NULL DEFAULT 0, netSystemCashIQD REAL NOT NULL DEFAULT 0, amountHandedIQD REAL NOT NULL DEFAULT 0, remainingInSafeIQD REAL NOT NULL DEFAULT 0, bankName TEXT NOT NULL, collectorName TEXT NOT NULL, collectorPhone TEXT, receiptRef TEXT, notes TEXT, createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (branchId) REFERENCES branches(id), FOREIGN KEY (userId) REFERENCES users(id))`);
   await run(`CREATE TABLE IF NOT EXISTS user_sessions (token TEXT PRIMARY KEY, userId INTEGER NOT NULL, username TEXT NOT NULL, role TEXT NOT NULL, branchId INTEGER, createdAt TEXT NOT NULL, expiresAt TEXT NOT NULL, FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE)`);
 
   // Performance Indexes
@@ -198,6 +201,8 @@ const createTables = async (): Promise<void> => {
   await run(`CREATE INDEX IF NOT EXISTS idx_online_order_items_variant ON online_order_items(variantId)`);
   await run(`CREATE INDEX IF NOT EXISTS idx_shift_closings_date ON shift_closings(closedAt)`);
   await run(`CREATE INDEX IF NOT EXISTS idx_shift_closings_branch ON shift_closings(branchId)`);
+  await run(`CREATE INDEX IF NOT EXISTS idx_bank_deposits_date ON bank_deposits(depositDate)`);
+  await run(`CREATE INDEX IF NOT EXISTS idx_bank_deposits_branch ON bank_deposits(branchId)`);
 
   // Normalize legacy shift_closings timestamps from 'YYYY-MM-DD HH:MM:SS' to ISO 'YYYY-MM-DDTHH:MM:SSZ'
   try {
@@ -208,11 +213,11 @@ const createTables = async (): Promise<void> => {
 };
 
 const seedInitialData = async (): Promise<void> => {
-  const existingBranch = await get<{ id: number }>('SELECT id FROM branches WHERE name = ? LIMIT 1', ['EVA Main']);
+  const existingBranch = await get<{ id: number }>('SELECT id FROM branches LIMIT 1');
   let branchId = existingBranch?.id;
   if (!branchId) {
-    await run('INSERT INTO branches (name, address, phone) VALUES (?, ?, ?)', ['EVA Main', 'Baghdad, Iraq', '+964-000-0000']);
-    branchId = (await get<{ id: number }>('SELECT id FROM branches WHERE name = ? ORDER BY id DESC LIMIT 1', ['EVA Main']))?.id;
+    await run('INSERT INTO branches (name, address, phone) VALUES (?, ?, ?)', ['سَنَد - الفرع الرئيسي', 'Baghdad, Iraq', '+964-000-0000']);
+    branchId = (await get<{ id: number }>('SELECT id FROM branches ORDER BY id DESC LIMIT 1'))?.id;
   }
   const adminUser = await get<{ id: number }>('SELECT id FROM users WHERE username = ? LIMIT 1', ['admin']);
   if (!adminUser && branchId) {

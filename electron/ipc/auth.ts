@@ -7,6 +7,7 @@ import {
   getPosLockStatus,
   lockPos,
   unlockPos,
+  verifyUnlockPassword,
   listActivityLogs,
   changePassword,
 } from '../db/database';
@@ -68,14 +69,21 @@ export function registerAuthIpc(): void {
     return getPosLockStatus();
   });
 
-  ipcMain.handle('auth:unlockPos', async (_event, token: string) => {
+  ipcMain.handle('auth:unlockPos', async (_event, token: string, password?: string) => {
     const session = getSession(token);
     if (!session) {
       throw new Error('Unauthorized');
     }
-    if (session.role !== 'admin' && session.role !== 'manager') {
-      throw new Error('Only admin or manager can unlock POS');
+
+    if (!password || !password.trim()) {
+      throw new Error('يرجى إدخال كلمة المرور لفك القفل');
     }
+
+    const isValid = await verifyUnlockPassword(session.userId, password.trim());
+    if (!isValid) {
+      throw new Error('كلمة المرور غير صحيحة');
+    }
+
     unlockPos(session.userId);
     await logActivity(session.userId, 'pos_unlock', 'system', null);
     return getPosLockStatus();

@@ -2,8 +2,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Smartphone, X, Copy, Check, RefreshCw, Tag, ShoppingCart } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-
 interface CompanionQrModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -11,7 +9,6 @@ interface CompanionQrModalProps {
 
 export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onClose }) => {
   const { token } = useAuth();
-  const { t } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [info, setInfo] = useState<{
     url: string;
@@ -128,7 +125,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '800', fontSize: '1.12rem', color: 'var(--text-primary, #0f172a)' }}>
-            <Smartphone size={22} color="#3b82f6" />
+            <Smartphone size={22} color="var(--accent-primary, #14b8a6)" />
             <span>ماسح الهاتف وفاحص الأسعار (Wi-Fi)</span>
           </div>
           <button
@@ -167,7 +164,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
           }}
         >
           {loading ? (
-            <div style={{ width: '220px', height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3b82f6' }}>
+            <div style={{ width: '220px', height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-primary, #14b8a6)' }}>
               <RefreshCw size={32} className="spin" />
             </div>
           ) : info?.qrDataUrl ? (
@@ -197,16 +194,16 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
             direction: 'ltr',
           }}
         >
-          <span style={{ fontSize: '0.88rem', fontFamily: 'monospace', color: '#2563eb', fontWeight: 'bold' }}>
+          <span style={{ fontSize: '0.88rem', fontFamily: 'monospace', color: 'var(--accent-primary)', fontWeight: 'bold' }}>
             {info?.url || 'http://...'}
           </span>
           <button
             type="button"
             onClick={handleCopy}
             style={{
-              background: 'rgba(37, 99, 235, 0.12)',
-              border: '1px solid rgba(37, 99, 235, 0.3)',
-              color: '#2563eb',
+              background: 'var(--accent-glow, rgba(20, 184, 166, 0.12))',
+              border: '1px solid var(--accent-primary)',
+              color: 'var(--accent-primary)',
               borderRadius: '6px',
               padding: '4px 10px',
               fontSize: '0.75rem',
@@ -252,13 +249,13 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
         >
           <div
             style={{
-              background: 'rgba(37, 99, 235, 0.06)',
-              border: '1px solid rgba(37, 99, 235, 0.2)',
+              background: 'var(--accent-glow, rgba(20, 184, 166, 0.08))',
+              border: '1px solid rgba(20, 184, 166, 0.25)',
               borderRadius: '10px',
               padding: '8px 10px',
             }}
           >
-            <div style={{ color: '#2563eb', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
+            <div style={{ color: 'var(--accent-primary)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
               <ShoppingCart size={14} /> وضع الكاشير
             </div>
             <div style={{ color: 'var(--text-secondary, #64748b)', fontSize: '0.74rem' }}>
@@ -289,14 +286,14 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
           style={{
             width: '100%',
             padding: '11px',
-            background: '#2563eb',
+            background: 'var(--accent-primary)',
             color: '#ffffff',
             border: 'none',
             borderRadius: '10px',
             fontWeight: 'bold',
             cursor: 'pointer',
             fontSize: '0.95rem',
-            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+            boxShadow: '0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.3))',
           }}
         >
           تم

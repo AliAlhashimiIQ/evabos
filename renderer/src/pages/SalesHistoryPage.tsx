@@ -42,13 +42,9 @@ const SalesHistoryPage = (): JSX.Element => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [startDate, setStartDate] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 6);
-    return d.toISOString().split('T')[0];
-  });
+  const [startDate, setStartDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [endDate, setEndDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [activePreset, setActivePreset] = useState<PresetRange>('last7');
+  const [activePreset, setActivePreset] = useState<PresetRange>('today');
   const [searchTerm, setSearchTerm] = useState('');
 
   const [printSale, setPrintSale] = useState<SaleDetail | null>(null);

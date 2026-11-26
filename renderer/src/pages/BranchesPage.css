@@ -1,213 +1,472 @@
-.Branches {
-  padding: 20px;
+/* ─── Modern Premium Branches & Warehouses Page ─── */
+.BranchesPage {
+  padding: 0.5rem 0 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
-.Branches-addButton {
-  padding: 10px 20px;
-  background: #4a90e2;
-  color: white;
+/* ─── Header ─── */
+.BranchesPage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.BranchesPage-headerTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.BranchesPage-iconBadge {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.75rem;
+  background: var(--accent-glow, rgba(20, 184, 166, 0.15));
+  border: 1px solid var(--accent-primary);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.BranchesPage-header h1 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.BranchesPage-header p {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0.2rem 0 0;
+}
+
+.BranchesPage-addButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 40px;
+  padding: 0 1.25rem;
+  background: var(--accent-primary);
+  color: #ffffff;
   border: none;
-  border-radius: 4px;
+  border-radius: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 700;
   cursor: pointer;
-  font-size: 14px;
+  box-shadow: 0 4px 14px var(--accent-glow, rgba(20, 184, 166, 0.3));
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.Branches-addButton:hover {
-  background: #357abd;
+.BranchesPage-addButton:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 18px var(--accent-glow, rgba(20, 184, 166, 0.4));
 }
 
-.Branches-error {
-  background: #2a1f1f;
-  border: 1px solid #e74c3c;
-  color: #e74c3c;
-  padding: 12px;
-  border-radius: 4px;
-  margin-bottom: 16px;
+.BranchesPage-addButton:active {
+  transform: scale(0.98);
 }
 
-.Branches-table {
-  background: #1e1e1e;
-  border: 1px solid #333;
-  border-radius: 8px;
+/* ─── Error Alert ─── */
+.BranchesPage-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #ef4444;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ─── Modern Table Card ─── */
+.BranchesPage-tableCard {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
   overflow: hidden;
+  box-shadow: 0 2px 10px var(--shadow, rgba(0, 0, 0, 0.04));
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.Branches-table table {
+.BranchesPage-table {
   width: 100%;
   border-collapse: collapse;
+  text-align: start;
 }
 
-.Branches-table th {
-  background: #252525;
-  padding: 12px;
-  text-align: left;
+.BranchesPage-table th {
+  background: var(--bg-secondary);
+  padding: 0.85rem 1.15rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.BranchesPage-table td {
+  padding: 0.95rem 1.15rem;
+  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.06));
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  vertical-align: middle;
+}
+
+.BranchesPage-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.BranchesPage-table tbody tr:hover {
+  background: var(--hover-bg);
+}
+
+.BranchesPage-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Branch Name Cell */
+.BranchesPage-branchNameCell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.BranchesPage-branchIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  background: var(--accent-glow, rgba(20, 184, 166, 0.12));
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.BranchesPage-branchName {
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+}
+
+/* Meta Data Cells (Address, Phone) */
+.BranchesPage-metaCell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.BranchesPage-metaIcon {
+  color: var(--text-tertiary, #94a3b8);
+  flex-shrink: 0;
+}
+
+.BranchesPage-muted {
+  color: var(--text-tertiary, #94a3b8);
+  font-size: 0.9rem;
+}
+
+/* Currency Tag */
+.BranchesPage-currencyTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.45rem;
+  background: var(--hover-bg);
+  border: 1px solid var(--border-color);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Status Badges */
+.BranchesPage-statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 2rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.BranchesPage-statusBadge.active {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.BranchesPage-statusBadge.inactive {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+/* Action Buttons */
+.BranchesPage-thActions,
+.BranchesPage-tdActions {
+  text-align: end;
+}
+
+.BranchesPage-editBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 32px;
+  padding: 0 0.85rem;
+  border-radius: 0.55rem;
+  background: var(--hover-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.8rem;
   font-weight: 600;
-  color: #fff;
-  border-bottom: 1px solid #333;
-}
-
-.Branches-table td {
-  padding: 12px;
-  border-bottom: 1px solid #2a2a2a;
-  color: #ccc;
-}
-
-.Branches-table tr:hover {
-  background: #252525;
-}
-
-.Branches-status {
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.Branches-status-active {
-  background: #27ae60;
-  color: white;
-}
-
-.Branches-status-inactive {
-  background: #7f8c8d;
-  color: white;
-}
-
-.Branches-edit {
-  padding: 6px 12px;
-  background: #4a90e2;
-  color: white;
-  border: none;
-  border-radius: 4px;
   cursor: pointer;
-  font-size: 12px;
+  transition: all 0.16s ease;
 }
 
-.Branches-edit:hover {
-  background: #357abd;
+.BranchesPage-editBtn:hover {
+  background: var(--accent-glow, rgba(20, 184, 166, 0.15));
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  transform: translateY(-1px);
 }
 
-.Branches-modalOverlay {
+.BranchesPage-emptyCell {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+/* ─── Modern Modal Dialog ─── */
+.BranchesPage-modalOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  padding: 1.5rem;
+  animation: branchesFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.Branches-modal {
-  background: #1e1e1e;
-  border: 1px solid #333;
-  border-radius: 8px;
-  width: 90%;
-  max-width: 500px;
-  max-height: 90vh;
-  overflow-y: auto;
+.BranchesPage-modalCard {
+  width: 100%;
+  max-width: 460px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 1.35rem;
+  box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  animation: branchesSpringUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-sizing: border-box;
 }
 
-.Branches-modalHeader {
+:root[data-theme='light'] .BranchesPage-modalCard {
+  background: #ffffff;
+  border-color: rgba(226, 232, 240, 0.95);
+  box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.18);
+}
+
+.BranchesPage-modalHeader {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid #333;
+  gap: 1rem;
+  padding: 1.5rem 1.75rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
 }
 
-.Branches-modalHeader h2 {
+.BranchesPage-modalHeader h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
   margin: 0;
-  color: #fff;
+  line-height: 1.2;
 }
 
-.Branches-modalClose {
-  background: none;
-  border: none;
-  color: #999;
-  font-size: 24px;
-  cursor: pointer;
-  padding: 0;
+.BranchesPage-modalHeader p {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0.25rem 0 0;
+}
+
+.BranchesPage-modalClose {
   width: 32px;
   height: 32px;
+  border-radius: 0.5rem;
+  background: var(--hover-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.Branches-modalClose:hover {
-  color: #fff;
-}
-
-.Branches-form {
-  padding: 20px;
-}
-
-.Branches-formGroup {
-  margin-bottom: 20px;
-}
-
-.Branches-formGroup label {
-  display: block;
-  margin-bottom: 8px;
-  color: #ccc;
-  font-size: 14px;
-}
-
-.Branches-formGroup input,
-.Branches-formGroup select {
-  width: 100%;
-  padding: 10px;
-  background: #252525;
-  border: 1px solid #333;
-  border-radius: 4px;
-  color: #fff;
-  font-size: 14px;
-}
-
-.Branches-formGroup input[type="checkbox"] {
-  width: auto;
-  margin-right: 8px;
-}
-
-.Branches-formActions {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  margin-top: 24px;
-}
-
-.Branches-cancel,
-.Branches-save {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 4px;
   cursor: pointer;
-  font-size: 14px;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
 }
 
-.Branches-cancel {
-  background: #444;
-  color: #fff;
+.BranchesPage-modalClose:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #ef4444;
 }
 
-.Branches-cancel:hover {
-  background: #555;
+/* Modal Form */
+.BranchesPage-form {
+  padding: 1.5rem 1.75rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
 }
 
-.Branches-save {
-  background: #4a90e2;
-  color: white;
+.BranchesPage-formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
-.Branches-save:hover:not(:disabled) {
-  background: #357abd;
+.BranchesPage-formGroup label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
-.Branches-save:disabled {
-  opacity: 0.5;
+.BranchesPage-formGroup input,
+.BranchesPage-formGroup select {
+  width: 100%;
+  height: 42px;
+  padding: 0 0.85rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 0.65rem;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  outline: none;
+  transition: all 0.18s ease;
+  box-sizing: border-box;
+}
+
+:root[data-theme='light'] .BranchesPage-formGroup input,
+:root[data-theme='light'] .BranchesPage-formGroup select {
+  background: #f8fafc;
+}
+
+.BranchesPage-formGroup input:focus,
+.BranchesPage-formGroup select:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow, rgba(20, 184, 166, 0.15));
+}
+
+.BranchesPage-checkboxGroup {
+  padding: 0.4rem 0;
+}
+
+.BranchesPage-checkboxGroup label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.BranchesPage-checkboxGroup input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+}
+
+/* Form Actions */
+.BranchesPage-formActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.BranchesPage-btnCancel {
+  height: 40px;
+  padding: 0 1.25rem;
+  background: var(--hover-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  border-radius: 0.65rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.BranchesPage-btnCancel:hover {
+  background: var(--border-color);
+  color: var(--text-primary);
+}
+
+.BranchesPage-btnSave {
+  height: 40px;
+  padding: 0 1.5rem;
+  background: var(--accent-primary);
+  border: none;
+  color: #ffffff;
+  border-radius: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px var(--accent-glow, rgba(20, 184, 166, 0.3));
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.BranchesPage-btnSave:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 18px var(--accent-glow, rgba(20, 184, 166, 0.4));
+}
+
+.BranchesPage-btnSave:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.BranchesPage-btnSave:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
 }
 
+/* Animations */
+@keyframes branchesFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes branchesSpringUp {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

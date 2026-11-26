@@ -88,7 +88,7 @@ export function LicenseValidator({ children }: { children: React.ReactNode }): J
             <div className="LicenseCard-header">
               <div className="LicenseCard-icon"><ShieldCheck size={48} /></div>
               <h1>تفعيل النظام</h1>
-              <p>يرجى تفعيل نسختك من نظام Madar POS للمتابعة.</p>
+              <p>يرجى تفعيل نسختك من نظام Sanad POS للمتابعة.</p>
             </div>
 
             <div className="LicenseCard-body">
@@ -110,7 +110,7 @@ export function LicenseValidator({ children }: { children: React.ReactNode }): J
                   <input
                     id="license-key"
                     type="text"
-                    placeholder="MADAR-XXXX-XXXX-XXXX-XXXX"
+                    placeholder="SANAD-XXXX-XXXX-XXXX-XXXX"
                     value={licenseKey}
                     onChange={(e) => setLicenseKey(e.target.value.toUpperCase())}
                     disabled={activating || success}

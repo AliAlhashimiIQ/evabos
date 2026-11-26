@@ -144,7 +144,7 @@ const SettingsPage = (): JSX.Element => {
   const [otpError, setOtpError] = useState<string | null>(null);
 
   // Receipt Settings
-  const [receiptStoreName, setReceiptStoreName] = useState('Madar Store');
+  const [receiptStoreName, setReceiptStoreName] = useState('متجر سَنَد');
   const [receiptFooterText, setReceiptFooterText] = useState('لا يوجد تبديل ولا يوجد استرجاع');
   const [receiptShowLogo, setReceiptShowLogo] = useState(false);
   const [receiptLogoBase64, setReceiptLogoBase64] = useState('');
@@ -543,9 +543,13 @@ const SettingsPage = (): JSX.Element => {
     try {
       setTelegramSaving(true);
       setTelegramMessage(null);
+      const cleanToken = telegramToken.trim();
+      const cleanChatId = telegramChatId.trim();
+      setTelegramToken(cleanToken);
+      setTelegramChatId(cleanChatId);
       await window.evaApi.telegram.saveSettings(token, {
-        botToken: telegramToken,
-        chatId: telegramChatId,
+        botToken: cleanToken,
+        chatId: cleanChatId,
         enabled: telegramEnabled,
         notifyOnSale: telegramNotifyOnSale,
         notifyOnClose: telegramNotifyOnClose,
@@ -564,9 +568,13 @@ const SettingsPage = (): JSX.Element => {
     try {
       setTelegramTesting(true);
       setTelegramMessage(null);
+      const cleanToken = telegramToken.trim();
+      const cleanChatId = telegramChatId.trim();
+      setTelegramToken(cleanToken);
+      setTelegramChatId(cleanChatId);
       await window.evaApi.telegram.saveSettings(token, {
-        botToken: telegramToken,
-        chatId: telegramChatId,
+        botToken: cleanToken,
+        chatId: cleanChatId,
         enabled: telegramEnabled,
         notifyOnSale: telegramNotifyOnSale,
         notifyOnClose: telegramNotifyOnClose,
@@ -1388,14 +1396,20 @@ const SettingsPage = (): JSX.Element => {
                   </div>
 
                   <div className="SettingsPage-formRow">
-                    <label>{t('telegramChatId')}</label>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                      <label style={{ margin: 0 }}>{t('telegramChatId')}</label>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
+                        {t('telegramChatIdHint')}
+                      </span>
+                    </div>
                     <div className="SettingsPage-inputWrapper">
                       <input
                         type="text"
+                        dir="ltr"
                         value={telegramChatId}
                         onChange={(e) => setTelegramChatId(e.target.value)}
-                        placeholder="e.g. 123456789"
-                        style={{ fontFamily: 'monospace' }}
+                        placeholder="1067958932, 5436588576, -100..."
+                        style={{ fontFamily: 'monospace', textAlign: 'left' }}
                         disabled={isSecurityLocked}
                       />
                       {telegramChatId && (
@@ -1499,6 +1513,7 @@ const SettingsPage = (): JSX.Element => {
                   <div>{t('telegramStep1')}</div>
                   <div>{t('telegramStep2')}</div>
                   <div>{t('telegramStep3')}</div>
+                  <div>{t('telegramStep4')}</div>
                 </div>
               </div>
             </div>
@@ -1863,7 +1878,7 @@ const SettingsPage = (): JSX.Element => {
                         type="text"
                         value={receiptStoreName}
                         onChange={(e) => setReceiptStoreName(e.target.value)}
-                        placeholder="Madar Store"
+                        placeholder="متجر سَنَد"
                       />
                     </div>
 
@@ -2012,7 +2027,7 @@ const SettingsPage = (): JSX.Element => {
                         <img src={receiptLogoBase64} alt="Store Logo" className="ReceiptPreview-logo" />
                       )}
 
-                      <div className="ReceiptPreview-storeName">{receiptStoreName || 'Madar Store'}</div>
+                      <div className="ReceiptPreview-storeName">{receiptStoreName || 'متجر سَنَد'}</div>
                       <div style={{ fontSize: '11px', color: '#555' }}>بغداد - المنصور - شارع 14 رمضان</div>
                       <div style={{ fontSize: '10px', color: '#777', marginTop: '2px' }}>{new Date().toLocaleString('ar-IQ')}</div>
 
