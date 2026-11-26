@@ -647,12 +647,9 @@
 .Pos-tenderCard {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
-  border-radius: 0.8rem;
-  padding: 0.6rem 0.7rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
+  border-radius: 0.75rem;
   flex-shrink: 0;
+  overflow: hidden;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -664,32 +661,124 @@
   border-color: rgba(239, 68, 68, 0.32);
 }
 
-.Pos-tenderTopRow {
+.Pos-tenderToggle {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.Pos-tenderToggle:hover {
+  background: var(--hover-bg);
 }
 
 .Pos-tenderTitle {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.76rem;
+  gap: 0.4rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-secondary);
   white-space: nowrap;
-  flex-shrink: 0;
+}
+
+.Pos-tenderCard.is-open .Pos-tenderTitle {
+  color: var(--text-primary);
 }
 
 .Pos-tenderTitle svg {
   color: var(--accent-primary);
 }
 
+.Pos-tenderToggleRight {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.Pos-tenderMiniBadge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+
+.Pos-tenderMiniBadge.due {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+:root[data-theme='dark'] .Pos-tenderMiniBadge.due {
+  color: #34d399;
+}
+
+.Pos-tenderMiniBadge.exact {
+  background: var(--accent-glow, rgba(20, 184, 166, 0.14));
+  color: var(--accent-primary);
+}
+
+.Pos-tenderMiniBadge.short {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+:root[data-theme='dark'] .Pos-tenderMiniBadge.short {
+  color: #f87171;
+}
+
+.Pos-tenderChevron {
+  color: var(--text-secondary);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.Pos-tenderChevron.rotated {
+  transform: rotate(180deg);
+}
+
+.Pos-tenderCollapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.Pos-tenderCollapse.open {
+  grid-template-rows: 1fr;
+}
+
+.Pos-tenderBody {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0 0.7rem;
+  transition: padding 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.Pos-tenderCollapse.open .Pos-tenderBody {
+  padding: 0.15rem 0.7rem 0.65rem;
+}
+
+.Pos-tenderCard--idle .Pos-tenderBody {
+  opacity: 0.6;
+}
+
+.Pos-tenderCard--idle .Pos-tenderInput,
+.Pos-tenderCard--idle .Pos-presetBtn {
+  cursor: not-allowed;
+}
+
 .Pos-tenderInputWrap {
   position: relative;
-  flex: 1;
-  min-width: 0;
+  width: 100%;
 }
 
 .Pos-tenderInput {
@@ -771,13 +860,13 @@
   user-select: none;
 }
 
-.Pos-presetBtn:hover {
+.Pos-presetBtn:not(:disabled):hover {
   background: var(--hover-bg);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
 }
 
-.Pos-presetBtn:active {
+.Pos-presetBtn:not(:disabled):active {
   transform: scale(0.96);
 }
 

@@ -16,6 +16,7 @@ import {
   Plus,
   Minus,
   Smartphone,
+  ChevronDown,
 } from 'lucide-react';
 import './Pages.css';
 import './PosPage.css';
@@ -454,6 +455,25 @@ const PosPage = (): JSX.Element => {
 
 
   const [isCompanionModalOpen, setIsCompanionModalOpen] = useState(false);
+  const [isTenderOpen, setIsTenderOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('pos_tender_open') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleTenderOpen = useCallback(() => {
+    setIsTenderOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('pos_tender_open', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const addToCart = useCallback(
     (product: Product, overridePrice?: number) => {
@@ -1540,82 +1560,117 @@ const PosPage = (): JSX.Element => {
 
 
 
-          {/* Cash Received & Change Calculator */}
-          {(() => {
-            const cashDue = paymentMethod === 'cash' ? totalIQD : paymentMethod === 'mixed' ? mixedCashIQD : 0;
-            if (cashDue <= 0) return null;
-            const quickBills = getQuickCashAmounts(cashDue);
+          {/* Cash Received & Change Calculator (Collapsible Dropdown) */}
+          {paymentMethod !== 'card' && (() => {
+            const cashDue = paymentMethod === 'cash' ? totalIQD : mixedCashIQD;
+            const hasCashDue = cashDue > 0;
+            const quickBills = hasCashDue ? getQuickCashAmounts(cashDue) : [5000, 10000, 25000, 50000];
             const change = tenderedIQD - cashDue;
             const changeState = change > 0 ? 'due' : change === 0 ? 'exact' : 'short';
 
             return (
-              <div className={`Pos-tenderCard ${tenderedIQD > 0 ? `Pos-tenderCard--${changeState}` : ''}`}>
-                <div className="Pos-tenderTopRow">
-                  <label className="Pos-tenderTitle">
+              <div
+                className={`Pos-tenderCard ${isTenderOpen ? 'is-open' : ''} ${
+                  !hasCashDue
+                    ? 'Pos-tenderCard--idle'
+                    : tenderedIQD > 0
+                      ? `Pos-tenderCard--${changeState}`
+                      : ''
+                }`}
+              >
+                <button
+                  type="button"
+                  className="Pos-tenderToggle"
+                  onClick={toggleTenderOpen}
+                  aria-expanded={isTenderOpen}
+                >
+                  <span className="Pos-tenderTitle">
                     <Banknote size={14} />
                     <span>{t('tenderedAmount')}</span>
-                  </label>
-                  <div className="Pos-tenderInputWrap">
-                    <CalculatorInput
-                      min={0}
-                      value={tenderedIQD}
-                      emptyOnZero
-                      placeholder={t('enterTenderedAmount')}
-                      onChange={(val) =>
-                        updateCurrentProfile((p) => ({ ...p, tenderedIQD: Math.max(0, val) }))
-                      }
-                      className="Pos-tenderInput"
+                  </span>
+                  <span className="Pos-tenderToggleRight">
+                    {!isTenderOpen && hasCashDue && tenderedIQD > 0 && (
+                      <span className={`Pos-tenderMiniBadge ${changeState}`}>
+                        {changeState === 'due'
+                          ? `${t('changeDue')}: ${change.toLocaleString('en-IQ')}`
+                          : changeState === 'exact'
+                            ? t('paidInFull')
+                            : `-${Math.abs(change).toLocaleString('en-IQ')}`}
+                      </span>
+                    )}
+                    <ChevronDown
+                      size={15}
+                      className={`Pos-tenderChevron ${isTenderOpen ? 'rotated' : ''}`}
                     />
-                    {tenderedIQD > 0 && (
-                      <button
-                        type="button"
-                        className="Pos-tenderClear"
-                        onClick={() => updateCurrentProfile((p) => ({ ...p, tenderedIQD: 0 }))}
-                        title={t('clear')}
-                      >
-                        <X size={12} />
-                      </button>
+                  </span>
+                </button>
+
+                <div className={`Pos-tenderCollapse ${isTenderOpen ? 'open' : ''}`}>
+                  <div className="Pos-tenderBody">
+                    <div className="Pos-tenderInputWrap">
+                      <CalculatorInput
+                        min={0}
+                        value={hasCashDue ? tenderedIQD : 0}
+                        emptyOnZero
+                        disabled={!hasCashDue}
+                        placeholder={t('enterTenderedAmount')}
+                        onChange={(val) =>
+                          updateCurrentProfile((p) => ({ ...p, tenderedIQD: Math.max(0, val) }))
+                        }
+                        className="Pos-tenderInput"
+                      />
+                      {hasCashDue && tenderedIQD > 0 && (
+                        <button
+                          type="button"
+                          className="Pos-tenderClear"
+                          onClick={() => updateCurrentProfile((p) => ({ ...p, tenderedIQD: 0 }))}
+                          title={t('clear')}
+                        >
+                          <X size={12} />
+                        </button>
+                      )}
+                    </div>
+
+                    {quickBills.length > 0 && (
+                      <div className="Pos-tenderPresets">
+                        {quickBills.map((bill) => {
+                          const isActive = hasCashDue && tenderedIQD === bill;
+                          return (
+                            <button
+                              key={bill}
+                              type="button"
+                              disabled={!hasCashDue}
+                              className={`Pos-presetBtn ${isActive ? 'active' : ''}`}
+                              onClick={() =>
+                                updateCurrentProfile((p) => ({
+                                  ...p,
+                                  tenderedIQD: isActive ? 0 : bill,
+                                }))
+                              }
+                            >
+                              {bill.toLocaleString('en-IQ')}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {hasCashDue && tenderedIQD > 0 && (
+                      <div className={`Pos-changeBox ${changeState}`}>
+                        <span className="Pos-changeBoxLabel">
+                          {changeState === 'due'
+                            ? t('changeDue')
+                            : changeState === 'exact'
+                              ? t('paidInFull')
+                              : t('remainingToPay')}
+                        </span>
+                        <strong className="Pos-changeBoxAmount">
+                          {Math.abs(change).toLocaleString('en-IQ')} IQD
+                        </strong>
+                      </div>
                     )}
                   </div>
                 </div>
-
-                {quickBills.length > 0 && (
-                  <div className="Pos-tenderPresets">
-                    {quickBills.map((bill) => {
-                      const isActive = tenderedIQD === bill;
-                      return (
-                        <button
-                          key={bill}
-                          type="button"
-                          className={`Pos-presetBtn ${isActive ? 'active' : ''}`}
-                          onClick={() =>
-                            updateCurrentProfile((p) => ({
-                              ...p,
-                              tenderedIQD: isActive ? 0 : bill,
-                            }))
-                          }
-                        >
-                          {bill.toLocaleString('en-IQ')}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {tenderedIQD > 0 && (
-                  <div className={`Pos-changeBox ${changeState}`}>
-                    <span className="Pos-changeBoxLabel">
-                      {changeState === 'due'
-                        ? t('changeDue')
-                        : changeState === 'exact'
-                          ? t('paidInFull')
-                          : t('remainingToPay')}
-                    </span>
-                    <strong className="Pos-changeBoxAmount">
-                      {Math.abs(change).toLocaleString('en-IQ')} IQD
-                    </strong>
-                  </div>
-                )}
               </div>
             );
           })()}

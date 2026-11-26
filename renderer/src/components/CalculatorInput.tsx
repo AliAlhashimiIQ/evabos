@@ -8,6 +8,7 @@ interface CalculatorInputProps {
     placeholder?: string;
     className?: string;
     emptyOnZero?: boolean;
+    disabled?: boolean;
 }
 
 /**
@@ -41,6 +42,7 @@ const CalculatorInput: React.FC<CalculatorInputProps> = ({
     placeholder,
     className,
     emptyOnZero = false,
+    disabled = false,
 }) => {
     const formatValue = (v: number): string => {
         if (v) return formatWithCommas(v);
@@ -208,6 +210,7 @@ const CalculatorInput: React.FC<CalculatorInputProps> = ({
                 onFocus={handleFocus}
                 placeholder={placeholder}
                 className={className}
+                disabled={disabled}
                 style={{
                     width: '100%',
                     ...(isExpression && {
