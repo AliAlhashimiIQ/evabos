@@ -1876,7 +1876,7 @@ const translations = {
     cashTendered: 'المبلغ المستلم (الكاش)',
     tenderedAmount: 'المبلغ المستلم',
     enterTenderedAmount: 'اكتب المبلغ المستلم...',
-    changeDue: 'المتبقي للزبون (الباقي)',
+    changeDue: 'الباقي للزبون',
     remainingToPay: 'المتبقي للدفع',
     exactAmount: 'بالضبط',
     paidInFull: 'مسدد بالكامل',

@@ -645,75 +645,136 @@
 
 /* ── Speed-Checkout Tender & Change Section ──────────────────── */
 .Pos-tenderCard {
-  margin-top: 0.6rem;
-  margin-bottom: 0.6rem;
-  background: rgba(148, 163, 184, 0.05);
+  background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 0.75rem;
+  border-radius: 0.8rem;
+  padding: 0.6rem 0.7rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  transition: border-color 0.2s ease;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.Pos-tenderHeader {
+.Pos-tenderCard--due {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.Pos-tenderCard--short {
+  border-color: rgba(239, 68, 68, 0.32);
+}
+
+.Pos-tenderTopRow {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
 }
 
 .Pos-tenderTitle {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
+  gap: 0.35rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.Pos-tenderResetBtn {
-  background: transparent;
+.Pos-tenderTitle svg {
+  color: var(--accent-primary);
+}
+
+.Pos-tenderInputWrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.Pos-tenderInput {
+  width: 100%;
+  border-radius: 0.55rem;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  padding: 0.38rem 1.8rem 0.38rem 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+[dir="rtl"] .Pos-tenderInput {
+  padding: 0.38rem 0.65rem 0.38rem 1.8rem;
+}
+
+.Pos-tenderInput:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow, rgba(20, 184, 166, 0.15));
+}
+
+.Pos-tenderInput::placeholder {
+  font-weight: 500;
+  font-size: 0.78rem;
+  color: var(--text-tertiary, var(--text-secondary));
+  opacity: 0.75;
+}
+
+.Pos-tenderClear {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
   border: none;
+  background: transparent;
   color: var(--text-secondary);
+  opacity: 0.65;
   cursor: pointer;
-  font-size: 0.75rem;
+  padding: 0.2rem;
   display: flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  transition: all 0.15s ease;
+  justify-content: center;
+  border-radius: 999px;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
 
-.Pos-tenderResetBtn:hover {
+[dir="rtl"] .Pos-tenderClear {
+  right: auto;
+  left: 0.45rem;
+}
+
+.Pos-tenderClear:hover {
+  opacity: 1;
   color: #ef4444;
-  background: rgba(239, 68, 68, 0.08);
 }
 
 .Pos-tenderPresets {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
+  gap: 0.35rem;
 }
 
 .Pos-presetBtn {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
-  padding: 7px 4px;
-  border-radius: 8px;
-  font-size: 0.78rem;
+  padding: 0.34rem 0.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.74rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   text-align: center;
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
   user-select: none;
 }
 
 .Pos-presetBtn:hover {
   background: var(--hover-bg);
-  border-color: rgba(148, 163, 184, 0.35);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .Pos-presetBtn:active {
@@ -724,85 +785,64 @@
   background: var(--accent-primary);
   border-color: var(--accent-primary);
   color: #ffffff;
-  box-shadow: 0 3px 10px var(--accent-glow, rgba(20, 184, 166, 0.3));
-}
-
-.Pos-tenderIncrements {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-}
-
-.Pos-incrementBtn {
-  background: rgba(16, 185, 129, 0.06);
-  border: 1px solid rgba(16, 185, 129, 0.2);
-  color: #10b981;
-  padding: 4px 2px;
-  border-radius: 6px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  user-select: none;
-}
-
-.Pos-incrementBtn:hover {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.4);
-}
-
-.Pos-incrementBtn:active {
-  transform: scale(0.95);
-}
-
-.Pos-tenderInputBox {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.Pos-tenderInputBox input {
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px var(--accent-glow, rgba(20, 184, 166, 0.3));
 }
 
 .Pos-changeBox {
-  border-radius: 9px;
-  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.7rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
+  animation: posChangeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes posChangeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .Pos-changeBox.due {
   background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #059669;
+}
+
+:root[data-theme='dark'] .Pos-changeBox.due {
+  color: #34d399;
 }
 
 .Pos-changeBox.exact {
-  background: var(--accent-glow, rgba(20, 184, 166, 0.12));
+  background: var(--accent-glow, rgba(20, 184, 166, 0.14));
   border: 1px solid var(--accent-primary);
   color: var(--accent-primary);
 }
 
 .Pos-changeBox.short {
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #dc2626;
+}
+
+:root[data-theme='dark'] .Pos-changeBox.short {
   color: #f87171;
 }
 
 .Pos-changeBoxLabel {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
 .Pos-changeBoxAmount {
-  font-size: 1.05rem;
-  font-weight: 900;
+  font-size: 1.08rem;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 

@@ -44,6 +44,40 @@ interface CartItem {
 
 const PROFILE_COUNT = 4;
 
+const getQuickCashAmounts = (due: number): number[] => {
+  if (!Number.isFinite(due) || due <= 0) return [];
+  const candidates = new Set<number>();
+
+  if (due < 500) {
+    for (const step of [5, 10, 25, 50]) {
+      const next = Math.ceil((due + 0.001) / step) * step;
+      if (next > due) candidates.add(next);
+    }
+    for (const bill of [5, 10, 20, 25, 50, 100, 200, 500]) {
+      if (bill > due) candidates.add(bill);
+    }
+  } else {
+    const steps = due < 5000 ? [1000, 5000, 10000, 25000] : [5000, 10000, 25000, 50000];
+    for (const step of steps) {
+      const next = Math.ceil((due + 1) / step) * step;
+      if (next > due) candidates.add(next);
+    }
+    for (const bill of [5000, 10000, 25000, 50000, 100000]) {
+      if (bill > due) candidates.add(bill);
+    }
+    const next25k = Math.ceil((due + 1) / 25000) * 25000;
+    const next50k = Math.ceil((due + 1) / 50000) * 50000;
+    candidates.add(next25k + 25000);
+    candidates.add(next50k + 50000);
+    candidates.add(next50k + 100000);
+  }
+
+  return Array.from(candidates)
+    .filter((v) => v > due)
+    .sort((a, b) => a - b)
+    .slice(0, 4);
+};
+
 interface PosProfile {
   cart: CartItem[];
   selectedCustomerId: number | '';
@@ -187,6 +221,7 @@ const PosPage = (): JSX.Element => {
     paymentMethod,
     mixedCashIQD = 0,
     mixedCardIQD = 0,
+    tenderedIQD = 0,
     success: profileSuccess,
     error: profileError,
     isSubmitting,
@@ -386,6 +421,12 @@ const PosPage = (): JSX.Element => {
       });
     }
   }, [totalIQD, paymentMethod, updateCurrentProfile]);
+
+  useEffect(() => {
+    if (cart.length === 0 && tenderedIQD > 0) {
+      updateCurrentProfile((profile) => ({ ...profile, tenderedIQD: 0 }));
+    }
+  }, [cart.length, tenderedIQD, updateCurrentProfile]);
 
   const totalCostIQD = useMemo(() => {
     // Use avgCostUSD (weighted average) to match what createSale records as unitCostIQDAtSale
@@ -742,6 +783,15 @@ const PosPage = (): JSX.Element => {
           });
         }
 
+        const cashDueAtSale = isMixed ? (mixedCash ?? 0) : (targetPaymentMethod === 'cash' ? total : 0);
+        const tenderedAtSale = targetProfile.tenderedIQD || 0;
+        const changeAtSale = cashDueAtSale > 0 && tenderedAtSale > cashDueAtSale
+          ? tenderedAtSale - cashDueAtSale
+          : 0;
+        const completionMsg = changeAtSale > 0
+          ? `${t('saleCompleted')} — ${t('changeDue')}: ${changeAtSale.toLocaleString('en-IQ')} IQD`
+          : t('saleCompleted');
+
         updateProfileAtIndex(profileIndex, (profile) => ({
           ...profile,
           cart: [],
@@ -750,9 +800,10 @@ const PosPage = (): JSX.Element => {
           paymentMethod: 'cash',
           mixedCashIQD: 0,
           mixedCardIQD: 0,
+          tenderedIQD: 0,
           selectedCustomerId: '',
           selectedEmployeeId: '',
-          success: t('saleCompleted'),
+          success: completionMsg,
           error: null,
           isSubmitting: false,
         }));
@@ -1064,6 +1115,7 @@ const PosPage = (): JSX.Element => {
                         cart: [],
                         discountValue: 0,
                         isManualDiscount: false,
+                        tenderedIQD: 0,
                         success: null,
                         error: null,
                       }));
@@ -1264,6 +1316,7 @@ const PosPage = (): JSX.Element => {
                   updateCurrentProfile((profile) => ({
                     ...profile,
                     paymentMethod: newMethod,
+                    ...(newMethod === 'card' ? { tenderedIQD: 0 } : {}),
                     ...(newMethod === 'mixed' && (!profile.mixedCashIQD && !profile.mixedCardIQD) ? {
                       mixedCashIQD: Math.round(totalIQD / 2),
                       mixedCardIQD: totalIQD - Math.round(totalIQD / 2),
@@ -1486,6 +1539,86 @@ const PosPage = (): JSX.Element => {
           </div>
 
 
+
+          {/* Cash Received & Change Calculator */}
+          {(() => {
+            const cashDue = paymentMethod === 'cash' ? totalIQD : paymentMethod === 'mixed' ? mixedCashIQD : 0;
+            if (cashDue <= 0) return null;
+            const quickBills = getQuickCashAmounts(cashDue);
+            const change = tenderedIQD - cashDue;
+            const changeState = change > 0 ? 'due' : change === 0 ? 'exact' : 'short';
+
+            return (
+              <div className={`Pos-tenderCard ${tenderedIQD > 0 ? `Pos-tenderCard--${changeState}` : ''}`}>
+                <div className="Pos-tenderTopRow">
+                  <label className="Pos-tenderTitle">
+                    <Banknote size={14} />
+                    <span>{t('tenderedAmount')}</span>
+                  </label>
+                  <div className="Pos-tenderInputWrap">
+                    <CalculatorInput
+                      min={0}
+                      value={tenderedIQD}
+                      emptyOnZero
+                      placeholder={t('enterTenderedAmount')}
+                      onChange={(val) =>
+                        updateCurrentProfile((p) => ({ ...p, tenderedIQD: Math.max(0, val) }))
+                      }
+                      className="Pos-tenderInput"
+                    />
+                    {tenderedIQD > 0 && (
+                      <button
+                        type="button"
+                        className="Pos-tenderClear"
+                        onClick={() => updateCurrentProfile((p) => ({ ...p, tenderedIQD: 0 }))}
+                        title={t('clear')}
+                      >
+                        <X size={12} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {quickBills.length > 0 && (
+                  <div className="Pos-tenderPresets">
+                    {quickBills.map((bill) => {
+                      const isActive = tenderedIQD === bill;
+                      return (
+                        <button
+                          key={bill}
+                          type="button"
+                          className={`Pos-presetBtn ${isActive ? 'active' : ''}`}
+                          onClick={() =>
+                            updateCurrentProfile((p) => ({
+                              ...p,
+                              tenderedIQD: isActive ? 0 : bill,
+                            }))
+                          }
+                        >
+                          {bill.toLocaleString('en-IQ')}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {tenderedIQD > 0 && (
+                  <div className={`Pos-changeBox ${changeState}`}>
+                    <span className="Pos-changeBoxLabel">
+                      {changeState === 'due'
+                        ? t('changeDue')
+                        : changeState === 'exact'
+                          ? t('paidInFull')
+                          : t('remainingToPay')}
+                    </span>
+                    <strong className="Pos-changeBoxAmount">
+                      {Math.abs(change).toLocaleString('en-IQ')} IQD
+                    </strong>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Complete Button */}
           <button

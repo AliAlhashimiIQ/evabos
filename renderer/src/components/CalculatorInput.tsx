@@ -7,6 +7,7 @@ interface CalculatorInputProps {
     max?: number;
     placeholder?: string;
     className?: string;
+    emptyOnZero?: boolean;
 }
 
 /**
@@ -39,8 +40,15 @@ const CalculatorInput: React.FC<CalculatorInputProps> = ({
     max,
     placeholder,
     className,
+    emptyOnZero = false,
 }) => {
-    const [displayValue, setDisplayValue] = useState<string>(() => (value ? formatWithCommas(value) : (value === 0 ? '0' : '')));
+    const formatValue = (v: number): string => {
+        if (v) return formatWithCommas(v);
+        if (v === 0 && !emptyOnZero) return '0';
+        return '';
+    };
+
+    const [displayValue, setDisplayValue] = useState<string>(() => formatValue(value));
     const [isExpression, setIsExpression] = useState(false);
     const [preview, setPreview] = useState<number | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -48,9 +56,9 @@ const CalculatorInput: React.FC<CalculatorInputProps> = ({
     // Sync display when external value changes (only when not mid-expression)
     useEffect(() => {
         if (!isExpression) {
-            setDisplayValue(value ? formatWithCommas(value) : (value === 0 ? '0' : ''));
+            setDisplayValue(formatValue(value));
         }
-    }, [value, isExpression]);
+    }, [value, isExpression, emptyOnZero]);
 
     /** Expand thousand shorthands: "30k", "30ك", "30 الف", "30ألف" → "(30*1000)" */
     const expandK = (expr: string): string =>
@@ -85,7 +93,7 @@ const CalculatorInput: React.FC<CalculatorInputProps> = ({
         const fallback = parseFloat(clean) || 0;
         const evaluated = result !== null ? result : fallback;
         const constrained = constrain(evaluated);
-        setDisplayValue(constrained > 0 ? formatWithCommas(constrained) : (constrained === 0 ? '0' : ''));
+        setDisplayValue(formatValue(constrained));
         setIsExpression(false);
         setPreview(null);
         onChange(constrained);
@@ -178,7 +186,7 @@ const CalculatorInput: React.FC<CalculatorInputProps> = ({
             const num = parseFloat(clean);
             if (!isNaN(num) && isFinite(num)) {
                 const constrained = constrain(num);
-                setDisplayValue(constrained > 0 ? formatWithCommas(constrained) : (constrained === 0 ? '0' : ''));
+                setDisplayValue(formatValue(constrained));
             }
         }
     };
