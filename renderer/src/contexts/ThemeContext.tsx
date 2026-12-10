@@ -63,8 +63,8 @@ export const DARK_TONE_PRESETS: DarkTonePreset[] = [
 
 /** `value` is the dark-theme tint; light theme derives a deeper shade automatically. */
 export const ACCENT_COLOR_PRESETS = [
-  { id: 'carbon', label: 'أزرق كاربون (وَصْل)', value: '#6b7bff' },
-  { id: 'teal', label: 'فيروزي', value: '#2bb3a3' },
+  { id: 'petrol', label: 'بترولي (وَصْل)', value: '#2a8c98' },
+  { id: 'indigo', label: 'نيلي', value: '#6b7bff' },
   { id: 'emerald', label: 'زمردي', value: '#3cb878' },
   { id: 'cobalt', label: 'كوبالت', value: '#3d8bfd' },
   { id: 'violet', label: 'بنفسجي', value: '#9b7bf5' },
@@ -74,7 +74,7 @@ export const ACCENT_COLOR_PRESETS = [
 ];
 
 export const DEFAULT_DARK_TONE_ID = 'graphite';
-export const DEFAULT_ACCENT_COLOR = '#6b7bff';
+export const DEFAULT_ACCENT_COLOR = '#2a8c98';
 const THEME_MIGRATION_KEY = 'wasl_theme_v1';
 
 function adjustHex(hex: string, percent: number): string {

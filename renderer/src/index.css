@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    Wasl design system
-   Carbon & paper: graphite surfaces, carbon-copy blue for action,
+   Petrol & paper: graphite surfaces, petrol (بترولي) for action,
    green/red/amber reserved for money meaning. Amounts are set in mono
    like a thermal receipt.
    ═══════════════════════════════════════════════════════════════════ */
@@ -55,9 +55,9 @@
   --bg-tertiary: #1d2026;
   --bg-card: #1a1d23;
   /* chart series — fixed order, validated for CVD on --bg-card */
-  --series-1: #6b7bff;
+  --series-1: #15a3b4;
   --series-2: #e76624;
-  --series-3: #00a888;
+  --series-3: #8b78f0;
   --series-4: #d28e05;
   --series-5: #e24d8b;
   --series-6: #0aac23;
@@ -80,10 +80,10 @@
   --active-bg: rgba(255, 255, 255, 0.08);
   --scrim: rgba(6, 7, 9, 0.62);
 
-  --accent-primary: #6b7bff;
-  --accent-strong: #8692ff;
-  --accent-soft: rgba(107, 123, 255, 0.14);
-  --accent-glow: rgba(107, 123, 255, 0.28);
+  --accent-primary: #2a8c98;
+  --accent-strong: #3a9aa6;
+  --accent-soft: rgba(42, 140, 152, 0.16);
+  --accent-glow: rgba(42, 140, 152, 0.28);
 
   --success: #3cc48a;
   --success-soft: rgba(60, 196, 138, 0.13);
@@ -103,9 +103,9 @@
   --bg-secondary: #ffffff;
   --bg-tertiary: #f6f7f9;
   --bg-card: #ffffff;
-  --series-1: #3443d6;
+  --series-1: #0084a0;
   --series-2: #f47230;
-  --series-3: #00b894;
+  --series-3: #6a4fd0;
   --series-4: #f2a600;
   --series-5: #ee7fac;
   --series-6: #008a17;
@@ -128,10 +128,10 @@
   --active-bg: rgba(20, 24, 33, 0.07);
   --scrim: rgba(20, 24, 33, 0.38);
 
-  --accent-primary: #3443d6;
-  --accent-strong: #2a37b8;
-  --accent-soft: rgba(52, 67, 214, 0.09);
-  --accent-glow: rgba(52, 67, 214, 0.2);
+  --accent-primary: #0b5f6c;
+  --accent-strong: #084c57;
+  --accent-soft: rgba(11, 95, 108, 0.09);
+  --accent-glow: rgba(11, 95, 108, 0.2);
 
   --success: #17885a;
   --success-soft: rgba(23, 136, 90, 0.1);
