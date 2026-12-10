@@ -345,6 +345,52 @@ const settingsStore: Record<string, string> = {
 
 const ok = <T,>(value: T) => () => Promise.resolve(value);
 
+// Date-aware demo figures, so period comparisons on the dashboard differ like real data would.
+type DemoRange = { startDate: string; endDate: string };
+const localYmd = (offsetDays = 0) => {
+  const d = new Date(now - offsetDays * DAY);
+  d.setHours(12, 0, 0, 0);
+  return d.toISOString().slice(0, 10);
+};
+const HOURLY = [4, 6, 9, 11, 8, 10, 14, 18, 22, 25, 20, 12, 5]; // 10:00 to 22:00
+const dayFactor = (ymdStr: string) => {
+  let h = 7;
+  for (const c of ymdStr) h = (h * 31 + c.charCodeAt(0)) % 9973;
+  return 0.7 + (h % 60) / 100;
+};
+const eachDay = (r: DemoRange) => {
+  const out: string[] = [];
+  const end = Date.parse(r.endDate);
+  for (let t = Date.parse(r.startDate); t <= end && out.length < 400; t += DAY) out.push(new Date(t).toISOString().slice(0, 10));
+  return out;
+};
+const demoHours = (r: DemoRange) => {
+  const today = localYmd(0);
+  const nowHour = new Date(now).getHours();
+  const days = eachDay(r);
+  return HOURLY.map((n, i) => {
+    const hour = 10 + i;
+    let count = 0;
+    for (const d of days) {
+      if (d > today || (d === today && hour > nowHour)) continue;
+      count += n * dayFactor(d + hour) * 0.9;
+    }
+    const saleCount = Math.round(count / 3);
+    return { hour, saleCount, totalSalesIQD: saleCount * 138_000 };
+  });
+};
+const demoTotals = (r: DemoRange) => {
+  const hours = demoHours(r);
+  const count = hours.reduce((a, h) => a + h.saleCount, 0);
+  const total = Math.round(hours.reduce((a, h) => a + h.totalSalesIQD, 0) * 0.97);
+  const days = eachDay(r).filter((d) => d <= localYmd(0)).length || 1;
+  return {
+    todaySales: { count, totalItemsSold: Math.round(count * 1.6), totalIQD: total, profitIQD: Math.round(total * 0.38), avgTicket: count ? Math.round(total / count) : 0 },
+    todayExpenses: Math.round(85_000 * days * dayFactor(r.startDate)),
+  };
+};
+
+
 const handlers: Record<string, Record<string, Fn>> = {
   auth: {
     login: (username) => Promise.resolve({ token: 'demo-token', userId: 1, username: String(username || 'admin'), role: 'admin', branchId: 1, requiresPasswordChange: false }),
@@ -403,7 +449,7 @@ const handlers: Record<string, Record<string, Fn>> = {
   },
   reports: {
     advanced: ok(advancedReports),
-    peakHours: ok(Array.from({ length: 13 }, (_, i) => ({ hour: 10 + i, saleCount: [4, 6, 9, 11, 8, 10, 14, 18, 22, 25, 20, 12, 5][i], totalSalesIQD: [4, 6, 9, 11, 8, 10, 14, 18, 22, 25, 20, 12, 5][i] * 50_000 }))),
+    peakHours: (_t: unknown, range: unknown) => Promise.resolve(demoHours(range as DemoRange)),
     peakDays: ok(['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'].map((dayName, i) => ({ dayOfWeek: (i + 6) % 7, dayName, saleCount: [40, 32, 28, 30, 35, 52, 61][i], totalSalesIQD: [40, 32, 28, 30, 35, 52, 61][i] * 50_000 }))),
     leastProfitableItems: ok(products.slice(10, 16).map((p, i) => ({ productName: p.name, sku: p.sku, color: p.color, size: p.size, totalSold: 4 + i, revenueIQD: (4 + i) * p.salePriceIQD, costIQD: (4 + i) * p.salePriceIQD * 0.9, profitIQD: (4 + i) * p.salePriceIQD * 0.1, marginPercent: 10 - i }))),
     leastProfitableSuppliers: ok(suppliers.map((s, i) => ({ supplierName: s.name, totalSold: 100 - i * 20, revenueIQD: 4_000_000, costIQD: 3_000_000, profitIQD: 1_000_000, marginPercent: 25 - i * 4 }))),
@@ -436,9 +482,8 @@ const handlers: Record<string, Record<string, Fn>> = {
   users: { list: ok(users) },
   branches: { list: ok(branches) },
   dashboard: {
-    getKPIs: ok({
-      todaySales: { count: 18, totalItemsSold: 27, totalIQD: todayTotal, profitIQD: Math.round(todayTotal * 0.38), avgTicket: Math.round(todayTotal / 18) },
-      todayExpenses: 85_000,
+    getKPIs: (_t: unknown, _b: unknown, range: unknown) => Promise.resolve({
+      ...demoTotals((range as DemoRange | undefined) ?? { startDate: localYmd(0), endDate: localYmd(0) }),
       lowStockCount: advancedReports.lowStock.length,
       recentSales: sales.slice(0, 8),
       lowStockItems: advancedReports.lowStock,
