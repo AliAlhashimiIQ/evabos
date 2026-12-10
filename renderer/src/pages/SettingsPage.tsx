@@ -757,7 +757,7 @@ const SettingsPage = (): JSX.Element => {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                     <div>
                       <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                        درجة لون الوضع الليلي (Dark Surface & Anti-Glare Tone)
+                        درجة لون الوضع الليلي
                       </h3>
                       <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0.2rem 0 0 0' }}>
                         تحكم بدرجة قتامة الخلفية والبطاقات لتناسب إضاءة المتجر والشاشات العاكسة وتمنع لمعان الزجاج
@@ -852,7 +852,7 @@ const SettingsPage = (): JSX.Element => {
                           setCustomDarkBg(val);
                         }
                       }}
-                      placeholder="#1E293B"
+                      placeholder="#121418"
                       maxLength={7}
                       style={{
                         width: '100px',
@@ -887,7 +887,7 @@ const SettingsPage = (): JSX.Element => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                   <div>
                     <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                      لون المظهر المميز (Theme Accent Color)
+                      لون المظهر المميز
                     </h3>
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0.2rem 0 0 0' }}>
                       تخصيص اللون الرئيسي للأزرار والتبويبات والعناصر النشطة في كامل النظام
@@ -907,7 +907,7 @@ const SettingsPage = (): JSX.Element => {
                 </div>
 
                 {/* Preset Swatches */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(135px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
                   {ACCENT_COLOR_PRESETS.map((preset) => {
                     const isSelected = accentColor.toLowerCase() === preset.value.toLowerCase();
                     return (
@@ -982,7 +982,7 @@ const SettingsPage = (): JSX.Element => {
                         setAccentColor(val);
                       }
                     }}
-                    placeholder="#3B82F6"
+                    placeholder="#6B7BFF"
                     maxLength={7}
                     style={{
                       width: '100px',

@@ -14,12 +14,12 @@
 .PosLockOverlay-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(8, 10, 14, 0.72);
+  background: var(--scrim);
   animation: posLockFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 :root[data-theme='light'] .PosLockOverlay-backdrop {
-  background: rgba(8, 10, 14, 0.55);
+  background: var(--scrim);
 }
 
 /* Central Floating Security Card */
@@ -36,19 +36,15 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  box-shadow: 
-    0 25px 60px -12px rgba(8, 10, 14, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-pop);
   animation: posLockSpringUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   box-sizing: border-box;
 }
 
 :root[data-theme='light'] .PosLockOverlay-card {
   background: #ffffff;
-  border-color: rgba(226, 232, 240, 0.95);
-  box-shadow: 
-    0 25px 60px -12px rgba(8, 10, 14, 0.2),
-    0 10px 25px -5px rgba(8, 10, 14, 0.1);
+  border-color: var(--border-color);
+  box-shadow: var(--shadow-pop);
 }
 
 /* ─── Animated Security Emblem ─── */
@@ -129,7 +125,7 @@
 
 :root[data-theme='light'] .PosLockOverlay-userCard {
   background: var(--bg-tertiary);
-  border-color: rgba(226, 232, 240, 0.85);
+  border-color: var(--border-color);
 }
 
 .PosLockOverlay-userAvatar {
@@ -223,7 +219,7 @@
 
 :root[data-theme='light'] .PosLockOverlay-input {
   background: var(--bg-tertiary);
-  border-color: rgba(226, 232, 240, 0.95);
+  border-color: var(--border-color);
 }
 
 .PosLockOverlay-input:focus {

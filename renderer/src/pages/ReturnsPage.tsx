@@ -951,12 +951,11 @@ const ReturnsPage = (): JSX.Element => {
                           <td style={{ textAlign: 'center' }}>
                             <button
                               type="button"
-                              className="ReturnsPage-btnAddItem"
+                              className="ReturnsPage-btnView"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleViewReturnDetail(record.id);
                               }}
-                              style={{ padding: '0.3rem 0.65rem', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
                             >
                               <Receipt size={13} />
                               <span>{t('viewReceipt') || 'عرض الإيصال'}</span>

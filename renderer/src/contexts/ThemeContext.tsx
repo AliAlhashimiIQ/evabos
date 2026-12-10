@@ -110,7 +110,7 @@ interface ThemeProviderProps {
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>('dark');
   const [darkToneId, setDarkToneIdState] = useState<string>(DEFAULT_DARK_TONE_ID);
-  const [customDarkBg, setCustomDarkBgState] = useState<string>('#1e293b');
+  const [customDarkBg, setCustomDarkBgState] = useState<string>('#121418');
   const [accentColor, setAccentColorState] = useState<string>(DEFAULT_ACCENT_COLOR);
 
   const applyAccentColor = (color: string) => {
@@ -185,7 +185,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     const savedTone = localStorage.getItem('appDarkTone') || DEFAULT_DARK_TONE_ID;
     setDarkToneIdState(savedTone);
 
-    const savedCustomBg = localStorage.getItem('appCustomDarkBg') || '#1e293b';
+    const savedCustomBg = localStorage.getItem('appCustomDarkBg') || '#121418';
     setCustomDarkBgState(savedCustomBg);
 
     if (savedTheme === 'dark') {
