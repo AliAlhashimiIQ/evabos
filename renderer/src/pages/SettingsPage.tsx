@@ -670,7 +670,7 @@ const SettingsPage = (): JSX.Element => {
       <div className="SettingsPage-header">
         <div className="SettingsPage-headerTitle">
           <h1>
-            <Sliders size={22} style={{ color: 'var(--accent-primary, #6366f1)' }} />
+            <Sliders size={22} style={{ color: 'var(--accent-primary)' }} />
             {t('settings')}
           </h1>
           <p>{t('configureSystem')}</p>
@@ -753,7 +753,7 @@ const SettingsPage = (): JSX.Element => {
 
               {/* ─── Dark Mode Surface Tone (Anti-Glare / Reflective Screen Controls) ─── */}
               {theme === 'dark' && (
-                <div className="SettingsPage-accentSection" style={{ marginTop: '1.75rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-light, rgba(255, 255, 255, 0.08))' }}>
+                <div className="SettingsPage-accentSection" style={{ marginTop: '1.75rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-light)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                     <div>
                       <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
@@ -794,7 +794,7 @@ const SettingsPage = (): JSX.Element => {
                             flexDirection: 'column',
                             gap: '0.4rem',
                             transition: 'all 0.18s ease',
-                            boxShadow: isSelected ? '0 4px 14px rgba(0,0,0,0.4)' : 'none',
+                            boxShadow: isSelected ? '0 4px 14px var(--scrim)' : 'none',
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -813,7 +813,7 @@ const SettingsPage = (): JSX.Element => {
                             </div>
                             {isSelected && <Check size={16} color="var(--accent-primary)" strokeWidth={3} />}
                           </div>
-                          <span style={{ fontSize: '0.74rem', color: '#cbd5e1', lineHeight: '1.3' }}>
+                          <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: '1.3' }}>
                             {preset.descAr}
                           </span>
                         </div>
@@ -883,7 +883,7 @@ const SettingsPage = (): JSX.Element => {
               )}
 
               {/* Accent Color Customizer */}
-              <div className="SettingsPage-accentSection" style={{ marginTop: '1.75rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-light, rgba(255, 255, 255, 0.08))' }}>
+              <div className="SettingsPage-accentSection" style={{ marginTop: '1.75rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-light)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                   <div>
                     <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
@@ -922,7 +922,7 @@ const SettingsPage = (): JSX.Element => {
                           padding: '0.6rem 0.85rem',
                           borderRadius: '10px',
                           border: isSelected ? `2px solid ${preset.value}` : '1px solid var(--border-color)',
-                          background: isSelected ? 'rgba(59, 130, 246, 0.1)' : 'var(--bg-input)',
+                          background: isSelected ? 'color-mix(in srgb, var(--info) 10%, transparent)' : 'var(--bg-input)',
                           cursor: 'pointer',
                           transition: 'all 0.18s ease',
                           textAlign: 'start',
@@ -1210,7 +1210,7 @@ const SettingsPage = (): JSX.Element => {
               <div className="SettingsPage-calcResults">
                 <div className="SettingsPage-calcResultItem">
                   <span className="res-label">{t('profitMargin')}</span>
-                  <span className="res-value" style={{ color: calculatedMargin !== '—' && parseFloat(calculatedMargin) >= 20 ? '#10b981' : '#f59e0b' }}>
+                  <span className="res-value" style={{ color: calculatedMargin !== '—' && parseFloat(calculatedMargin) >= 20 ? 'var(--success)' : 'var(--warning)' }}>
                     {calculatedMargin}
                   </span>
                 </div>
@@ -1233,8 +1233,8 @@ const SettingsPage = (): JSX.Element => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  background: 'rgba(239, 68, 68, 0.08)',
-                  border: '1px solid rgba(239, 68, 68, 0.25)',
+                  background: 'color-mix(in srgb, var(--danger) 8%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--danger) 25%, transparent)',
                   padding: '1.1rem 1.35rem',
                   borderRadius: '0.75rem',
                   marginBottom: '1.25rem',
@@ -1248,11 +1248,11 @@ const SettingsPage = (): JSX.Element => {
                       width: '42px',
                       height: '42px',
                       borderRadius: '50%',
-                      background: 'rgba(239, 68, 68, 0.15)',
+                      background: 'color-mix(in srgb, var(--danger) 15%, transparent)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#ef4444',
+                      color: 'var(--danger)',
                       flexShrink: 0,
                     }}
                   >
@@ -1270,7 +1270,7 @@ const SettingsPage = (): JSX.Element => {
 
                 <button
                   className="SettingsPage-btn primary"
-                  style={{ background: '#ef4444', borderColor: '#ef4444', whiteSpace: 'nowrap' }}
+                  style={{ background: 'var(--danger)', borderColor: 'var(--danger)', whiteSpace: 'nowrap' }}
                   onClick={handleRequestOtp}
                   disabled={otpLoading}
                 >
@@ -1284,8 +1284,8 @@ const SettingsPage = (): JSX.Element => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  background: 'rgba(16, 185, 129, 0.08)',
-                  border: '1px solid rgba(16, 185, 129, 0.25)',
+                  background: 'color-mix(in srgb, var(--success) 8%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--success) 25%, transparent)',
                   padding: '1.1rem 1.35rem',
                   borderRadius: '0.75rem',
                   marginBottom: '1.25rem',
@@ -1299,11 +1299,11 @@ const SettingsPage = (): JSX.Element => {
                       width: '42px',
                       height: '42px',
                       borderRadius: '50%',
-                      background: 'rgba(16, 185, 129, 0.15)',
+                      background: 'color-mix(in srgb, var(--success) 15%, transparent)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#10b981',
+                      color: 'var(--success)',
                       flexShrink: 0,
                     }}
                   >
@@ -1419,7 +1419,7 @@ const SettingsPage = (): JSX.Element => {
                           onClick={() => copyToClipboard(telegramChatId, 'chatId')}
                           title="نسخ معرف المحادثة"
                         >
-                          {copiedKey === 'chatId' ? <Check size={16} style={{ color: '#10b981' }} /> : <Copy size={16} />}
+                          {copiedKey === 'chatId' ? <Check size={16} style={{ color: 'var(--success)' }} /> : <Copy size={16} />}
                         </button>
                       )}
                     </div>
@@ -1658,12 +1658,12 @@ const SettingsPage = (): JSX.Element => {
                       width: '56px',
                       height: '56px',
                       borderRadius: '50%',
-                      background: 'rgba(59, 130, 246, 0.12)',
+                      background: 'color-mix(in srgb, var(--info) 12%, transparent)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       margin: '0 auto 1rem',
-                      color: '#3b82f6',
+                      color: 'var(--info)',
                     }}
                   >
                     <Key size={28} />
@@ -1697,7 +1697,7 @@ const SettingsPage = (): JSX.Element => {
                     autoFocus
                   />
                   {otpError && (
-                    <div style={{ color: '#ef4444', fontSize: '0.85rem', marginBottom: '1rem', fontWeight: 600 }}>
+                    <div style={{ color: 'var(--danger)', fontSize: '0.85rem', marginBottom: '1rem', fontWeight: 600 }}>
                       {otpError}
                     </div>
                   )}
@@ -1798,7 +1798,7 @@ const SettingsPage = (): JSX.Element => {
                         ))}
                       </select>
                     </div>
-                    <div className="SettingsPage-formRow" style={{ gridColumn: '1 / -1', marginTop: '0.5rem', background: 'rgba(255, 255, 255, 0.02)', padding: '0.85rem 1rem', borderRadius: '0.65rem', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+                    <div className="SettingsPage-formRow" style={{ gridColumn: '1 / -1', marginTop: '0.5rem', background: 'var(--border-color)', padding: '0.85rem 1rem', borderRadius: '0.65rem', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
                       <div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.92rem' }}>
                           <input
@@ -1819,9 +1819,9 @@ const SettingsPage = (): JSX.Element => {
                         onClick={handleTestDrawerKick}
                         disabled={drawerTesting}
                         style={{
-                          background: 'rgba(16, 185, 129, 0.12)',
-                          border: '1px solid rgba(16, 185, 129, 0.3)',
-                          color: '#34d399',
+                          background: 'color-mix(in srgb, var(--success) 12%, transparent)',
+                          border: '1px solid color-mix(in srgb, var(--success) 30%, transparent)',
+                          color: 'var(--success)',
                           fontWeight: 700,
                           fontSize: '0.85rem',
                           padding: '0.45rem 1rem',
@@ -2138,20 +2138,20 @@ const SettingsPage = (): JSX.Element => {
                     {updateStatus === 'checking' && <p>{t('checkingUpdates') || 'Checking GitHub for releases...'}</p>}
                     {updateStatus === 'available' && (
                       <div>
-                        <strong style={{ color: '#10b981' }}>{t('updateAvailableTitle') || 'Update Available!'}</strong>
+                        <strong style={{ color: 'var(--success)' }}>{t('updateAvailableTitle') || 'Update Available!'}</strong>
                         <p style={{ margin: '0.25rem 0' }}>{t('version')}: {updateInfo?.version}</p>
                         <small>{t('downloadingAuto') || 'Downloading automatically in background...'}</small>
                       </div>
                     )}
                     {updateStatus === 'not-available' && (
-                      <p><CheckCircle2 size={15} style={{ verticalAlign: 'middle', color: '#10b981' }} /> {t('latestVersion') || 'You are on the latest version.'}</p>
+                      <p><CheckCircle2 size={15} style={{ verticalAlign: 'middle', color: 'var(--success)' }} /> {t('latestVersion') || 'You are on the latest version.'}</p>
                     )}
                     {updateStatus === 'downloading' && (
                       <div>
                         <p><Download size={15} style={{ verticalAlign: 'middle' }} /> {t('downloadingUpdate', { percent: Math.round(downloadProgress?.percent || 0) }) || `Downloading update... ${Math.round(downloadProgress?.percent || 0)}%`}</p>
                         <div style={{ background: 'var(--border-color)', height: '6px', borderRadius: '3px', width: '100%', marginTop: '6px', overflow: 'hidden' }}>
                           <div style={{
-                            background: '#10b981',
+                            background: 'var(--success)',
                             height: '100%',
                             width: `${downloadProgress?.percent || 0}%`,
                             transition: 'width 0.3s ease',
@@ -2161,7 +2161,7 @@ const SettingsPage = (): JSX.Element => {
                     )}
                     {updateStatus === 'downloaded' && (
                       <div>
-                        <strong style={{ color: '#10b981' }}>{t('updateReadyTitle') || 'Update Ready!'}</strong>
+                        <strong style={{ color: 'var(--success)' }}>{t('updateReadyTitle') || 'Update Ready!'}</strong>
                         <p>{t('restartToInstall') || 'Restart the app to install.'}</p>
                         <button
                           className="SettingsPage-btn primary"
@@ -2173,7 +2173,7 @@ const SettingsPage = (): JSX.Element => {
                       </div>
                     )}
                     {updateStatus === 'error' && (
-                      <p style={{ color: '#ef4444' }}><XCircle size={15} style={{ verticalAlign: 'middle' }} /> {t('updateError', { error: String(updateInfo) }) || `Error: ${String(updateInfo)}`}</p>
+                      <p style={{ color: 'var(--danger)' }}><XCircle size={15} style={{ verticalAlign: 'middle' }} /> {t('updateError', { error: String(updateInfo) }) || `Error: ${String(updateInfo)}`}</p>
                     )}
                     {updateStatus === 'dev-mode' && (
                       <p style={{ color: 'var(--text-secondary)', fontStyle: 'italic' }}>
@@ -2193,7 +2193,7 @@ const SettingsPage = (): JSX.Element => {
                     <AlertTriangle size={20} />
                   </div>
                   <div className="SettingsPage-cardHeaderTitle">
-                    <h2 style={{ color: '#ef4444' }}>{t('dangerZone') || 'منطقة العمليات الحرجة'}</h2>
+                    <h2 style={{ color: 'var(--danger)' }}>{t('dangerZone') || 'منطقة العمليات الحرجة'}</h2>
                     <p>{t('systemResetDesc') || 'إعادة ضبط النظام ومسح جميع سجلات المبيعات والمخزون والعمليات'}</p>
                   </div>
                 </div>

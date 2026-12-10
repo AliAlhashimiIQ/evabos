@@ -11,7 +11,7 @@ interface Props {
 }
 
 const fmt = (n: number) => n.toLocaleString('en-IQ');
-const COLORS = ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#22c55e', '#ec4899', '#06b6d4', '#84cc16'];
+const COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--series-5)', 'var(--series-6)', 'var(--series-7)', 'var(--series-8)'];
 
 export const FinancialTab = ({ reports, expensesByCategory, t }: Props): JSX.Element => {
   const pa = reports.profitAnalysis;
@@ -89,7 +89,7 @@ export const FinancialTab = ({ reports, expensesByCategory, t }: Props): JSX.Ele
                       label={({ category, percent }) => percent > 0.04 ? `${category} ${(percent * 100).toFixed(0)}%` : ''}>
                       {pieData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                     </Pie>
-                    <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid rgba(148,163,184,0.2)', borderRadius: 8 }}
+                    <Tooltip contentStyle={{ background: 'var(--bg-raised)', border: '1px solid var(--border-color)', borderRadius: 8 }}
                       formatter={(v: any) => [fmt(v || 0) + ' IQD']} />
                   </PieChart>
                 </ResponsiveContainer>
@@ -113,13 +113,13 @@ export const FinancialTab = ({ reports, expensesByCategory, t }: Props): JSX.Ele
             <div className="Reports-chartWrap">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={reports.expensesVsSales}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                  <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
-                  <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid rgba(148,163,184,0.2)', borderRadius: 8 }} />
+                  <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} />
+                  <YAxis tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
+                  <Tooltip contentStyle={{ background: 'var(--bg-raised)', border: '1px solid var(--border-color)', borderRadius: 8 }} />
                   <Legend />
-                  <Bar dataKey="salesIQD" name={tf('salesReport', 'المبيعات')} fill="#3b82f6" radius={[4,4,0,0]} />
-                  <Bar dataKey="expensesIQD" name={tf('expensesReport', 'المصاريف')} fill="#f87171" radius={[4,4,0,0]} />
+                  <Bar dataKey="salesIQD" name={tf('salesReport', 'المبيعات')} fill="var(--series-1)" radius={[4,4,0,0]} />
+                  <Bar dataKey="expensesIQD" name={tf('expensesReport', 'المصاريف')} fill="var(--series-2)" radius={[4,4,0,0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

@@ -10,7 +10,7 @@ export const Sparkline = ({
   data,
   width = 80,
   height = 28,
-  color = '#3b82f6',
+  color = 'var(--info)',
   className = '',
 }: SparklineProps): JSX.Element | null => {
   if (!data || data.length < 2) return null;

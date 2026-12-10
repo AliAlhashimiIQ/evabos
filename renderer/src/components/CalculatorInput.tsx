@@ -214,8 +214,8 @@ const CalculatorInput: React.FC<CalculatorInputProps> = ({
                 style={{
                     width: '100%',
                     ...(isExpression && {
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'color-mix(in srgb, var(--info) 10%, transparent)',
+                        borderColor: 'var(--info)',
                     }),
                 }}
             />
@@ -226,7 +226,7 @@ const CalculatorInput: React.FC<CalculatorInputProps> = ({
                         bottom: '-1.5rem',
                         insetInlineStart: 0,
                         fontSize: '0.75rem',
-                        color: '#3b82f6',
+                        color: 'var(--info)',
                         fontWeight: 600,
                         whiteSpace: 'nowrap',
                         pointerEvents: 'none',

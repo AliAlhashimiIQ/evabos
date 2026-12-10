@@ -23,9 +23,9 @@ const SOURCE_ICONS: Record<OnlineOrderSource, JSX.Element> = {
   instagram: <Instagram size={14} style={{ color: '#E1306C' }} />,
   tiktok: <Globe size={14} />,
   whatsapp: <MessageCircle size={14} style={{ color: '#25D366' }} />,
-  phone: <Phone size={14} style={{ color: '#3b82f6' }} />,
-  other: <Globe size={14} style={{ color: '#6366f1' }} />,
-  debt: <Wallet size={14} style={{ color: '#f59e0b' }} />,
+  phone: <Phone size={14} style={{ color: 'var(--info)' }} />,
+  other: <Globe size={14} style={{ color: 'var(--accent-primary)' }} />,
+  debt: <Wallet size={14} style={{ color: 'var(--warning)' }} />,
 };
 const SOURCE_LABELS: Record<OnlineOrderSource, string> = {
   instagram: 'انستغرام (Instagram)',
@@ -584,7 +584,7 @@ const OnlineOrdersPage = (): JSX.Element => {
             </>
           ) : (
             <>
-              <h1><Wallet size={26} style={{ verticalAlign: 'middle', marginInlineEnd: '0.5rem', color: '#f59e0b' }} />ديون الزبائن (البيع بالدين)</h1>
+              <h1><Wallet size={26} style={{ verticalAlign: 'middle', marginInlineEnd: '0.5rem', color: 'var(--warning)' }} />ديون الزبائن (البيع بالدين)</h1>
               <p>إدارة مبيعات الدين والآجل بشكل منفصل عن طلبات الأونلاين — يتم خصم المخزون <strong>فقط عند التأكيد</strong></p>
             </>
           )}
@@ -809,7 +809,7 @@ const OnlineOrdersPage = (): JSX.Element => {
                             onClick={() => handleToggleOrderDebt(order)}
                             title={order.source === 'debt' ? 'نقل هذا الطلب إلى قسم الطلبات أونلاين' : 'نقل هذا الطلب إلى قسم الديون'}
                           >
-                            <Wallet size={14} style={{ color: '#f59e0b' }} />
+                            <Wallet size={14} style={{ color: 'var(--warning)' }} />
                             {order.source === 'debt' ? 'نقل للأونلاين' : 'نقل للديون'}
                           </button>
                           <button className="OO-btn OO-btn--reject" onClick={() => setRejectingId(order.id)}>

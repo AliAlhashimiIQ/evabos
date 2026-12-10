@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
-  BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell,
+  BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import {
@@ -20,21 +20,21 @@ interface Props {
 const fmt = (n: number) => (n || 0).toLocaleString('en-IQ');
 
 const SOURCE_COLORS: Record<string, string> = {
-  instagram: '#E1306C',
-  whatsapp: '#22c55e',
-  tiktok: '#06b6d4',
-  phone: '#3b82f6',
-  debt: '#f59e0b',
-  other: '#8b5cf6',
+  instagram: 'var(--series-5)',
+  whatsapp: 'var(--series-6)',
+  tiktok: 'var(--series-3)',
+  phone: 'var(--series-1)',
+  debt: 'var(--series-4)',
+  other: 'var(--series-7)',
 };
 
 const SOURCE_ICONS: Record<string, JSX.Element> = {
-  instagram: <Instagram size={15} style={{ color: '#E1306C' }} />,
-  whatsapp: <MessageCircle size={15} style={{ color: '#22c55e' }} />,
-  tiktok: <Globe size={15} style={{ color: '#06b6d4' }} />,
-  phone: <Phone size={15} style={{ color: '#3b82f6' }} />,
-  debt: <DollarSign size={15} style={{ color: '#f59e0b' }} />,
-  other: <Layers size={15} style={{ color: '#8b5cf6' }} />,
+  instagram: <Instagram size={15} style={{ color: 'var(--series-5)' }} />,
+  whatsapp: <MessageCircle size={15} style={{ color: 'var(--series-6)' }} />,
+  tiktok: <Globe size={15} style={{ color: 'var(--series-3)' }} />,
+  phone: <Phone size={15} style={{ color: 'var(--series-1)' }} />,
+  debt: <DollarSign size={15} style={{ color: 'var(--series-4)' }} />,
+  other: <Layers size={15} style={{ color: 'var(--series-7)' }} />,
 };
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -67,7 +67,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         source: s.source,
         value: s.revenueIQD,
         orders: s.totalOrders,
-        color: SOURCE_COLORS[s.source] || '#64748b',
+        color: SOURCE_COLORS[s.source] || 'var(--text-tertiary)',
       }));
   }, [data?.bySource]);
 
@@ -75,9 +75,9 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
   const pieStatusData = useMemo(() => {
     if (!summary || summary.totalOrders === 0) return [];
     return [
-      { name: t('confirmed') || 'مؤكد', value: summary.confirmedOrders, color: '#10b981' },
-      { name: t('pending') || 'قيد الانتظار', value: summary.pendingOrders, color: '#f59e0b' },
-      { name: t('rejected') || 'مرفوض', value: summary.rejectedOrders, color: '#ef4444' },
+      { name: t('confirmed') || 'مؤكد', value: summary.confirmedOrders, color: 'var(--success)' },
+      { name: t('pending') || 'قيد الانتظار', value: summary.pendingOrders, color: 'var(--warning)' },
+      { name: t('rejected') || 'مرفوض', value: summary.rejectedOrders, color: 'var(--danger)' },
     ].filter((item) => item.value > 0);
   }, [summary, t]);
 
@@ -109,33 +109,33 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
       {/* ─── 1. Primary KPI Cards Strip ─── */}
       <section className="Reports-stats">
         {/* Realized Revenue */}
-        <div style={{ borderInlineStart: '4px solid #10b981' }}>
+        <div>
           <span>
-            <DollarSign size={14} style={{ color: '#10b981' }} /> {t('confirmedOnlineSales') || 'مبيعات الأونلاين المؤكدة'}
+            <DollarSign size={14} style={{ color: 'var(--text-tertiary)' }} /> {t('confirmedOnlineSales') || 'مبيعات الأونلاين المؤكدة'}
           </span>
-          <strong style={{ color: '#10b981' }}>{fmt(summary.totalRevenueIQD)} <small style={{ fontSize: '0.65em' }}>IQD</small></strong>
+          <strong style={{ color: 'var(--success)' }}>{fmt(summary.totalRevenueIQD)} <small style={{ fontSize: '0.65em' }}>IQD</small></strong>
           <small style={{ color: 'var(--text-secondary)' }}>
             {summary.confirmedOrders} {t('confirmedOrders') || 'طلب مؤكد'} ({summary.confirmationRate}%)
           </small>
         </div>
 
         {/* Pending Pipeline */}
-        <div style={{ borderInlineStart: '4px solid #f59e0b' }}>
+        <div>
           <span>
-            <Clock size={14} style={{ color: '#f59e0b' }} /> {t('pendingPipeline') || 'طلبات قيد المعالجة'}
+            <Clock size={14} style={{ color: 'var(--text-tertiary)' }} /> {t('pendingPipeline') || 'طلبات قيد المعالجة'}
           </span>
-          <strong style={{ color: '#f59e0b' }}>{fmt(summary.pendingRevenueIQD)} <small style={{ fontSize: '0.65em' }}>IQD</small></strong>
+          <strong style={{ color: 'var(--warning)' }}>{fmt(summary.pendingRevenueIQD)} <small style={{ fontSize: '0.65em' }}>IQD</small></strong>
           <small style={{ color: 'var(--text-secondary)' }}>
             {summary.pendingOrders} {t('pendingOrders') || 'طلب بانتظار التأكيد'}
           </small>
         </div>
 
         {/* Lost / Rejected Sales */}
-        <div style={{ borderInlineStart: '4px solid #ef4444' }}>
+        <div>
           <span>
-            <XCircle size={14} style={{ color: '#ef4444' }} /> {t('rejectedSalesLost') || 'مبيعات مرفوضة / ضائعة'}
+            <XCircle size={14} style={{ color: 'var(--text-tertiary)' }} /> {t('rejectedSalesLost') || 'مبيعات مرفوضة / ضائعة'}
           </span>
-          <strong style={{ color: '#ef4444' }}>{fmt(summary.rejectedLostRevenueIQD)} <small style={{ fontSize: '0.65em' }}>IQD</small></strong>
+          <strong style={{ color: 'var(--danger)' }}>{fmt(summary.rejectedLostRevenueIQD)} <small style={{ fontSize: '0.65em' }}>IQD</small></strong>
           <small style={{ color: 'var(--text-secondary)' }}>
             {summary.rejectedOrders} {t('rejectedOrders') || 'طلب مرفوض'} ({summary.rejectionRate}%)
           </small>
@@ -144,7 +144,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         {/* Average Order Value (AOV) */}
         <div>
           <span>
-            <TrendingUp size={14} style={{ color: '#6366f1' }} /> {t('averageOrderValue') || 'متوسط قيمة الطلب'}
+            <TrendingUp size={14} style={{ color: 'var(--text-tertiary)' }} /> {t('averageOrderValue') || 'متوسط قيمة الطلب'}
           </span>
           <strong>{fmt(summary.avgOrderValueIQD)} <small style={{ fontSize: '0.65em' }}>IQD</small></strong>
           <small style={{ color: 'var(--text-secondary)' }}>
@@ -155,7 +155,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         {/* Total Items Sold Online */}
         <div>
           <span>
-            <Package size={14} style={{ color: '#06b6d4' }} /> {t('itemsSoldOnline') || 'القطع المباعة أونلاين'}
+            <Package size={14} style={{ color: 'var(--text-tertiary)' }} /> {t('itemsSoldOnline') || 'القطع المباعة أونلاين'}
           </span>
           <strong>{fmt(summary.totalItemsSold)} <small style={{ fontSize: '0.65em' }}>{t('item') || 'قطعة'}</small></strong>
           <small style={{ color: 'var(--text-secondary)' }}>
@@ -166,7 +166,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         {/* Unique Online Buyers */}
         <div>
           <span>
-            <Users size={14} style={{ color: '#8b5cf6' }} /> {t('onlineBuyers') || 'الزبائن الأونلاين'}
+            <Users size={14} style={{ color: 'var(--text-tertiary)' }} /> {t('onlineBuyers') || 'الزبائن الأونلاين'}
           </span>
           <strong>{fmt(summary.uniqueCustomersCount)}</strong>
           <small style={{ color: 'var(--text-secondary)' }}>
@@ -181,7 +181,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         <div className="Reports-chartCard Reports-chartCard--full">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
             <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <TrendingUp size={18} style={{ color: '#10b981' }} /> {t('dailyOnlineSalesTrend') || 'مسار المبيعات الأونلاين اليومي'}
+              <TrendingUp size={18} style={{ color: 'var(--text-tertiary)' }} /> {t('dailyOnlineSalesTrend') || 'مسار المبيعات الأونلاين اليومي'}
             </h3>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', background: 'var(--bg-secondary)', padding: '0.2rem 0.6rem', borderRadius: '0.4rem' }}>
               {range.startDate} → {range.endDate}
@@ -191,32 +191,19 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
           <div className="Reports-chartWrap" style={{ height: 270 }}>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={filteredDailyTrend}>
-                <defs>
-                  <linearGradient id="onlineRevGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
-                  </linearGradient>
-                  <linearGradient id="onlineOrdersGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                <YAxis yAxisId="left" tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10, fill: '#94a3b8' }} />
+                <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
+                <YAxis tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                 <Tooltip
-                  contentStyle={{ background: '#1e293b', border: '1px solid rgba(148,163,184,0.2)', borderRadius: 10, fontSize: 12 }}
-                  labelStyle={{ color: '#f1f5f9', fontWeight: 600 }}
-                  itemStyle={{ color: '#cbd5e1' }}
+                  contentStyle={{ background: 'var(--bg-raised)', border: '1px solid var(--border-color)', borderRadius: 10, fontSize: 12 }}
+                  labelStyle={{ color: 'var(--text-primary)', fontWeight: 600 }}
+                  itemStyle={{ color: 'var(--text-secondary)' }}
                   formatter={(value: any, name: any) => [
                     name === (t('sales') || 'المبيعات') ? `${fmt(value || 0)} IQD` : value,
                     name,
                   ]}
                 />
-                <Legend wrapperStyle={{ paddingTop: 8 }} />
-                <Area yAxisId="left" type="monotone" dataKey="revenueIQD" name={t('sales') || 'المبيعات'} stroke="#10b981" fillOpacity={1} fill="url(#onlineRevGradient)" strokeWidth={2.5} />
-                <Line yAxisId="right" type="monotone" dataKey="confirmedOrders" name={t('confirmedOrders') || 'الطلبات المؤكدة'} stroke="#6366f1" strokeWidth={2} dot={{ r: 3 }} />
+                <Area type="monotone" dataKey="revenueIQD" name={t('sales') || 'المبيعات'} stroke="var(--series-1)" fill="var(--series-1)" fillOpacity={0.12} strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -228,7 +215,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         {/* Sales by Channel Donut */}
         <div className="Reports-chartCard">
           <h3>
-            <Globe size={18} style={{ color: '#6366f1' }} /> {t('salesByChannel') || 'المبيعات حسب المنصة / القناة'}
+            <Globe size={18} style={{ color: 'var(--text-tertiary)' }} /> {t('salesByChannel') || 'المبيعات حسب المنصة / القناة'}
           </h3>
           <div className="Reports-chartWrap" style={{ height: 240 }}>
             {pieSourceData.length === 0 ? (
@@ -252,9 +239,9 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
                     ))}
                   </Pie>
                   <Tooltip
-                    contentStyle={{ background: '#1e293b', border: '1px solid rgba(148,163,184,0.2)', borderRadius: 8, fontSize: 12 }}
-                    labelStyle={{ color: '#f1f5f9' }}
-                    itemStyle={{ color: '#cbd5e1' }}
+                    contentStyle={{ background: 'var(--bg-raised)', border: '1px solid var(--border-color)', borderRadius: 8, fontSize: 12 }}
+                    labelStyle={{ color: 'var(--text-primary)' }}
+                    itemStyle={{ color: 'var(--text-secondary)' }}
                     formatter={(v: any) => [`${fmt(v || 0)} IQD`, t('sales') || 'المبيعات']}
                   />
                   <Legend />
@@ -267,7 +254,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         {/* Order Fulfillment & Status Breakdown */}
         <div className="Reports-chartCard">
           <h3>
-            <CheckCircle2 size={18} style={{ color: '#10b981' }} /> {t('ordersFulfillmentRate') || 'حالة تنفيذ الطلبات'}
+            <CheckCircle2 size={18} style={{ color: 'var(--text-tertiary)' }} /> {t('ordersFulfillmentRate') || 'حالة تنفيذ الطلبات'}
           </h3>
           <div className="Reports-chartWrap" style={{ height: 240 }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -288,9 +275,9 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ background: '#1e293b', border: '1px solid rgba(148,163,184,0.2)', borderRadius: 8, fontSize: 12 }}
-                  labelStyle={{ color: '#f1f5f9' }}
-                  itemStyle={{ color: '#cbd5e1' }}
+                  contentStyle={{ background: 'var(--bg-raised)', border: '1px solid var(--border-color)', borderRadius: 8, fontSize: 12 }}
+                  labelStyle={{ color: 'var(--text-primary)' }}
+                  itemStyle={{ color: 'var(--text-secondary)' }}
                   formatter={(v: any) => [`${v} ${t('orders') || 'طلب'}`, t('count') || 'العدد']}
                 />
                 <Legend />
@@ -305,7 +292,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         <article className="Reports-fullWidth">
           <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
-              <Layers size={18} style={{ color: '#6366f1' }} /> {t('channelPerformanceMatrix') || 'مصفوفة أداء منصات البيع'}
+              <Layers size={18} style={{ color: 'var(--text-tertiary)' }} /> {t('channelPerformanceMatrix') || 'مصفوفة أداء منصات البيع'}
             </h3>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
               {data.bySource.length} {t('channels') || 'منصات'}
@@ -328,7 +315,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
                 {data.bySource.map((s) => {
                   const icon = SOURCE_ICONS[s.source] || <Globe size={15} />;
                   const label = SOURCE_LABELS[s.source] || s.source;
-                  const color = SOURCE_COLORS[s.source] || '#64748b';
+                  const color = SOURCE_COLORS[s.source] || 'var(--text-tertiary)';
 
                   return (
                     <tr key={s.source}>
@@ -341,17 +328,17 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
                         </div>
                       </td>
                       <td style={{ textAlign: 'center', fontWeight: 600 }}>{s.totalOrders}</td>
-                      <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 600 }}>{s.confirmedOrders}</td>
-                      <td style={{ textAlign: 'center', color: '#ef4444', fontWeight: 600 }}>{s.rejectedOrders}</td>
+                      <td style={{ textAlign: 'center', color: 'var(--success)', fontWeight: 600 }}>{s.confirmedOrders}</td>
+                      <td style={{ textAlign: 'center', color: 'var(--danger)', fontWeight: 600 }}>{s.rejectedOrders}</td>
                       <td style={{ textAlign: 'center' }}>
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
                           <div style={{ width: 44, height: 6, borderRadius: 3, background: 'var(--border-color)', overflow: 'hidden' }}>
-                            <div style={{ width: `${Math.min(s.confirmationRate, 100)}%`, height: '100%', background: s.confirmationRate >= 70 ? '#10b981' : s.confirmationRate >= 40 ? '#f59e0b' : '#ef4444' }} />
+                            <div style={{ width: `${Math.min(s.confirmationRate, 100)}%`, height: '100%', background: s.confirmationRate >= 70 ? 'var(--success)' : s.confirmationRate >= 40 ? 'var(--warning)' : 'var(--danger)' }} />
                           </div>
                           <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>{s.confirmationRate}%</span>
                         </div>
                       </td>
-                      <td dir="ltr" style={{ textAlign: 'start', fontWeight: 700, color: '#10b981' }}>
+                      <td dir="ltr" style={{ textAlign: 'start', fontWeight: 700, color: 'var(--success)' }}>
                         {fmt(s.revenueIQD)} IQD
                         {s.percentageOfRevenue > 0 && (
                           <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginInlineStart: '0.4rem' }}>
@@ -377,7 +364,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         <div className="Reports-chartCard" style={{ flex: 1.2 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
             <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Award size={18} style={{ color: '#f59e0b' }} /> {t('topSellingOnlineProducts') || 'المنتجات الأكثر مبيعاً أونلاين'}
+              <Award size={18} style={{ color: 'var(--text-tertiary)' }} /> {t('topSellingOnlineProducts') || 'المنتجات الأكثر مبيعاً أونلاين'}
             </h3>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
               {data.topProducts.length} {t('products') || 'منتج'}
@@ -412,7 +399,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
                         )}
                       </td>
                       <td style={{ textAlign: 'center', fontWeight: 700 }}>{p.quantitySold}</td>
-                      <td dir="ltr" style={{ textAlign: 'start', fontWeight: 600, color: '#10b981' }}>
+                      <td dir="ltr" style={{ textAlign: 'start', fontWeight: 600, color: 'var(--success)' }}>
                         {fmt(p.totalRevenueIQD)} IQD
                       </td>
                     </tr>
@@ -427,7 +414,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         <div className="Reports-chartCard" style={{ flex: 1 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
             <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Users size={18} style={{ color: '#8b5cf6' }} /> {t('topOnlineCustomers') || 'أفضل زبائن الأونلاين'}
+              <Users size={18} style={{ color: 'var(--text-tertiary)' }} /> {t('topOnlineCustomers') || 'أفضل زبائن الأونلاين'}
             </h3>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
               {data.topCustomers.length} {t('customers') || 'عميل'}
@@ -460,7 +447,7 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
                           {c.ordersCount}
                         </span>
                       </td>
-                      <td dir="ltr" style={{ textAlign: 'start', fontWeight: 600, color: '#10b981' }}>
+                      <td dir="ltr" style={{ textAlign: 'start', fontWeight: 600, color: 'var(--success)' }}>
                         {fmt(c.totalSpentIQD)} IQD
                       </td>
                     </tr>
@@ -477,24 +464,24 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         {/* Hourly Trend (When do customers order?) */}
         <div className="Reports-chartCard" style={{ flex: 1.1 }}>
           <h3>
-            <Clock size={18} style={{ color: '#06b6d4' }} /> {t('peakOrderingHours') || 'أوقات ذروة طلبات الأونلاين (24 ساعة)'}
+            <Clock size={18} style={{ color: 'var(--text-tertiary)' }} /> {t('peakOrderingHours') || 'أوقات ذروة طلبات الأونلاين (24 ساعة)'}
           </h3>
           <div className="Reports-chartWrap" style={{ height: 230 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={filteredHourly}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} allowDecimals={false} />
+                <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} />
+                <YAxis tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} allowDecimals={false} />
                 <Tooltip
-                  contentStyle={{ background: '#1e293b', border: '1px solid rgba(148,163,184,0.2)', borderRadius: 8, fontSize: 12 }}
-                  labelStyle={{ color: '#f1f5f9' }}
-                  itemStyle={{ color: '#cbd5e1' }}
+                  contentStyle={{ background: 'var(--bg-raised)', border: '1px solid var(--border-color)', borderRadius: 8, fontSize: 12 }}
+                  labelStyle={{ color: 'var(--text-primary)' }}
+                  itemStyle={{ color: 'var(--text-secondary)' }}
                   formatter={(v: any, name: any) => [
                     name === (t('revenue') || 'الإيراد') ? `${fmt(v || 0)} IQD` : `${v} ${t('orders') || 'طلب'}`,
                     name,
                   ]}
                 />
-                <Bar dataKey="orders" name={t('orders') || 'الطلبات'} fill="#06b6d4" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="orders" name={t('orders') || 'الطلبات'} fill="var(--series-1)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -503,14 +490,14 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
         {/* Rejection Reasons Breakdown */}
         <div className="Reports-chartCard" style={{ flex: 0.9 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ef4444' }}>
+            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--danger)' }}>
               <AlertTriangle size={18} /> {t('rejectionReasonsAnalysis') || 'أسباب رفض الطلبات والخسائر'}
             </h3>
           </div>
 
           {data.rejectionReasons.length === 0 ? (
             <div className="Reports-empty" style={{ padding: '2rem 1rem' }}>
-              <CheckCircle2 size={32} style={{ color: '#10b981', margin: '0 auto 0.5rem', display: 'block' }} />
+              <CheckCircle2 size={32} style={{ color: 'var(--success)', margin: '0 auto 0.5rem', display: 'block' }} />
               <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
                 {t('noRejectedOrders') || 'لا توجد طلبات مرفوضة في هذه الفترة (نسبة إنجاز 100%)'}
               </p>
@@ -529,8 +516,8 @@ export const OnlineOrdersTab: React.FC<Props> = ({ data, range, t }) => {
                   {data.rejectionReasons.map((r, idx) => (
                     <tr key={idx}>
                       <td style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{r.reason}</td>
-                      <td style={{ textAlign: 'center', fontWeight: 700, color: '#ef4444' }}>{r.count}</td>
-                      <td dir="ltr" style={{ textAlign: 'start', color: '#ef4444', fontWeight: 600 }}>
+                      <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--danger)' }}>{r.count}</td>
+                      <td dir="ltr" style={{ textAlign: 'start', color: 'var(--danger)', fontWeight: 600 }}>
                         {fmt(r.lostValueIQD)} IQD
                       </td>
                     </tr>

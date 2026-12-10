@@ -287,7 +287,7 @@ export const EmployeesTab = ({ employeeSales, startDate, endDate, token }: Props
                 </div>
                 <div className="Reports-modalFooter-pill">
                   <span>{t('totalRevenue') || 'Total Revenue'}:</span>
-                  <strong style={{ color: '#10b981' }}>{fmt(detailedSales.reduce((sum, item) => sum + item.lineTotalIQD, 0))} IQD</strong>
+                  <strong style={{ color: 'var(--success)' }}>{fmt(detailedSales.reduce((sum, item) => sum + item.lineTotalIQD, 0))} IQD</strong>
                 </div>
               </div>
               <button className="Reports-btnSecondary" onClick={() => setSelectedEmployee(null)}>

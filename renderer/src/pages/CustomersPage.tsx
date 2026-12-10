@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
-import { Plus, Ticket, Printer, Trash2, Calendar, Award, DollarSign, X } from 'lucide-react';
+import { Plus, Ticket, Printer, Trash2, Calendar, Award, DollarSign, X, Users } from 'lucide-react';
 import './Pages.css';
 import './CustomersPage.css';
 import { confirmDialog } from '../utils/confirmDialog';
@@ -193,14 +193,14 @@ body {
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                     />
-                    <button onClick={() => setModalOpen(true)}><Plus size={18} /> {t('newCustomer')}</button>
-                    <button onClick={() => {
+                    <button className="ghost" onClick={() => {
                         setVoucherCustomerId(selectedCustomer ? selectedCustomer.id : '');
                         setVoucherSearch('');
                         setVoucherDiscount(10);
                         setVoucherValidityDays(14);
                         setVoucherModalOpen(true);
-                    }}><Ticket size={18} /> {t('createVoucher')}</button>
+                    }}><Ticket size={16} /> {t('createVoucher')}</button>
+                    <button onClick={() => setModalOpen(true)}><Plus size={16} /> {t('newCustomer')}</button>
                 </div>
             </div>
 
@@ -220,11 +220,14 @@ body {
                                     className={selectedCustomer?.id === customer.id ? 'active' : ''}
                                     onClick={() => setSelectedCustomer(customer)}
                                 >
-                                    <strong>{customer.name}</strong>
-                                    <span>{customer.phone ?? t('noPhone')}</span>
-                                    <small>
-                                        {t('visits')}: {customer.totalVisits} | {t('spent')}: {customer.totalSpentIQD.toLocaleString('en-IQ')} IQD
-                                    </small>
+                                    <div className="CustomersPage-listRow">
+                                        <strong>{customer.name}</strong>
+                                        <span className="num">{customer.totalSpentIQD.toLocaleString('en-IQ')}</span>
+                                    </div>
+                                    <div className="CustomersPage-listRow CustomersPage-listRow--meta">
+                                        <span className="num" dir="ltr">{customer.phone ?? t('noPhone')}</span>
+                                        <span>{t('visits')}: {customer.totalVisits}</span>
+                                    </div>
                                 </li>
                             ))}
                         </ul>
@@ -245,9 +248,9 @@ body {
                                 <div className="CustomersPage-actions-header">
                                     <button
                                         style={{
-                                            background: 'rgba(239, 68, 68, 0.1)',
-                                            color: '#ef4444',
-                                            border: '1px solid rgba(239, 68, 68, 0.2)',
+                                            background: 'color-mix(in srgb, var(--danger) 10%, transparent)',
+                                            color: 'var(--danger)',
+                                            border: '1px solid color-mix(in srgb, var(--danger) 20%, transparent)',
                                             borderRadius: '0.5rem',
                                             padding: '0.45rem 0.85rem',
                                             fontSize: '0.82rem',
@@ -351,7 +354,10 @@ body {
                             </section>
                         </>
                     ) : (
-                        <div className="CustomersPage-empty">{t('selectCustomerToView')}</div>
+                        <div className="CustomersPage-placeholder">
+                            <Users size={28} strokeWidth={1.5} />
+                            <p>{t('selectCustomerToView')}</p>
+                        </div>
                     )}
                 </section>
             </div>
@@ -394,7 +400,7 @@ body {
                                 <button type="button" className="ghost" onClick={() => setModalOpen(false)} style={{ border: '1px solid var(--border-color)', borderRadius: '0.5rem', padding: '0.5rem 1rem', cursor: 'pointer', background: 'transparent', color: 'var(--text-primary)' }}>
                                     {t('cancel')}
                                 </button>
-                                <button type="submit" style={{ background: 'linear-gradient(135deg, #10b981, #059669)', border: 'none', color: 'white', borderRadius: '0.5rem', padding: '0.5rem 1.25rem', fontWeight: 600, cursor: 'pointer' }} disabled={submitting}>
+                                <button type="submit" style={{ background: 'var(--accent-primary)', border: 'none', color: 'var(--text-on-accent)', borderRadius: '0.5rem', padding: '0.5rem 1.25rem', fontWeight: 600, cursor: 'pointer' }} disabled={submitting}>
                                     {submitting ? t('saving') : t('save')}
                                 </button>
                             </div>
@@ -445,9 +451,9 @@ body {
                             )}
 
                             {voucherCustomerId && (
-                                <div style={{ background: 'rgba(59, 130, 246, 0.06)', border: '1px solid rgba(59, 130, 246, 0.15)', borderRadius: '0.5rem', padding: '0.6rem 0.85rem', fontSize: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div style={{ background: 'color-mix(in srgb, var(--info) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--info) 15%, transparent)', borderRadius: '0.5rem', padding: '0.6rem 0.85rem', fontSize: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <span>{t('selected')}: <strong>{customers.find(c => c.id === voucherCustomerId)?.name}</strong></span>
-                                    <button onClick={() => setVoucherCustomerId('')} style={{ background: 'transparent', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '0.78rem' }}>{t('clear')}</button>
+                                    <button onClick={() => setVoucherCustomerId('')} style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '0.78rem' }}>{t('clear')}</button>
                                 </div>
                             )}
 
@@ -501,7 +507,7 @@ body {
                                             }
                                         }
                                     }}
-                                    style={{ background: 'linear-gradient(135deg, #10b981, #059669)', border: 'none', color: 'white', borderRadius: '0.5rem', padding: '0.5rem 1.25rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
+                                    style={{ background: 'var(--accent-primary)', border: 'none', color: 'var(--text-on-accent)', borderRadius: '0.5rem', padding: '0.5rem 1.25rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
                                 >
                                     <Printer size={16} />
                                     <span>{t('printVoucher')}</span>

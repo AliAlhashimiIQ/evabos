@@ -70,7 +70,8 @@
 }
 
 .CustomersPage-actions button:not(.ghost) {
-  background: var(--success);
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
 }
 
 .CustomersPage-alert {
@@ -116,13 +117,53 @@
 }
 
 .CustomersPage-list li {
-  padding: 1rem 1.25rem;
+  padding: 0.7rem 1rem;
   border-bottom: 1px solid var(--border-light);
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  transition: background 0.15s ease;
+  gap: 0.2rem;
+  transition: background-color var(--dur) var(--ease);
+}
+
+.CustomersPage-listRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.CustomersPage-listRow strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.CustomersPage-listRow .num {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.CustomersPage-listRow--meta,
+.CustomersPage-listRow--meta .num {
+  font-size: 0.75rem !important;
+  color: var(--text-tertiary) !important;
+}
+
+.CustomersPage-placeholder {
+  height: 100%;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--text-tertiary);
+  font-size: 0.875rem;
+}
+
+.CustomersPage-placeholder p {
+  margin: 0;
 }
 
 .CustomersPage-list li:hover {
@@ -130,13 +171,13 @@
 }
 
 .CustomersPage-list li.active {
-  background: var(--accent-glow);
-  border-inline-start: 4px solid var(--accent-primary);
-  padding-inline-start: calc(1.25rem - 4px);
+  background: var(--accent-soft);
+  box-shadow: inset -3px 0 0 var(--accent-primary);
 }
 
 .CustomersPage-list li strong {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--text-primary);
 }
 

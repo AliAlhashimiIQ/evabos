@@ -477,13 +477,6 @@ const ReturnsPage = (): JSX.Element => {
 
   return (
     <div className="Page Page--transparent ReturnsPage">
-      <div className="ReturnsPage-header">
-        <div>
-          <h1>{t('returnsExchanges') || 'Returns & Exchanges'}</h1>
-          <p>{t('processRefunds') || 'Quickly process customer refunds and exchanges.'}</p>
-        </div>
-      </div>
-
       {error && <div className="ReturnsPage-alert">{error}</div>}
 
       <div className="ReturnsPage-layout">
@@ -499,10 +492,10 @@ const ReturnsPage = (): JSX.Element => {
                 className="ReturnsPage-kpiDisplay"
                 style={{
                   background: netDifference > 0 
-                    ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.2) 100%)'
+                    ? 'color-mix(in srgb, var(--success) 15%, transparent)'
                     : netDifference < 0 
-                    ? 'linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.2) 100%)'
-                    : 'linear-gradient(135deg, rgba(100, 116, 139, 0.15) 0%, rgba(71, 85, 105, 0.2) 100%)',
+                    ? 'color-mix(in srgb, var(--info) 15%, transparent)'
+                    : 'color-mix(in srgb, var(--text-tertiary) 15%, transparent)',
                   border: `1.5px solid ${
                     netDifference > 0 ? '#10b981' : netDifference < 0 ? 'var(--accent-primary)' : '#64748b'
                   }`,
@@ -523,20 +516,20 @@ const ReturnsPage = (): JSX.Element => {
                       padding: '2px 8px',
                       borderRadius: '9999px',
                       fontWeight: 700,
-                      background: netDifference > 0 ? 'rgba(16, 185, 129, 0.2)' : netDifference < 0 ? 'var(--accent-glow, rgba(20, 184, 166, 0.2))' : 'rgba(100, 116, 139, 0.2)',
-                      color: netDifference > 0 ? '#10b981' : netDifference < 0 ? 'var(--accent-primary)' : '#94a3b8',
+                      background: netDifference > 0 ? 'color-mix(in srgb, var(--success) 20%, transparent)' : netDifference < 0 ? 'var(--accent-soft)' : 'color-mix(in srgb, var(--text-tertiary) 20%, transparent)',
+                      color: netDifference > 0 ? 'var(--success)' : netDifference < 0 ? 'var(--accent-primary)' : 'var(--text-tertiary)',
                     }}
                   >
                     {netDifference > 0 ? 'استرداد' : netDifference < 0 ? 'دفع إضافي' : 'متكافئ'}
                   </span>
                 </div>
-                <strong style={{ fontSize: '1.4rem', color: netDifference > 0 ? '#10b981' : netDifference < 0 ? 'var(--accent-primary)' : 'var(--text-primary)', display: 'block' }}>
+                <strong style={{ fontSize: '1.4rem', color: netDifference > 0 ? 'var(--success)' : netDifference < 0 ? 'var(--accent-primary)' : 'var(--text-primary)', display: 'block' }}>
                   {Math.abs(netDifference).toLocaleString('en-IQ')} IQD
                 </strong>
 
                 {/* Breakdown for Exchange */}
                 {form.type === 'exchange' && items.length > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed rgba(255,255,255,0.1)', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed var(--border-color)', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                     <span>{t('returnedItemsSubtotal') || 'المرتجع'}: <b dir="ltr">{totalReturned.toLocaleString('en-IQ')}</b></span>
                     <span>{t('exchangeItemsSubtotal') || 'البديل'}: <b dir="ltr">{totalTaken.toLocaleString('en-IQ')}</b></span>
                   </div>
@@ -651,7 +644,7 @@ const ReturnsPage = (): JSX.Element => {
 
           {/* Loaded Sale Details Card */}
           {saleInfo && (
-            <div className="ReturnsPage-card" style={{ borderInlineStart: '4px solid #10b981' }}>
+            <div className="ReturnsPage-card">
               <div className="ReturnsPage-saleInfo-header">
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -663,8 +656,8 @@ const ReturnsPage = (): JSX.Element => {
                           padding: '2px 7px',
                           borderRadius: '6px',
                           fontWeight: 600,
-                          background: daysSinceSale > 14 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(59, 130, 246, 0.15)',
-                          color: daysSinceSale > 14 ? '#ef4444' : '#3b82f6',
+                          background: daysSinceSale > 14 ? 'color-mix(in srgb, var(--danger) 15%, transparent)' : 'color-mix(in srgb, var(--info) 15%, transparent)',
+                          color: daysSinceSale > 14 ? 'var(--danger)' : 'var(--info)',
                         }}
                       >
                         {daysSinceSale === 0 ? (t('todayInvoice') || 'اليوم') : `${t('daysAgo') ? t('daysAgo').replace('{days}', String(daysSinceSale)) : `منذ ${daysSinceSale} يوم`}`}
@@ -679,11 +672,11 @@ const ReturnsPage = (): JSX.Element => {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                   {saleInfo.discountIQD > 0 && (
-                    <span style={{ fontSize: '0.78rem', color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '0.2rem 0.5rem', borderRadius: '0.375rem', fontWeight: 600 }}>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--danger)', background: 'color-mix(in srgb, var(--danger) 10%, transparent)', padding: '0.2rem 0.5rem', borderRadius: '0.375rem', fontWeight: 600 }}>
                       خصم الفاتورة: -{saleInfo.discountIQD.toLocaleString('en-IQ')} د.ع (استرجاع بالسعر الصافي)
                     </span>
                   )}
-                  <span style={{ fontWeight: 700, color: '#10b981' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--success)' }}>
                     {t('total') || 'Total'}: <b dir="ltr">{saleInfo.totalIQD.toLocaleString('en-IQ')} IQD</b>
                   </span>
                   <button
@@ -692,9 +685,9 @@ const ReturnsPage = (): JSX.Element => {
                     onClick={handleAddAllSaleItems}
                     style={{
                       padding: '0.4rem 0.8rem',
-                      background: 'rgba(16, 185, 129, 0.12)',
-                      color: '#10b981',
-                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                      background: 'color-mix(in srgb, var(--success) 12%, transparent)',
+                      color: 'var(--success)',
+                      border: '1px solid color-mix(in srgb, var(--success) 30%, transparent)',
                       borderRadius: '0.5rem',
                       cursor: 'pointer',
                       fontWeight: 600,
@@ -713,9 +706,9 @@ const ReturnsPage = (): JSX.Element => {
                     margin: '0.5rem 1rem',
                     padding: '0.6rem 0.85rem',
                     borderRadius: '0.5rem',
-                    background: 'rgba(245, 158, 11, 0.12)',
-                    border: '1px solid rgba(245, 158, 11, 0.35)',
-                    color: '#f59e0b',
+                    background: 'color-mix(in srgb, var(--warning) 12%, transparent)',
+                    border: '1px solid color-mix(in srgb, var(--warning) 35%, transparent)',
+                    color: 'var(--warning)',
                     fontSize: '0.82rem',
                     display: 'flex',
                     alignItems: 'center',
@@ -758,8 +751,8 @@ const ReturnsPage = (): JSX.Element => {
                                 style={{
                                   marginInlineStart: '0.5rem',
                                   fontSize: '0.75rem',
-                                  color: '#ef4444',
-                                  background: 'rgba(239, 68, 68, 0.12)',
+                                  color: 'var(--danger)',
+                                  background: 'color-mix(in srgb, var(--danger) 12%, transparent)',
                                   padding: '2px 6px',
                                   borderRadius: '4px',
                                   fontWeight: 600,
@@ -937,11 +930,11 @@ const ReturnsPage = (): JSX.Element => {
                           <td>{customerName}</td>
                           <td>
                             {record.refundAmountIQD > 0 ? (
-                              <strong style={{ color: '#10b981' }} dir="ltr">
+                              <strong className="num" style={{ color: 'var(--success)' }} dir="ltr">
                                 +{record.refundAmountIQD.toLocaleString('en-IQ')} IQD
                               </strong>
                             ) : (record.customerPaidIQD ?? 0) > 0 ? (
-                              <strong style={{ color: '#3b82f6' }} dir="ltr">
+                              <strong className="num" style={{ color: 'var(--info)' }} dir="ltr">
                                 -{(record.customerPaidIQD ?? 0).toLocaleString('en-IQ')} IQD
                               </strong>
                             ) : (
@@ -1002,13 +995,13 @@ const ReturnsPage = (): JSX.Element => {
                   </span>
                 </div>
                 {selectedReturnDetail.refundAmountIQD > 0 && (
-                  <div><strong>{t('storeRefunds') || 'المبلغ المسترد للزبون'}:</strong> <strong style={{ color: '#10b981' }} dir="ltr">{selectedReturnDetail.refundAmountIQD.toLocaleString('en-IQ')} IQD</strong></div>
+                  <div><strong>{t('storeRefunds') || 'المبلغ المسترد للزبون'}:</strong> <strong className="num" style={{ color: 'var(--success)' }} dir="ltr">{selectedReturnDetail.refundAmountIQD.toLocaleString('en-IQ')} IQD</strong></div>
                 )}
                 {(selectedReturnDetail.customerPaidIQD ?? 0) > 0 && (
-                  <div><strong>{t('customerPays') || 'المبلغ المقبوض من الزبون'}:</strong> <strong style={{ color: '#3b82f6' }} dir="ltr">{(selectedReturnDetail.customerPaidIQD ?? 0).toLocaleString('en-IQ')} IQD</strong></div>
+                  <div><strong>{t('customerPays') || 'المبلغ المقبوض من الزبون'}:</strong> <strong className="num" style={{ color: 'var(--info)' }} dir="ltr">{(selectedReturnDetail.customerPaidIQD ?? 0).toLocaleString('en-IQ')} IQD</strong></div>
                 )}
                 {selectedReturnDetail.refundAmountIQD === 0 && (!selectedReturnDetail.customerPaidIQD || selectedReturnDetail.customerPaidIQD === 0) && (
-                  <div><strong>{t('evenExchange') || 'النتيجة'}:</strong> <strong style={{ color: '#64748b' }}>استبدال متكافئ (0 د.ع)</strong></div>
+                  <div><strong>{t('evenExchange') || 'النتيجة'}:</strong> <strong style={{ color: 'var(--text-tertiary)' }}>استبدال متكافئ (0 د.ع)</strong></div>
                 )}
               </div>
               {selectedReturnDetail.reason && (
@@ -1049,8 +1042,8 @@ const ReturnsPage = (): JSX.Element => {
                                   fontWeight: 700,
                                   padding: '2px 8px',
                                   borderRadius: '6px',
-                                  background: isReplacement ? 'rgba(59, 130, 246, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                                  color: isReplacement ? '#3b82f6' : '#10b981',
+                                  background: isReplacement ? 'color-mix(in srgb, var(--info) 15%, transparent)' : 'color-mix(in srgb, var(--success) 15%, transparent)',
+                                  color: isReplacement ? 'var(--info)' : 'var(--success)',
                                 }}
                               >
                                 {isReplacement ? 'بديل جديد' : 'صنف مسترجع'}
@@ -1234,8 +1227,8 @@ const ReturnsPage = (): JSX.Element => {
                                 fontWeight: 700,
                                 padding: '2px 7px',
                                 borderRadius: '5px',
-                                background: !isOutOfStock ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
-                                color: !isOutOfStock ? '#10b981' : '#ef4444',
+                                background: !isOutOfStock ? 'color-mix(in srgb, var(--success) 12%, transparent)' : 'color-mix(in srgb, var(--danger) 12%, transparent)',
+                                color: !isOutOfStock ? 'var(--success)' : 'var(--danger)',
                               }}
                             >
                               {!isOutOfStock ? p.stockOnHand : (t('outOfStock') || 'نفد')}

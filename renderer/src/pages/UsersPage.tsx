@@ -243,9 +243,6 @@ const UsersPage = (): JSX.Element => {
   if (loading && users.length === 0 && employees.length === 0) {
     return (
       <div className="Page">
-        <div className="Page-header">
-          <h1>{t('users') || 'User Management'}</h1>
-        </div>
         <div className="Page-content">{t('loading')}</div>
       </div>
     );
@@ -253,23 +250,7 @@ const UsersPage = (): JSX.Element => {
 
   return (
     <div className="Page Users">
-      <div className="Page-header">
-        <h1>{activeTab === 'users' ? t('users') : t('employees')}</h1>
-        {activeTab === 'users' ? (
-          <button className="Users-addButton" onClick={() => handleOpenUserModal()}>
-            + {t('addUser') || 'Add User'}
-          </button>
-        ) : (
-          <button className="Users-addButton" onClick={() => handleOpenEmployeeModal()}>
-            + {t('addEmployee')}
-          </button>
-        )}
-      </div>
-
-      {error && <div className="Users-error">{error}</div>}
-
-      <div className="Page-content">
-        {/* Tab Selection */}
+      <div className="Users-toolbar">
         <div className="Users-tabs">
           <button
             type="button"
@@ -286,7 +267,20 @@ const UsersPage = (): JSX.Element => {
             {t('employees')}
           </button>
         </div>
+        {activeTab === 'users' ? (
+          <button className="Users-addButton" onClick={() => handleOpenUserModal()}>
+            + {t('addUser') || 'Add User'}
+          </button>
+        ) : (
+          <button className="Users-addButton" onClick={() => handleOpenEmployeeModal()}>
+            + {t('addEmployee')}
+          </button>
+        )}
+      </div>
 
+      {error && <div className="Users-error">{error}</div>}
+
+      <div className="Page-content">
         {activeTab === 'users' ? (
           <div className="Users-table">
             <table>

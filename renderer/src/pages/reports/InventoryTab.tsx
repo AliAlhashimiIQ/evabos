@@ -37,7 +37,7 @@ export const InventoryTab = ({ reports, leastProfitableItems, leastProfitableSup
         </div>
         <div className="Reports-miniKpi">
           <span>{t('lowStockAlerts')}</span>
-          <strong style={{ color: reports.lowStock.length > 0 ? '#f87171' : '#4ade80' }}>{reports.lowStock.length}</strong>
+          <strong style={{ color: reports.lowStock.length > 0 ? 'var(--danger)' : 'var(--success)' }}>{reports.lowStock.length}</strong>
         </div>
       </div>
 
@@ -64,8 +64,8 @@ export const InventoryTab = ({ reports, leastProfitableItems, leastProfitableSup
                 {reports.inventoryBySupplier.map((item) => (
                   <tr key={item.supplierName}
                     onClick={() => { const ns = new Set(selectedSuppliers); ns.has(item.supplierName) ? ns.delete(item.supplierName) : ns.add(item.supplierName); setSelectedSuppliers(ns); }}
-                    style={{ cursor: 'pointer', background: selectedSuppliers.has(item.supplierName) ? 'rgba(99, 102, 241, 0.12)' : 'transparent', borderLeft: selectedSuppliers.has(item.supplierName) ? '3px solid #6366f1' : '3px solid transparent' }}>
-                    <td><input type="checkbox" checked={selectedSuppliers.has(item.supplierName)} readOnly style={{ cursor: 'pointer', width: 16, height: 16, accentColor: '#6366f1' }} /></td>
+                    style={{ cursor: 'pointer', background: selectedSuppliers.has(item.supplierName) ? 'var(--accent-soft)' : 'transparent', borderInlineStart: selectedSuppliers.has(item.supplierName) ? '3px solid var(--accent-primary)' : '3px solid transparent' }}>
+                    <td><input type="checkbox" checked={selectedSuppliers.has(item.supplierName)} readOnly style={{ cursor: 'pointer', width: 16, height: 16, accentColor: 'var(--accent-primary)' }} /></td>
                     <td>{item.supplierName === 'No Supplier' ? t('noSupplierAssigned') : item.supplierName}</td>
                     <td>{fmt(item.totalQuantity)}</td>
                     <td>${item.totalValueUSD.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
@@ -77,12 +77,12 @@ export const InventoryTab = ({ reports, leastProfitableItems, leastProfitableSup
                 {selectedSuppliers.size > 0 && (
                   <tr style={{ background: 'rgba(34, 197, 94, 0.08)', fontWeight: 'bold', borderTop: '2px solid rgba(34, 197, 94, 0.3)' }}>
                     <td><BarChart3 size={16} /></td>
-                    <td style={{ color: '#22c55e' }}>{t('selectedTotal') || 'Selected'} ({selectedSuppliers.size})</td>
-                    <td style={{ color: '#22c55e' }}>{fmt(reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + i.totalQuantity, 0))}</td>
-                    <td style={{ color: '#22c55e' }}>${reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + i.totalValueUSD, 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-                    <td style={{ color: '#22c55e' }}>{fmt(reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + (i.soldQuantity || 0), 0))}</td>
-                    <td style={{ color: '#22c55e' }}>${reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + (i.totalSoldValueUSD || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-                    <td style={{ color: '#22c55e' }}><strong>${reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + (i.totalValueUSD || 0) + (i.totalSoldValueUSD || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong></td>
+                    <td style={{ color: 'var(--success)' }}>{t('selectedTotal') || 'Selected'} ({selectedSuppliers.size})</td>
+                    <td style={{ color: 'var(--success)' }}>{fmt(reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + i.totalQuantity, 0))}</td>
+                    <td style={{ color: 'var(--success)' }}>${reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + i.totalValueUSD, 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                    <td style={{ color: 'var(--success)' }}>{fmt(reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + (i.soldQuantity || 0), 0))}</td>
+                    <td style={{ color: 'var(--success)' }}>${reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + (i.totalSoldValueUSD || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                    <td style={{ color: 'var(--success)' }}><strong>${reports.inventoryBySupplier.filter(i => selectedSuppliers.has(i.supplierName)).reduce((s, i) => s + (i.totalValueUSD || 0) + (i.totalSoldValueUSD || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong></td>
                   </tr>
                 )}
               </tbody>

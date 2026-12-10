@@ -57,9 +57,9 @@ class ErrorBoundary extends Component<Props, State> {
             padding: '2.5rem',
             background: '#1e293b',
             borderRadius: '1.25rem',
-            border: '1px solid rgba(148,163,184,0.2)',
+            border: '1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent)',
             textAlign: 'center',
-            boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
+            boxShadow: '0 25px 50px var(--scrim)',
           }}>
             <div style={{
               display: 'inline-flex',
@@ -68,8 +68,8 @@ class ErrorBoundary extends Component<Props, State> {
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'rgba(239, 68, 68, 0.12)',
-              color: '#f87171',
+              background: 'color-mix(in srgb, var(--danger) 12%, transparent)',
+              color: 'var(--danger)',
               marginBottom: '1rem',
             }}>
               <AlertTriangle size={32} />
@@ -77,7 +77,7 @@ class ErrorBoundary extends Component<Props, State> {
             <h1 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '0.75rem', color: '#f8fafc' }}>
               حدث خطأ غير متوقع
             </h1>
-            <p style={{ fontSize: '0.95rem', color: '#94a3b8', marginBottom: '1.5rem', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.95rem', color: 'var(--text-tertiary)', marginBottom: '1.5rem', lineHeight: 1.6 }}>
               لا تقلق — بياناتك آمنة. يمكنك المحاولة مرة أخرى أو إعادة تشغيل التطبيق.
             </p>
 
@@ -90,10 +90,10 @@ class ErrorBoundary extends Component<Props, State> {
                 borderRadius: '0.5rem',
                 padding: '0.75rem 1rem',
                 fontSize: '0.8rem',
-                color: '#f87171',
+                color: 'var(--danger)',
                 border: '1px solid rgba(248,113,113,0.2)',
               }}>
-                <summary style={{ cursor: 'pointer', color: '#94a3b8', marginBottom: '0.5rem' }}>
+                <summary style={{ cursor: 'pointer', color: 'var(--text-tertiary)', marginBottom: '0.5rem' }}>
                   Technical Details
                 </summary>
                 <code style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
@@ -108,7 +108,7 @@ class ErrorBoundary extends Component<Props, State> {
                 style={{
                   padding: '0.7rem 1.5rem',
                   borderRadius: '0.6rem',
-                  border: '1px solid rgba(148,163,184,0.3)',
+                  border: '1px solid color-mix(in srgb, var(--text-tertiary) 30%, transparent)',
                   background: 'transparent',
                   color: '#e2e8f0',
                   fontSize: '0.95rem',
@@ -126,7 +126,7 @@ class ErrorBoundary extends Component<Props, State> {
                   border: 'none',
                   background: 'var(--accent-primary)',
                   color: '#fff',
-                  boxShadow: '0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.3))',
+                  boxShadow: '0 4px 12px var(--accent-soft)',
                   fontSize: '0.95rem',
                   fontWeight: 600,
                   cursor: 'pointer',

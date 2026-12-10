@@ -19,6 +19,14 @@ interface DraftItem {
   costIQD: number;
 }
 
+const PO_STATUS_LABEL: Record<string, string> = {
+  draft: 'مسودة',
+  ordered: 'تم الطلب',
+  pending: 'قيد الانتظار',
+  received: 'مستلم',
+  cancelled: 'ملغى',
+};
+
 const PurchaseOrdersPage = (): JSX.Element => {
   const { token, user } = useAuth();
   const { t } = useLanguage();
@@ -192,9 +200,13 @@ const PurchaseOrdersPage = (): JSX.Element => {
       <section className="PurchaseOrdersPage-draft">
         <header>
           <h3>{t('draftItems')}</h3>
-          <div>
-            <span>{t('subtotalUSD')}: {totals.subtotalUSD.toFixed(2)}</span>
-            <span>{t('subtotalIQD')}: {totals.subtotalIQD.toLocaleString('en-IQ')}</span>
+          <div className="PurchaseOrdersPage-totals">
+            <span>
+              {t('subtotalUSD')} <strong className="num">${totals.subtotalUSD.toFixed(2)}</strong>
+            </span>
+            <span>
+              {t('subtotalIQD')} <strong className="num">{totals.subtotalIQD.toLocaleString('en-IQ')}</strong>
+            </span>
           </div>
         </header>
         {draftItems.length === 0 ? (
@@ -299,14 +311,14 @@ const PurchaseOrdersPage = (): JSX.Element => {
                   <td>{po.supplierName}</td>
                   <td>
                     <span className={`PurchaseOrdersPage-status ${po.status}`}>
-                      {po.status === 'received' ? 'مستلم' : po.status === 'pending' ? 'قيد الانتظار' : po.status}
+                      {PO_STATUS_LABEL[po.status] ?? po.status}
                     </span>
                   </td>
-                  <td>${po.subtotalUSD.toFixed(2)}</td>
+                  <td className="num">${po.subtotalUSD.toFixed(2)}</td>
                   <td>{po.items.length}</td>
                   <td>
                     {po.status !== 'received' && (
-                      <button onClick={() => handleReceive(po.id)}>تأكيد الاستلام</button>
+                      <button className="PurchaseOrdersPage-receive" onClick={() => handleReceive(po.id)}>تأكيد الاستلام</button>
                     )}
                   </td>
                 </tr>

@@ -336,7 +336,7 @@ const SalesHistoryPage = (): JSX.Element => {
   const renderProfit = (profit?: number | null) => {
     if (profit === undefined || profit === null) return <span style={{ color: 'var(--text-secondary)' }}>—</span>;
     const isNegative = profit < 0;
-    const color = isNegative ? '#ef4444' : '#10b981';
+    const color = isNegative ? 'var(--danger)' : 'var(--success)';
     const absVal = Math.abs(profit).toLocaleString('en-IQ');
     return (
       <span
@@ -365,7 +365,7 @@ const SalesHistoryPage = (): JSX.Element => {
               <span>{t('backToSalesList')}</span>
             </button>
             <h1>
-              <Receipt size={22} style={{ color: 'var(--accent-primary, #6366f1)' }} />
+              <Receipt size={22} style={{ color: 'var(--accent-primary)' }} />
               <span>{t('sale')} #{selectedSale.id}</span>
             </h1>
           </div>
@@ -411,7 +411,7 @@ const SalesHistoryPage = (): JSX.Element => {
             </div>
             <div className="SalesHistory-detailItem">
               <label>{t('discount')}</label>
-              <span style={{ color: '#ef4444' }}>{selectedSale.discountIQD.toLocaleString('en-IQ')} IQD</span>
+              <span style={{ color: 'var(--danger)' }}>{selectedSale.discountIQD.toLocaleString('en-IQ')} IQD</span>
             </div>
             <div className="SalesHistory-detailItem">
               <label>{t('total')}</label>
@@ -475,7 +475,7 @@ const SalesHistoryPage = (): JSX.Element => {
       <div className="SalesHistory-header">
         <div className="SalesHistory-headerTitle">
           <h1>
-            <ShoppingBag size={24} style={{ color: 'var(--accent-primary, #6366f1)' }} />
+            <ShoppingBag size={24} style={{ color: 'var(--accent-primary)' }} />
             {t('sales')}
           </h1>
           <p>{t('salesHistorySubtitle')}</p>
@@ -518,7 +518,7 @@ const SalesHistoryPage = (): JSX.Element => {
                     fontSize: '11px',
                     fontWeight: 600,
                     color: 'var(--text-muted)',
-                    background: 'var(--bg-subtle, rgba(255,255,255,0.06))',
+                    background: 'var(--bg-subtle)',
                     padding: '1px 6px',
                     borderRadius: '4px',
                   }}
@@ -529,7 +529,7 @@ const SalesHistoryPage = (): JSX.Element => {
             </div>
             <span className="SalesHistory-kpiValue">{stats.totalRev.toLocaleString('en-IQ')} IQD</span>
             {stats.totalRefunds > 0 && (
-              <span style={{ fontSize: '11px', color: '#ef4444', marginTop: '2px', display: 'block', fontWeight: 500 }}>
+              <span style={{ fontSize: '11px', color: 'var(--danger)', marginTop: '2px', display: 'block', fontWeight: 500 }}>
                 -{stats.totalRefunds.toLocaleString('en-IQ')} IQD {t('returns')}
               </span>
             )}
@@ -545,7 +545,7 @@ const SalesHistoryPage = (): JSX.Element => {
             <span
               className="SalesHistory-kpiValue"
               style={{
-                color: stats.totalProf < 0 ? '#ef4444' : '#10b981',
+                color: stats.totalProf < 0 ? 'var(--danger)' : 'var(--success)',
                 direction: 'ltr',
                 display: 'inline-block',
               }}
@@ -739,7 +739,7 @@ const SalesHistoryPage = (): JSX.Element => {
                     <td style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}>
                       {sale.totalIQD.toLocaleString('en-IQ')} IQD
                       {sale.isReturned && refundsBySaleId.has(sale.id) && refundsBySaleId.get(sale.id)! > 0 && (
-                        <div style={{ fontSize: '11px', color: '#ef4444', fontWeight: 500, marginTop: '2px' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--danger)', fontWeight: 500, marginTop: '2px' }}>
                           -{refundsBySaleId.get(sale.id)!.toLocaleString('en-IQ')} IQD
                         </div>
                       )}

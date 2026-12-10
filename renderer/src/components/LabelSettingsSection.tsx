@@ -240,7 +240,7 @@ const LabelSettingsSection = (): JSX.Element => {
         {/* 3. Strikethrough Fake Discount */}
         <div className="LabelSettings-card">
           <h3 className="LabelSettings-cardTitle">
-            <Sparkles size={16} style={{ color: '#f59e0b' }} />
+            <Sparkles size={16} style={{ color: 'var(--warning)' }} />
             {t('fakeDiscount')}
           </h3>
           <p className="LabelSettings-hint">{t('fakeDiscountHint')}</p>

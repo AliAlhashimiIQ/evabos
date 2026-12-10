@@ -488,7 +488,7 @@ const formatDisplayDate = (dateVal: string): string => {
               </span>
             </div>
             {topCategory && (
-              <span className="ExpensesPage-bentoBadge" style={{ color: '#6366f1' }}>
+              <span className="ExpensesPage-bentoBadge" style={{ color: 'var(--accent-primary)' }}>
                 {topCategoryPercent}%
               </span>
             )}

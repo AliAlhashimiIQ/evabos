@@ -291,7 +291,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
 
                   <div className="ShiftCloseModal-ledgerRow">
                     <span className="ShiftCloseModal-ledgerLabel">إجمالي مبيعات الكاش</span>
-                    <span className="ShiftCloseModal-ledgerValue" style={{ color: '#059669' }}>
+                    <span className="ShiftCloseModal-ledgerValue" style={{ color: 'var(--success)' }}>
                       +{summary.cashSalesIQD.toLocaleString('en-IQ')} د.ع
                     </span>
                   </div>
@@ -299,7 +299,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
                   {summary.mixedSalesIQD > 0 && (
                     <div className="ShiftCloseModal-ledgerRow">
                       <span className="ShiftCloseModal-ledgerLabel">مبيعات الدفع المختلط (كاش)</span>
-                      <span className="ShiftCloseModal-ledgerValue" style={{ color: '#059669' }}>
+                      <span className="ShiftCloseModal-ledgerValue" style={{ color: 'var(--success)' }}>
                         +{summary.mixedSalesIQD.toLocaleString('en-IQ')} د.ع
                       </span>
                     </div>
@@ -308,7 +308,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
                   {summary.exchangeCashIQD > 0 && (
                     <div className="ShiftCloseModal-ledgerRow">
                       <span className="ShiftCloseModal-ledgerLabel">مقبوضات الاستبدال النقدية</span>
-                      <span className="ShiftCloseModal-ledgerValue" style={{ color: '#059669' }}>
+                      <span className="ShiftCloseModal-ledgerValue" style={{ color: 'var(--success)' }}>
                         +{summary.exchangeCashIQD.toLocaleString('en-IQ')} د.ع
                       </span>
                     </div>
@@ -317,7 +317,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
                   {summary.cashRefundsIQD > 0 && (
                     <div className="ShiftCloseModal-ledgerRow">
                       <span className="ShiftCloseModal-ledgerLabel">مستردات الإرجاع النقدية</span>
-                      <span className="ShiftCloseModal-ledgerValue" style={{ color: '#dc2626' }}>
+                      <span className="ShiftCloseModal-ledgerValue" style={{ color: 'var(--danger)' }}>
                         -{summary.cashRefundsIQD.toLocaleString('en-IQ')} د.ع
                       </span>
                     </div>
@@ -326,7 +326,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
                   {summary.expensesIQD > 0 && (
                     <div className="ShiftCloseModal-ledgerRow">
                       <span className="ShiftCloseModal-ledgerLabel">المصاريف النقدية المسحوبة</span>
-                      <span className="ShiftCloseModal-ledgerValue" style={{ color: '#dc2626' }}>
+                      <span className="ShiftCloseModal-ledgerValue" style={{ color: 'var(--danger)' }}>
                         -{summary.expensesIQD.toLocaleString('en-IQ')} د.ع
                       </span>
                     </div>
@@ -485,7 +485,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
                           </div>
                           <div className="ShiftCloseModal-historyMetric">
                             <span className="label">مبيعات الكاش:</span>
-                            <span className="value" style={{ color: '#059669' }}>
+                            <span className="value" style={{ color: 'var(--success)' }}>
                               +{item.cashSalesIQD.toLocaleString('en-IQ')} د.ع
                             </span>
                           </div>

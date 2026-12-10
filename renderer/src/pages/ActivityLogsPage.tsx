@@ -215,7 +215,7 @@ const ActivityLogsPage = (): JSX.Element => {
       <div className="ActivityLogs-header">
         <div className="ActivityLogs-headerTitle">
           <h1>
-            <ClipboardList size={24} style={{ color: 'var(--accent-primary, #6366f1)' }} />
+            <ClipboardList size={24} style={{ color: 'var(--accent-primary)' }} />
             {t('activityLogs')}
           </h1>
           <p>{t('activityLogsDesc')}</p>

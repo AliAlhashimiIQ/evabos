@@ -26,6 +26,7 @@ import SalesHistoryPage from './pages/SalesHistoryPage';
 import OnlineOrdersPage from './pages/OnlineOrdersPage';
 import BankDepositsPage from './pages/BankDepositsPage';
 import './App.css';
+import './styles/patterns.css';
 
 function App(): JSX.Element {
   return (

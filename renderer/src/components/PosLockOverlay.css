@@ -86,7 +86,7 @@
 }
 
 :root[data-theme='light'] .PosLockOverlay-emblem {
-  background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%);
+  background: var(--accent-soft);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
 }

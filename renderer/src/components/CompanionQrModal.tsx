@@ -98,7 +98,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
         position: 'fixed',
         inset: 0,
         zIndex: 1200,
-        background: 'rgba(0, 0, 0, 0.65)',
+        background: 'var(--scrim)',
         backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
@@ -109,13 +109,13 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
     >
       <div
         style={{
-          background: 'var(--bg-card, #ffffff)',
-          border: '1px solid var(--border-color, #e2e8f0)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: '18px',
           maxWidth: '460px',
           width: '100%',
           padding: '1.5rem',
-          color: 'var(--text-primary, #0f172a)',
+          color: 'var(--text-primary)',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
           textAlign: 'center',
           direction: 'rtl',
@@ -124,8 +124,8 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
       >
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '800', fontSize: '1.12rem', color: 'var(--text-primary, #0f172a)' }}>
-            <Smartphone size={22} color="var(--accent-primary, #14b8a6)" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '800', fontSize: '1.12rem', color: 'var(--text-primary)' }}>
+            <Smartphone size={22} color="var(--accent-primary)" />
             <span>ماسح الهاتف وفاحص الأسعار (Wi-Fi)</span>
           </div>
           <button
@@ -134,7 +134,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
             style={{
               background: 'transparent',
               border: 'none',
-              color: 'var(--text-secondary, #64748b)',
+              color: 'var(--text-secondary)',
               cursor: 'pointer',
               padding: '6px',
               borderRadius: '8px',
@@ -145,7 +145,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
           </button>
         </div>
 
-        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary, #64748b)', marginBottom: '1.15rem', lineHeight: '1.5' }}>
+        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.15rem', lineHeight: '1.5' }}>
           امسح الرمز بكاميرا الهاتف لفتح تطبيق الماسح وفاحص العروض مباشرة في المتصفح دون تثبيت أي برامج!
         </p>
 
@@ -154,7 +154,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
           style={{
             background: '#ffffff',
             borderRadius: '16px',
-            border: '1px solid var(--border-color, #e2e8f0)',
+            border: '1px solid var(--border-color)',
             padding: '14px',
             display: 'inline-flex',
             alignItems: 'center',
@@ -164,7 +164,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
           }}
         >
           {loading ? (
-            <div style={{ width: '220px', height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-primary, #14b8a6)' }}>
+            <div style={{ width: '220px', height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-primary)' }}>
               <RefreshCw size={32} className="spin" />
             </div>
           ) : info?.qrDataUrl ? (
@@ -174,7 +174,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
               style={{ width: '220px', height: '220px', display: 'block', borderRadius: '6px' }}
             />
           ) : (
-            <div style={{ width: '220px', height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ef4444' }}>
+            <div style={{ width: '220px', height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--danger)' }}>
               تعذر إنشاء الرمز
             </div>
           )}
@@ -183,8 +183,8 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
         {/* URL Box */}
         <div
           style={{
-            background: 'var(--bg-primary, #f1f5f9)',
-            border: '1px solid var(--border-color, #e2e8f0)',
+            background: 'var(--bg-primary)',
+            border: '1px solid var(--border-color)',
             borderRadius: '10px',
             padding: '8px 12px',
             display: 'flex',
@@ -201,7 +201,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
             type="button"
             onClick={handleCopy}
             style={{
-              background: 'var(--accent-glow, rgba(20, 184, 166, 0.12))',
+              background: 'var(--accent-soft)',
               border: '1px solid var(--accent-primary)',
               color: 'var(--accent-primary)',
               borderRadius: '6px',
@@ -214,7 +214,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
               fontWeight: 'bold',
             }}
           >
-            {copied ? <Check size={14} color="#10b981" /> : <Copy size={14} />}
+            {copied ? <Check size={14} color="var(--success)" /> : <Copy size={14} />}
             <span>{copied ? 'تم النسخ' : 'نسخ الرابط'}</span>
           </button>
         </div>
@@ -222,12 +222,12 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
         {/* SSL Camera Notice */}
         <div
           style={{
-            background: 'rgba(245, 158, 11, 0.08)',
-            border: '1px solid rgba(245, 158, 11, 0.25)',
+            background: 'color-mix(in srgb, var(--warning) 8%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--warning) 25%, transparent)',
             borderRadius: '10px',
             padding: '8px 12px',
             fontSize: '0.78rem',
-            color: 'var(--text-secondary, #64748b)',
+            color: 'var(--text-secondary)',
             marginBottom: '1rem',
             textAlign: 'right',
             lineHeight: '1.4',
@@ -249,8 +249,8 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
         >
           <div
             style={{
-              background: 'var(--accent-glow, rgba(20, 184, 166, 0.08))',
-              border: '1px solid rgba(20, 184, 166, 0.25)',
+              background: 'var(--accent-soft)',
+              border: '1px solid var(--border-color)',
               borderRadius: '10px',
               padding: '8px 10px',
             }}
@@ -258,23 +258,23 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
             <div style={{ color: 'var(--accent-primary)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
               <ShoppingCart size={14} /> وضع الكاشير
             </div>
-            <div style={{ color: 'var(--text-secondary, #64748b)', fontSize: '0.74rem' }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: '0.74rem' }}>
               أي مسح بالكاميرا يُضاف مباشرة لسلة المبيعات.
             </div>
           </div>
 
           <div
             style={{
-              background: 'rgba(16, 185, 129, 0.06)',
-              border: '1px solid rgba(16, 185, 129, 0.2)',
+              background: 'color-mix(in srgb, var(--success) 6%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--success) 20%, transparent)',
               borderRadius: '10px',
               padding: '8px 10px',
             }}
           >
-            <div style={{ color: '#059669', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
+            <div style={{ color: 'var(--success)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
               <Tag size={14} /> فاحص الأسعار والعروض
             </div>
-            <div style={{ color: 'var(--text-secondary, #64748b)', fontSize: '0.74rem' }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: '0.74rem' }}>
               فحص السعر، المخزون، وحساب مضاعفات (1x, 2x, 3x).
             </div>
           </div>
@@ -293,7 +293,7 @@ export const CompanionQrModal: React.FC<CompanionQrModalProps> = ({ isOpen, onCl
             fontWeight: 'bold',
             cursor: 'pointer',
             fontSize: '0.95rem',
-            boxShadow: '0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.3))',
+            boxShadow: '0 4px 12px var(--accent-soft)',
           }}
         >
           تم

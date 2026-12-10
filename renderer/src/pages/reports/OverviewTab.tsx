@@ -76,15 +76,14 @@ export const OverviewTab = ({ reports, peakDays, t }: Props): JSX.Element => {
             <div className="Reports-chartWrap">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={reports.dailySales}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
+                  <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
+                  <YAxis tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
                   <Tooltip contentStyle={{ borderRadius: 10 }}
                     formatter={(value: any, name: any) => [fmt(value || 0) + ' IQD', name === 'totalIQD' ? t('revenue') || 'Revenue' : t('avgTicket')]}
                   />
                   <Legend />
-                  <Line type="monotone" dataKey="totalIQD" name={t('revenue') || 'Revenue'} stroke="#3b82f6" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="avgTicket" name={t('avgTicket')} stroke="#a78bfa" strokeWidth={1.5} dot={false} strokeDasharray="4 4" />
+                  <Line type="monotone" dataKey="totalIQD" name={t('revenue') || 'Revenue'} stroke="var(--series-1)" strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -102,13 +101,13 @@ export const OverviewTab = ({ reports, peakDays, t }: Props): JSX.Element => {
             <div className="Reports-chartWrap">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={reports.expensesVsSales}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                  <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
+                  <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} />
+                  <YAxis tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
                   <Tooltip contentStyle={{ borderRadius: 10 }} />
                   <Legend />
-                  <Bar dataKey="salesIQD" name={t('salesReport') || 'Sales'} fill="#3b82f6" radius={[4,4,0,0]} />
-                  <Bar dataKey="expensesIQD" name={t('expensesReport') || 'Expenses'} fill="#f87171" radius={[4,4,0,0]} />
+                  <Bar dataKey="salesIQD" name={t('salesReport') || 'Sales'} fill="var(--series-1)" radius={[4,4,0,0]} />
+                  <Bar dataKey="expensesIQD" name={t('expensesReport') || 'Expenses'} fill="var(--series-2)" radius={[4,4,0,0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -123,11 +122,11 @@ export const OverviewTab = ({ reports, peakDays, t }: Props): JSX.Element => {
             <div className="Reports-chartWrap" dir="ltr">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={reports.bestSellingItems.slice(0, 7)} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                  <XAxis type="number" tick={{ fontSize: 10, fill: '#94a3b8' }} />
+                  <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                  <XAxis type="number" tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} />
                   <YAxis dataKey="name" type="category" width={160} tickMargin={10} tick={{ fontSize: 11 }} />
                   <Tooltip contentStyle={{ borderRadius: 10 }} />
-                  <Bar dataKey="quantity" name={t('qty')} fill="#8b5cf6" radius={[0,4,4,0]} />
+                  <Bar dataKey="quantity" name={t('qty')} fill="var(--series-1)" radius={[0,4,4,0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -143,11 +142,11 @@ export const OverviewTab = ({ reports, peakDays, t }: Props): JSX.Element => {
             <div className="Reports-chartWrap--small" style={{ width: '100%', height: 200 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={localizedPeakDays}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                  <XAxis dataKey="dayName" tick={{ fontSize: 12, fill: '#94a3b8' }} />
-                  <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} />
+                  <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                  <XAxis dataKey="dayName" tick={{ fontSize: 12, fill: 'var(--chart-axis)' }} />
+                  <YAxis tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} />
                   <Tooltip contentStyle={{ borderRadius: 10 }} />
-                  <Bar dataKey="saleCount" name={t('sales') || 'Sales'} fill="#22c55e" radius={[4,4,0,0]} />
+                  <Bar dataKey="saleCount" name={t('sales') || 'Sales'} fill="var(--series-1)" radius={[4,4,0,0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

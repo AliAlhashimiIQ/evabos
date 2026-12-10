@@ -1,0 +1,428 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Shared page anatomy.
+   Pages were written with their own class prefixes; this sheet maps
+   those classes onto one set of roles so every screen reads the same.
+   Loaded after page stylesheets.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 0. One gutter: the shell owns page padding ── */
+.Layout-content > .PageTransition > :is(.Page, .BranchesPage) {
+  padding: 0 !important;
+  animation: none !important;
+  background: transparent;
+}
+
+/* ── 1. Page titles live in the shell header now ── */
+.Layout-content
+  :is(
+    .ProductsPage-headerLeft,
+    .SalesHistory-headerTitle,
+    .BranchesPage-headerTitle,
+    .ActivityLogs-headerTitle,
+    .SettingsPage-headerTitle,
+    .CSPage-titleBlock,
+    .ExpensesPage-titleBlock,
+    .Reports-header > div:first-child,
+    .OO-header > div:first-child
+  ),
+.Layout-content
+  :is(
+    .SuppliersPage-header,
+    .BackupPage-header,
+    .PurchaseOrdersPage-header,
+    .ReturnsPage-header,
+    .CustomersPage-header
+  )
+  > :is(h1, p, div:first-child:has(> h1)) {
+  display: none !important;
+}
+
+.Layout-content
+  :is(
+    .ProductsPage-headerCard,
+    .SalesHistory-header,
+    .SuppliersPage-header,
+    .BranchesPage-header,
+    .BackupPage-header,
+    .ActivityLogs-header,
+    .PurchaseOrdersPage-header,
+    .ReturnsPage-header,
+    .SettingsPage-header,
+    .CSPage-header,
+    .ExpensesPage-header,
+    .Reports-header,
+    .CustomersPage-header,
+    .OO-header
+  ) {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  margin-bottom: 1rem !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.Layout-content :is(.BackupPage-header, .ActivityLogs-header, .SettingsPage-header):not(:has(button)) {
+  display: none !important;
+}
+
+/* ── 2. Stat tiles: quiet surfaces, numbers do the talking ── */
+.Layout-content
+  :is(
+    .ProductsPage-kpiCard,
+    .SalesHistory-kpiCard,
+    .ActivityLogs-kpiCard,
+    .ExpensesPage-bentoCard,
+    .CSPage-bentoCard,
+    .CustomersPage-metricCard,
+    .Reports-miniKpi
+  ) {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.Layout-content
+  :is(
+    .ProductsPage-kpiIcon,
+    .SalesHistory-kpiIcon,
+    .ActivityLogs-kpiIcon,
+    .ExpensesPage-bentoIcon,
+    .CSPage-bentoIcon,
+    .OO-kpiIcon
+  ) {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-tertiary) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.Layout-content
+  :is(
+    .ProductsPage-kpiVal,
+    .SalesHistory-kpiValue,
+    .ActivityLogs-kpiValue,
+    .Reports-miniKpi strong,
+    .CSPage-bentoValue,
+    .ExpensesPage-bentoValue
+  ) {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.Layout-content
+  :is(.ProductsPage-kpiLabel, .SalesHistory-kpiLabel, .ActivityLogs-kpiLabel, .CSPage-bentoTitle) {
+  color: var(--text-secondary) !important;
+  font-weight: 500 !important;
+}
+
+/* ── 3. Panels & cards ── */
+.Layout-content
+  :is(
+    .ProductsPage-filterCard,
+    .ProductsPage-tableWrapper,
+    .SalesHistory-tableCard,
+    .SalesHistory-toolbar,
+    .SalesHistory-detailCard,
+    .ActivityLogs-tableCard,
+    .ActivityLogs-toolbar,
+    .BranchesPage-tableCard,
+    .SuppliersPage-tableWrapper,
+    .BackupPage-tableWrapper,
+    .ReturnsPage-card,
+    .ReturnsPage-formCard,
+    .ReturnsPage-recentCard,
+    .CSPage-tableCard,
+    .CSPage-formCard,
+    .CSPage-detailCard,
+    .CSPage-filterDeck,
+    .Reports-chartCard,
+    .Reports-filters,
+    .SettingsPage-card,
+    .OO-card,
+    .PurchaseOrdersPage-variantsCard
+  ) {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+/* ── 4. Tables ── */
+.Layout-content
+  :is(
+    .ProductsPage-tableWrapper,
+    .SalesHistory-table,
+    .ActivityLogs-table,
+    .BranchesPage-table,
+    .SuppliersPage-table,
+    .Users-table,
+    .BackupPage-table,
+    .ReturnsPage-recentTable,
+    .ReturnsPage-cartTable,
+    .CSPage-table,
+    .Reports-detailedTable,
+    .ExpensesPage-table,
+    .OO-cartTable,
+    .PurchaseOrdersPage table,
+    .CustomersPage table
+  )
+  th {
+  background: var(--bg-card) !important;
+  color: var(--text-tertiary) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  padding-top: 0.7rem !important;
+  padding-bottom: 0.7rem !important;
+  white-space: nowrap;
+}
+
+.Layout-content
+  :is(
+    .ProductsPage-tableWrapper,
+    .SalesHistory-table,
+    .ActivityLogs-table,
+    .BranchesPage-table,
+    .SuppliersPage-table,
+    .Users-table,
+    .BackupPage-table,
+    .ReturnsPage-recentTable,
+    .CSPage-table,
+    .Reports-detailedTable,
+    .ExpensesPage-table,
+    .PurchaseOrdersPage table
+  )
+  td {
+  border-bottom: 1px solid var(--border-light) !important;
+  border-top: none !important;
+  background: transparent;
+}
+
+.Layout-content
+  :is(
+    .ProductsPage-tableWrapper,
+    .SalesHistory-table,
+    .ActivityLogs-table,
+    .BranchesPage-table,
+    .SuppliersPage-table,
+    .Users-table,
+    .BackupPage-table,
+    .ReturnsPage-recentTable,
+    .CSPage-table,
+    .Reports-detailedTable,
+    .ExpensesPage-table,
+    .PurchaseOrdersPage table
+  )
+  tbody
+  tr:hover
+  td {
+  background: var(--hover-bg) !important;
+}
+
+/* ── 5. Buttons ── */
+.Layout-content
+  :is(
+    .SuppliersPage-addButton,
+    .BranchesPage-addButton,
+    .BranchesPage-btnSave,
+    .Users-addButton,
+    .BackupPage-createButton:not(.BackupPage-createButton--restore),
+    .ExpensesPage-addBtn,
+    .ExpensesModal-submitBtn,
+    .ReturnsPage-btnSubmit,
+    .ReturnsPage-btnLookup,
+    .CSPage-submitBtn,
+    .OO-newBtn:not(.OO-newBtn--debt),
+    .Reports-button,
+    .PurchaseOrdersPage-actions .primary,
+    .ProductsPage-btn.primary,
+    .SettingsPage-btn.primary
+  ) {
+  background: var(--accent-primary) !important;
+  color: var(--text-on-accent) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+.Layout-content
+  :is(
+    .SuppliersPage-addButton,
+    .BranchesPage-addButton,
+    .Users-addButton,
+    .BackupPage-createButton,
+    .ExpensesPage-addBtn,
+    .OO-newBtn,
+    .Reports-button,
+    .ProductsPage-btn,
+    .SalesHistory-btn,
+    .ActivityLogs-btn,
+    .CSPage-exportBtn,
+    .CSPage-refreshBtn,
+    .CSPage-salaryBtn,
+    .Reports-btnSecondary,
+    .OO-syncBtn
+  ) {
+  min-height: 36px;
+  border-radius: var(--radius-sm) !important;
+}
+
+.Layout-content
+  :is(
+    .SuppliersPage-addButton,
+    .BranchesPage-addButton,
+    .Users-addButton,
+    .BackupPage-createButton,
+    .ExpensesPage-addBtn,
+    .OO-newBtn,
+    .Reports-button,
+    .ProductsPage-btn.primary,
+    .PurchaseOrdersPage-actions .primary
+  ):hover {
+  filter: brightness(1.08);
+}
+
+.Layout-content
+  :is(
+    .ProductsPage-btn:not(.primary),
+    .SalesHistory-btn,
+    .ActivityLogs-btn,
+    .CSPage-exportBtn,
+    .CSPage-refreshBtn,
+    .Reports-btnSecondary,
+    .OO-syncBtn,
+    .BackupPage-createButton--restore,
+    .BranchesPage-btnCancel,
+    .ExpensesModal-cancelBtn
+  ) {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+}
+
+.Layout-content
+  :is(
+    .ProductsPage-btn:not(.primary),
+    .SalesHistory-btn,
+    .ActivityLogs-btn,
+    .CSPage-exportBtn,
+    .CSPage-refreshBtn,
+    .Reports-btnSecondary,
+    .OO-syncBtn,
+    .BackupPage-createButton--restore
+  ):hover {
+  background: var(--hover-bg) !important;
+}
+
+/* ── 6. Segmented filters / tabs ── */
+.Layout-content
+  :is(
+    .SalesHistory-presetBtn,
+    .ExpensesPage-segmentBtn,
+    .CSPage-segmentBtn,
+    .Reports-tab,
+    .OO-tab,
+    .Users-tab,
+    .SettingsPage-tabButton,
+    .CSPage-tabBtn
+  ) {
+  box-shadow: none !important;
+  border-radius: 7px !important;
+}
+
+.Layout-content
+  :is(
+    .SalesHistory-presetBtn.active,
+    .ExpensesPage-segmentBtn.active,
+    .CSPage-segmentBtn.active,
+    .Reports-tab--active,
+    .OO-tab--active,
+    .Users-tab.active,
+    .SettingsPage-tabButton.active,
+    .CSPage-tabBtn.active
+  ) {
+  background: var(--accent-soft) !important;
+  color: var(--accent-primary) !important;
+  border-color: transparent !important;
+  font-weight: 600 !important;
+}
+
+/* ── 7. Modals ── */
+:is(
+    .ProductsPage-modal,
+    .CustomersPage-modal,
+    .SuppliersPage-modal,
+    .Users-modal,
+    .BranchesPage-modalCard,
+    .ExpensesModal-container,
+    .OO-modal,
+    .Reports-modalContent
+  ) {
+  background: var(--bg-raised) !important;
+  border: none !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-pop) !important;
+}
+
+:is(
+    .CustomersPage-modalOverlay,
+    .SuppliersPage-modalOverlay,
+    .Users-modalOverlay,
+    .BranchesPage-modalOverlay,
+    .ExpensesModal-overlay,
+    .Reports-modalOverlay
+  ) {
+  background: var(--scrim) !important;
+}
+
+/* ── 8. Numbers ── */
+.Layout-content :is(td, .num) :is(.amount, [class*='Amount'], [class*='amount'], [class*='Total'], [class*='Price']) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 9. Charts (recharts): recessive chrome, text in text inks ── */
+.recharts-default-tooltip {
+  background: var(--bg-raised) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow-pop);
+  font-size: 0.8rem;
+}
+.recharts-tooltip-label {
+  color: var(--text-primary) !important;
+  font-weight: 600;
+}
+.recharts-tooltip-item {
+  color: var(--text-secondary) !important;
+}
+.recharts-legend-item-text {
+  color: var(--text-secondary) !important;
+}
+.recharts-cartesian-axis-tick-value {
+  font-family: var(--font-mono);
+}
+.recharts-cartesian-axis-line {
+  stroke: var(--chart-grid);
+}
+.recharts-cartesian-axis-tick-line {
+  display: none;
+}
+.recharts-tooltip-cursor {
+  fill: var(--hover-bg);
+}
+.recharts-pie-sector path,
+.recharts-sector {
+  stroke: var(--bg-card);
+  stroke-width: 2px;
+}

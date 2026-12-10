@@ -394,7 +394,7 @@ const handlers: Record<string, Record<string, Fn>> = {
   },
   employees: {
     list: ok(employees),
-    salesReport: ok(employees.map((e, i) => ({ employeeId: e.id, employeeName: e.name, salesCount: 80 - i * 15, totalSalesIQD: (80 - i * 15) * 52_000, itemsSold: 120 - i * 20, avgSaleIQD: 52_000 }))),
+    salesReport: ok(employees.map((e, i) => ({ employeeId: e.id, employeeName: e.name, salesCount: 80 - i * 15, totalRevenueIQD: (80 - i * 15) * 52_000, itemsSold: 120 - i * 20, avgSaleIQD: 52_000 }))),
     detailedSalesReport: ok([]),
   },
   expenses: {

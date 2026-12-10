@@ -151,7 +151,7 @@ export const MonthlyTab = ({ reports, expensesByCategory, t }: Props): JSX.Eleme
           <div className="Reports-chartWrap">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={months}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
+                <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
                 <XAxis dataKey="shortLabel" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `${(v / 1_000_000).toFixed(1)}M`} />
                 <Tooltip
@@ -159,9 +159,9 @@ export const MonthlyTab = ({ reports, expensesByCategory, t }: Props): JSX.Eleme
                   formatter={(value: any) => [fmt(value || 0) + ' IQD']}
                 />
                 <Legend />
-                <Bar dataKey="revenueIQD" name="الإيرادات" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="expensesIQD" name="المصاريف" fill="#f87171" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="netIQD" name="الصافي" fill="#22c55e" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="revenueIQD" name="الإيرادات" fill="var(--series-1)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="expensesIQD" name="المصاريف" fill="var(--series-2)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="netIQD" name="الصافي" fill="var(--series-3)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

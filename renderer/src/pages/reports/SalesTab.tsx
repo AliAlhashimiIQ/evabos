@@ -13,7 +13,7 @@ interface Props {
 }
 
 const fmt = (n: number) => n.toLocaleString('en-IQ');
-const COLORS = ['#6366f1', '#8b5cf6', '#06b6d4', '#22c55e', '#f59e0b', '#ec4899', '#f43f5e', '#84cc16'];
+const COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--series-5)', 'var(--series-6)', 'var(--series-7)', 'var(--series-8)'];
 
 export const SalesTab = ({ reports, peakHours, seasonSales, t }: Props): JSX.Element => {
   const filteredHours = peakHours.filter(h => h.hour >= 8 && h.hour <= 22);
@@ -47,17 +47,17 @@ export const SalesTab = ({ reports, peakHours, seasonSales, t }: Props): JSX.Ele
             <div className="Reports-chartWrap">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={seasonSales}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                  <XAxis dataKey="season" tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                  <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
+                  <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                  <XAxis dataKey="season" tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} />
+                  <YAxis tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
                   <Tooltip
-                    contentStyle={{ background: '#1e293b', border: '1px solid rgba(148,163,184,0.2)', borderRadius: 8, fontSize: 12 }}
-                    labelStyle={{ color: '#f1f5f9' }} itemStyle={{ color: '#cbd5e1' }}
+                    contentStyle={{ background: 'var(--bg-raised)', border: '1px solid var(--border-color)', borderRadius: 8, fontSize: 12 }}
+                    labelStyle={{ color: 'var(--text-primary)' }} itemStyle={{ color: 'var(--text-secondary)' }}
                     formatter={(value: any) => [fmt(value || 0) + ' IQD']}
                   />
                   <Legend />
-                  <Bar dataKey="revenueIQD" name={t('revenue') || 'Revenue'} fill="#8b5cf6" radius={[4,4,0,0]} />
-                  <Bar dataKey="profitIQD" name={t('profit') || 'Profit'} fill="#22c55e" radius={[4,4,0,0]} />
+                  <Bar dataKey="revenueIQD" name={t('revenue') || 'Revenue'} fill="var(--series-1)" radius={[4,4,0,0]} />
+                  <Bar dataKey="profitIQD" name={t('profit') || 'Profit'} fill="var(--series-3)" radius={[4,4,0,0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -71,7 +71,7 @@ export const SalesTab = ({ reports, peakHours, seasonSales, t }: Props): JSX.Ele
                   <Pie data={pieSeason} dataKey="revenueIQD" nameKey="season" cx="50%" cy="50%" outerRadius={90} label={({ season, percent }) => percent > 0.04 ? `${season} ${(percent * 100).toFixed(0)}%` : ''}>
                     {pieSeason.map((_, idx) => <Cell key={idx} fill={COLORS[idx % COLORS.length]} />)}
                   </Pie>
-                  <Tooltip contentStyle={{ borderRadius: 8 }} labelStyle={{ color: '#f1f5f9' }} itemStyle={{ color: '#cbd5e1' }} formatter={(v: any) => [fmt(v || 0) + ' IQD']} />
+                  <Tooltip contentStyle={{ borderRadius: 8 }} labelStyle={{ color: 'var(--text-primary)' }} itemStyle={{ color: 'var(--text-secondary)' }} formatter={(v: any) => [fmt(v || 0) + ' IQD']} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -115,11 +115,11 @@ export const SalesTab = ({ reports, peakHours, seasonSales, t }: Props): JSX.Ele
           <div className="Reports-chartWrap--small" style={{ width: '100%', height: 200 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={filteredHours}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                <XAxis dataKey="hour" tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={(h) => `${h}:00`} />
-                <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                <Tooltip contentStyle={{ borderRadius: 8 }} labelStyle={{ color: '#f1f5f9' }} itemStyle={{ color: '#cbd5e1' }} />
-                <Bar dataKey="saleCount" name={t('sales') || 'Sales'} fill="#3b82f6" radius={[4,4,0,0]} />
+                <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                <XAxis dataKey="hour" tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} tickFormatter={(h) => `${h}:00`} />
+                <YAxis tick={{ fontSize: 10, fill: 'var(--chart-axis)' }} />
+                <Tooltip contentStyle={{ borderRadius: 8 }} labelStyle={{ color: 'var(--text-primary)' }} itemStyle={{ color: 'var(--text-secondary)' }} />
+                <Bar dataKey="saleCount" name={t('sales') || 'Sales'} fill="var(--series-1)" radius={[4,4,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -137,7 +137,7 @@ export const SalesTab = ({ reports, peakHours, seasonSales, t }: Props): JSX.Ele
                   <Pie data={pieSize} dataKey="quantity" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => percent > 0.04 ? `${name} ${(percent*100).toFixed(0)}%` : ''}>
                     {pieSize.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                   </Pie>
-                  <Tooltip contentStyle={{ borderRadius: 8 }} labelStyle={{ color: '#f1f5f9' }} itemStyle={{ color: '#cbd5e1' }} />
+                  <Tooltip contentStyle={{ borderRadius: 8 }} labelStyle={{ color: 'var(--text-primary)' }} itemStyle={{ color: 'var(--text-secondary)' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -152,7 +152,7 @@ export const SalesTab = ({ reports, peakHours, seasonSales, t }: Props): JSX.Ele
                   <Pie data={pieColor} dataKey="quantity" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => percent > 0.04 ? `${name} ${(percent*100).toFixed(0)}%` : ''}>
                     {pieColor.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                   </Pie>
-                  <Tooltip contentStyle={{ borderRadius: 8 }} labelStyle={{ color: '#f1f5f9' }} itemStyle={{ color: '#cbd5e1' }} />
+                  <Tooltip contentStyle={{ borderRadius: 8 }} labelStyle={{ color: 'var(--text-primary)' }} itemStyle={{ color: 'var(--text-secondary)' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
