@@ -2,8 +2,8 @@
   width: min(450px, 95vw);
   background: var(--bg-secondary);
   border-radius: 1.25rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.15);
+  box-shadow: 0 25px 50px -12px rgba(8, 10, 14, 0.5);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 15%, transparent);
   overflow: hidden;
   animation: modalEnter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -13,7 +13,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-tertiary) 10%, transparent);
 }
 
 [dir="rtl"] .BulkEditSeasonModal-header {
@@ -33,11 +33,11 @@
   cursor: pointer;
   padding: 0.5rem;
   border-radius: 0.5rem;
-  transition: all 0.2s;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .BulkEditSeasonModal-close:hover {
-  background: rgba(148, 163, 184, 0.1);
+  background: color-mix(in srgb, var(--text-tertiary) 10%, transparent);
   color: var(--text-primary);
 }
 
@@ -72,16 +72,16 @@
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
   background: var(--bg-tertiary);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
   color: var(--text-primary);
   font-size: 1rem;
-  transition: all 0.2s;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .BulkEditSeasonModal-field input:focus {
   outline: none;
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 10%, transparent);
 }
 
 .BulkEditSeasonModal-help {
@@ -94,10 +94,10 @@
 .BulkEditSeasonModal-error {
   margin-top: 1rem;
   padding: 0.75rem;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
   border-radius: 0.75rem;
-  color: #ef4444;
+  color: var(--danger);
   font-size: 0.9rem;
 }
 
@@ -116,15 +116,15 @@
   padding: 0.75rem 1.5rem;
   border-radius: 0.75rem;
   background: transparent;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
   color: var(--text-secondary);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .BulkEditSeasonModal-cancel:hover:not(:disabled) {
-  background: rgba(148, 163, 184, 0.05);
+  background: color-mix(in srgb, var(--text-tertiary) 5%, transparent);
   color: var(--text-primary);
 }
 
@@ -139,13 +139,12 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  transition: all 0.2s;
-  box-shadow: 0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.25));
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  box-shadow: none;
 }
 
 .BulkEditSeasonModal-submit:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  box-shadow: none;
 }
 
 .BulkEditSeasonModal-submit:disabled {

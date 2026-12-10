@@ -15,7 +15,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 const translations = {
   en: {
     // App
-    appName: 'Sanad POS',
+    appName: 'Wasl',
 
     // Navigation
     dashboard: 'Dashboard',
@@ -266,7 +266,7 @@ const translations = {
     enterPassword: 'Enter password',
     signingIn: 'Signing in...',
     signIn: 'Sign In',
-    copyright: '© 2024 - 2026 Sanad POS. All rights reserved.',
+    copyright: '© 2024 - 2026 Wasl. All rights reserved.',
 
     // Backup
     createBackup: 'Create Backup',
@@ -430,7 +430,7 @@ const translations = {
     failedToGenerateLabel: 'Failed to generate label: {error}',
     failedToLoadData: 'Failed to load data.',
     exampleVIP: 'e.g., VIP',
-    exampleStoreName: 'e.g., SANAD STORE',
+    exampleStoreName: 'e.g., MY STORE',
 
     // Products Page
     manageCatalog: 'Manage catalog, pricing, and variants.',
@@ -1018,7 +1018,7 @@ const translations = {
 
   ar: {
     // App
-    appName: 'نظام سَنَد (Sanad POS)',
+    appName: 'نظام وَصْل (Wasl)',
 
     // Navigation
     dashboard: 'لوحة التحكم',
@@ -1269,7 +1269,7 @@ const translations = {
     enterPassword: 'أدخل كلمة المرور',
     signingIn: 'جاري تسجيل الدخول...',
     signIn: 'تسجيل الدخول',
-    copyright: '© 2024 - 2026 نظام سَنَد لنقاط البيع. جميع الحقوق محفوظة.',
+    copyright: '© 2024 - 2026 نظام وَصْل لنقاط البيع. جميع الحقوق محفوظة.',
 
     // Backup
     createBackup: 'إنشاء نسخة احتياطية',
@@ -1435,7 +1435,7 @@ const translations = {
     failedToGenerateLabel: 'فشل إنشاء الملصق: {error}',
     failedToLoadData: 'فشل تحميل البيانات.',
     exampleVIP: 'مثال: VIP',
-    exampleStoreName: 'مثال: متجر سَنَد التجاري',
+    exampleStoreName: 'مثال: متجري',
 
     // Products Page
     manageCatalog: 'إدارة الكتالوج والأسعار والمتغيرات.',

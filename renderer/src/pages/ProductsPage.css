@@ -37,16 +37,16 @@
   width: 3rem;
   height: 3rem;
   border-radius: 0.85rem;
-  background: rgba(99, 102, 241, 0.12);
-  color: var(--accent-primary, #6366f1);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, transparent);
   flex-shrink: 0;
 }
 
 .ProductsPage-headerTitles h1 {
   margin: 0;
   font-size: 1.45rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
@@ -75,7 +75,7 @@
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-primary);
@@ -85,14 +85,13 @@
   background: var(--hover-bg);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
-  transform: translateY(-1px);
 }
 
 .ProductsPage-btn.primary {
   background: var(--accent-primary);
   color: white;
   border-color: transparent;
-  box-shadow: 0 3px 10px var(--accent-glow);
+  box-shadow: none;
 }
 
 .ProductsPage-btn.primary:hover {
@@ -129,23 +128,23 @@
 }
 
 .ProductsPage-kpiIcon.blue {
-  background: rgba(99, 102, 241, 0.12);
-  color: var(--accent-primary, #6366f1);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
 }
 
 .ProductsPage-kpiIcon.amber {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
 }
 
 .ProductsPage-kpiIcon.green {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
 }
 
 .ProductsPage-kpiIcon.purple {
-  background: rgba(168, 85, 247, 0.12);
-  color: #a855f7;
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
 }
 
 .ProductsPage-kpiInfo {
@@ -159,12 +158,12 @@
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
 }
 
 .ProductsPage-kpiVal {
   font-size: 1.35rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -216,13 +215,13 @@
   padding: 0 2.5rem 0 0.85rem;
   border-radius: 0.65rem;
   border: 1.5px solid var(--border-color);
-  background: var(--bg-input, var(--bg-secondary));
+  background: var(--bg-input);
   color: var(--text-primary);
   font-size: 0.88rem;
   font-weight: 500;
   box-sizing: border-box;
   outline: none;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 [dir="ltr"] .ProductsPage-searchInput {
@@ -231,8 +230,8 @@
 
 .ProductsPage-searchInput:focus {
   outline: none;
-  border-color: var(--accent-primary, #0d9488);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 /* Supplier Dropdown Wrapper to force identical height and radius */
@@ -251,7 +250,7 @@
   padding: 0 0.85rem 0 2.2rem !important;
   border-radius: 0.65rem !important;
   border: 1.5px solid var(--border-color) !important;
-  background: var(--bg-input, var(--bg-secondary)) !important;
+  background: var(--bg-input) !important;
   font-size: 0.88rem !important;
   color: var(--text-primary) !important;
   box-sizing: border-box !important;
@@ -262,8 +261,8 @@
 }
 
 .ProductsPage-supplierWrap .Combobox-input:focus {
-  border-color: var(--accent-primary, #0d9488) !important;
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15) !important;
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent) !important;
 }
 
 /* Price Range Group */
@@ -283,20 +282,20 @@
   padding: 0 0.75rem;
   border-radius: 0.65rem;
   border: 1.5px solid var(--border-color);
-  background: var(--bg-input, var(--bg-secondary));
+  background: var(--bg-input);
   color: var(--text-primary);
   font-size: 0.88rem;
   font-weight: 500;
   box-sizing: border-box;
   outline: none;
   font-variant-numeric: tabular-nums;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ProductsPage-priceInput:focus {
   outline: none;
-  border-color: var(--accent-primary, #0d9488);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .ProductsPage-priceSep {
@@ -315,7 +314,7 @@
   padding: 0 0.95rem;
   border-radius: 0.65rem;
   border: 1.5px solid var(--border-color);
-  background: var(--bg-input, var(--bg-secondary));
+  background: var(--bg-input);
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--text-secondary);
@@ -324,25 +323,25 @@
   user-select: none;
   box-sizing: border-box;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ProductsPage-toggleLabel:hover {
   background: var(--hover-bg);
-  border-color: rgba(20, 184, 166, 0.35);
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
   color: var(--text-primary);
 }
 
 .ProductsPage-toggleLabel.active {
-  background: rgba(20, 184, 166, 0.1);
-  border-color: var(--accent-primary, #0d9488);
-  color: var(--accent-primary, #0d9488);
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .ProductsPage-toggleLabel input[type="checkbox"] {
   width: 16px;
   height: 16px;
-  accent-color: var(--accent-primary, #0d9488);
+  accent-color: var(--accent-primary);
   cursor: pointer;
   margin: 0;
 }
@@ -361,16 +360,16 @@
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   white-space: nowrap;
   box-sizing: border-box;
   flex-shrink: 0;
 }
 
 .ProductsPage-clearBtn:hover {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.3);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
 }
 
 /* ─── 4. Table & Load More ───────────────────────────────────────── */
@@ -398,21 +397,20 @@
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 2px 8px var(--shadow);
-  transition: all 0.2s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ProductsPage-loadMoreBtn:hover:not(:disabled) {
-  border-color: var(--accent-primary, #6366f1);
-  color: var(--accent-primary, #6366f1);
-  transform: translateY(-1px);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .ProductsPage-alert {
   padding: 0.85rem 1.15rem;
   border-radius: 0.6rem;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+  color: var(--danger);
   font-size: 0.88rem;
   font-weight: 600;
 }
@@ -447,7 +445,7 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: rgba(20, 184, 166, 0.12);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
   color: var(--accent-primary);
   display: flex;
   align-items: center;
@@ -473,7 +471,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ProductsPage-closeButton:hover {
@@ -506,6 +504,6 @@
   align-items: center;
   gap: 0.75rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--border-light, rgba(255, 255, 255, 0.06));
+  border-top: 1px solid var(--border-light);
 }
 

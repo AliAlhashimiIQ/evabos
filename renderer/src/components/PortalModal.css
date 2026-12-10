@@ -1,7 +1,7 @@
 .PortalModal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.8);
+  background: rgba(8, 10, 14, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11,9 +11,9 @@
 
 .PortalModal-content {
   background: var(--bg-card);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
   border-radius: 1.25rem;
-  box-shadow: 0 40px 80px rgba(2, 6, 23, 0.7);
+  box-shadow: 0 40px 80px rgba(8, 10, 14, 0.7);
   animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 

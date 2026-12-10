@@ -333,7 +333,7 @@ const LabelSettingsSection = (): JSX.Element => {
               type="text"
               value={settings.customText3}
               onChange={(e) => updateSetting('customText3', e.target.value)}
-              placeholder={t('exampleStoreName') || 'Sanad Store'}
+              placeholder={t('exampleStoreName') || 'My Store'}
               maxLength={50}
             />
           </div>

@@ -20,27 +20,27 @@
   cursor: pointer;
   text-align: right;
   font-family: inherit;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .OO-sectionBtn:hover:not(.OO-sectionBtn--active) {
   background: var(--hover-bg);
   color: var(--text-primary);
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
 }
 
 .OO-sectionBtn--active {
-  background: rgba(37, 99, 235, 0.08);
-  border-color: var(--primary-color, #2563eb);
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+  border-color: var(--primary-color);
   color: var(--text-primary);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+  box-shadow: none;
 }
 
 .OO-sectionBtn--debt.OO-sectionBtn--active {
-  background: rgba(245, 158, 11, 0.1);
-  border-color: #f59e0b;
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  border-color: var(--warning);
   color: var(--text-primary);
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.15);
+  box-shadow: none;
 }
 
 .OO-sectionBtn-text {
@@ -53,7 +53,7 @@
 
 .OO-sectionBtn-title {
   font-size: 0.98rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -78,20 +78,20 @@
 }
 
 .OO-sectionBtn--active .OO-sectionBtn-badge {
-  background: rgba(37, 99, 235, 0.15);
-  color: var(--primary-color, #2563eb);
-  border-color: rgba(37, 99, 235, 0.3);
+  background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+  color: var(--primary-color);
+  border-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
 }
 
 .OO-sectionBtn-badge--debt,
 .OO-sectionBtn--debt.OO-sectionBtn--active .OO-sectionBtn-badge--debt {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
-  border-color: rgba(245, 158, 11, 0.3);
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 30%, transparent);
 }
 
 .OO-newBtn--debt {
-  background: #f59e0b !important;
+  background: var(--warning) !important;
   color: #fff !important;
 }
 
@@ -132,19 +132,19 @@
 }
 
 .OO-syncPulse.live {
-  background: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 25%, transparent);
   animation: ooPulse 2s infinite;
 }
 
 .OO-syncPulse.paused {
-  background: #f59e0b;
+  background: var(--warning);
 }
 
 @keyframes ooPulse {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px color-mix(in srgb, var(--success) 0%, transparent); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 0%, transparent); }
 }
 
 .OO-syncText {
@@ -162,7 +162,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .OO-syncBtn:hover:not(:disabled) {
@@ -177,13 +177,13 @@
 
 .OO-newBtn {
   display: flex; align-items: center; gap: 0.5rem;
-  background: var(--primary-color, #2563eb); color: #fff;
+  background: var(--primary-color); color: #fff;
   border: none; border-radius: 0.75rem;
   padding: 0.65rem 1.25rem; font-weight: 600; cursor: pointer;
   white-space: nowrap; font-size: 0.9rem;
   transition: opacity 0.2s, transform 0.15s;
 }
-.OO-newBtn:hover { opacity: 0.85; transform: translateY(-1px); }
+.OO-newBtn:hover { opacity: 0.85; }
 
 /* Toolbar: Tabs, Search & Source Filter */
 .OO-toolbar {
@@ -220,12 +220,12 @@
   color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .OO-searchInput:focus {
-  border-color: var(--accent-primary, #6366f1);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .OO-searchClear {
@@ -297,11 +297,11 @@
   cursor: pointer;
   font-size: 0.85rem;
   font-weight: 600;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 .OO-tab--active {
   background: var(--bg-card);
-  color: var(--accent-primary, #6366f1);
+  color: var(--accent-primary);
   border-color: var(--border-color);
   box-shadow: 0 2px 6px var(--shadow);
   font-weight: 700;
@@ -325,8 +325,8 @@
   padding: 0 0.35rem;
 }
 .OO-tab--active .OO-tab-count {
-  background: rgba(99, 102, 241, 0.15);
-  color: var(--accent-primary, #6366f1);
+  background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+  color: var(--accent-primary);
 }
 
 /* States */
@@ -340,9 +340,9 @@
   font-size: 1rem;
 }
 .OO-error {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
   border-radius: 0.65rem;
   padding: 1rem;
   margin-bottom: 1rem;
@@ -362,11 +362,11 @@
   background: var(--bg-card);
   box-shadow: 0 2px 8px var(--shadow);
   overflow: hidden;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 .OO-card:hover {
   box-shadow: 0 4px 14px var(--shadow);
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
 }
 
 .OO-card-header {
@@ -401,25 +401,25 @@
   white-space: nowrap;
 }
 .OO-badge--pending  {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
 }
 .OO-badge--confirmed {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
 }
 .OO-badge--rejected {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
 .OO-orderId {
   font-weight: 700;
   font-size: 0.95rem;
-  color: var(--accent-primary, #6366f1);
+  color: var(--accent-primary);
   font-variant-numeric: tabular-nums;
 }
 .OO-source {
@@ -447,7 +447,7 @@
   display: inline-block;
 }
 .OO-total {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.05rem;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -472,7 +472,7 @@
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   border: 1px solid transparent;
   white-space: nowrap;
 }
@@ -485,33 +485,31 @@
 
 .OO-card-actionBtn--wa:hover {
   background: rgba(37, 211, 102, 0.22);
-  transform: translateY(-1px);
 }
 
 .OO-card-actionBtn--waybill {
-  background: rgba(99, 102, 241, 0.12);
-  color: var(--accent-primary, #6366f1);
-  border-color: rgba(99, 102, 241, 0.25);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  border-color: color-mix(in srgb, var(--accent-primary) 25%, transparent);
 }
 
 .OO-card-actionBtn--waybill:hover {
-  background: rgba(99, 102, 241, 0.22);
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--accent-primary) 22%, transparent);
 }
 
 /* Card Body */
-.OO-card-body { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border-color, rgba(255,255,255,0.07)); }
+.OO-card-body { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border-color); }
 
 .OO-items { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.875rem; }
-.OO-items th { text-align: left; padding: 0.4rem 0.75rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.07)); }
+.OO-items th { text-align: left; padding: 0.4rem 0.75rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
 .OO-items td { padding: 0.5rem 0.75rem; }
 .OO-items tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
 
 .OO-summary { font-size: 0.85rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.25rem; }
 .OO-grandTotal { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
 .OO-note { font-style: italic; }
-.OO-saleRef { color: #22c55e; }
-.OO-rejReason { color: #f87171; }
+.OO-saleRef { color: var(--success); }
+.OO-rejReason { color: var(--danger); }
 
 /* Actions */
 .OO-actions { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; align-items: center; }
@@ -523,10 +521,10 @@
   padding: 0.65rem 1.25rem; border-radius: 9px; border: 1px solid var(--border-color);
   font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
   background: var(--bg-card); color: var(--text-primary);
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   text-decoration: none; user-select: none;
 }
-.OO-btn:hover { transform: translateY(-1px); }
+.OO-btn:hover { }
 .OO-btn:active:not(:disabled) { transform: scale(0.98); }
 .OO-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
 
@@ -534,11 +532,11 @@
   background: var(--accent-primary) !important;
   color: #ffffff !important;
   border: 1px solid var(--accent-primary) !important;
-  box-shadow: 0 4px 14px var(--accent-glow, rgba(20, 184, 166, 0.28)) !important;
+  box-shadow: none;
 }
 .OO-btn--confirm:hover:not(:disabled) {
   filter: brightness(1.1) !important;
-  box-shadow: 0 6px 18px var(--accent-glow, rgba(20, 184, 166, 0.38)) !important;
+  box-shadow: none;
 }
 
 .OO-btn--ghost {
@@ -552,32 +550,31 @@
 }
 
 .OO-btn--reject {
-  background: rgba(239, 68, 68, 0.12) !important;
-  color: #ef4444 !important;
-  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+  background: color-mix(in srgb, var(--danger) 12%, transparent) !important;
+  color: var(--danger) !important;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent) !important;
 }
 .OO-btn--danger {
-  background: #ef4444 !important;
+  background: var(--danger) !important;
   color: #ffffff !important;
   border: none !important;
 }
 .OO-btn--waybill {
-  background: var(--accent-glow, rgba(20, 184, 166, 0.12)) !important;
+  background: var(--accent-glow) !important;
   color: var(--accent-primary) !important;
   border: 1px solid var(--accent-primary) !important;
 }
 .OO-btn--whatsapp {
   background: rgba(37, 211, 102, 0.12) !important;
-  color: #16a34a !important;
+  color: var(--success) !important;
   border: 1px solid rgba(37, 211, 102, 0.3) !important;
 }
 
 /* Modal & Split Layout */
 .OO-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 99999;
+  position: fixed; inset: 0; background: rgba(8, 10, 14, 0.72); z-index: 99999;
   display: flex; align-items: center; justify-content: center; 
   padding: 2rem 1.5rem;
-  backdrop-filter: blur(6px);
   overflow-y: auto;
 }
 .OO-modal {
@@ -587,7 +584,7 @@
   max-height: 720px;
   min-height: 480px;
   display: flex; flex-direction: column;
-  box-shadow: 0 25px 80px rgba(0,0,0,0.5), 0 0 0 1px var(--border-color);
+  box-shadow: 0 25px 80px rgba(8, 10, 14, 0.5), 0 0 0 1px var(--border-color);
   overflow: hidden;
   position: relative;
   z-index: 100000;
@@ -602,15 +599,15 @@
   background: var(--bg-secondary);
   flex-shrink: 0;
 }
-.OO-modal-header h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--text-primary); }
+.OO-modal-header h2 { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--text-primary); }
 .OO-closeBtn { 
   background: var(--hover-bg); border: 1px solid var(--border-color); 
   cursor: pointer; color: var(--text-secondary); 
   width: 34px; height: 34px; border-radius: 9px;
   display: flex; align-items: center; justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
-.OO-closeBtn:hover { background: rgba(239, 68, 68, 0.12); color: #ef4444; border-color: rgba(239, 68, 68, 0.3); }
+.OO-closeBtn:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
 
 .OO-modal-body { 
   flex: 1; 
@@ -644,7 +641,7 @@
   flex-direction: column; 
   gap: 0.75rem;
   background: var(--bg-primary);
-  border-radius: 14px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-color);
   padding: 1.15rem;
   overflow: hidden;
@@ -659,13 +656,13 @@
   overflow-y: auto;
   min-height: 0;
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+  scrollbar-color: color-mix(in srgb, var(--text-tertiary) 25%, transparent) transparent;
 }
 .OO-modal-split-form::-webkit-scrollbar {
   width: 5px;
 }
 .OO-modal-split-form::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: color-mix(in srgb, var(--text-tertiary) 25%, transparent);
   border-radius: 4px;
 }
 
@@ -693,12 +690,11 @@
   font-weight: 700;
   cursor: pointer;
   border: none;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   text-decoration: none;
   user-select: none;
 }
 .OO-btn:hover {
-  transform: translateY(-1px);
 }
 .OO-btn:active {
   transform: scale(0.98);
@@ -712,11 +708,11 @@
 .OO-btn--confirm {
   background: var(--accent-primary);
   color: #ffffff;
-  box-shadow: 0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.3));
+  box-shadow: none;
 }
 .OO-btn--confirm:hover:not(:disabled) {
   filter: brightness(1.1);
-  box-shadow: 0 6px 16px var(--accent-glow, rgba(20, 184, 166, 0.4));
+  box-shadow: none;
 }
 
 .OO-btn--ghost {
@@ -731,7 +727,7 @@
 .OO-btn--block { flex: 1; justify-content: center; padding: 0.75rem 1rem; }
 
 /* Forms */
-.OO-formSection h3 { margin: 0 0 0.65rem; font-size: 0.9rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; flex-shrink: 0; }
+.OO-formSection h3 { margin: 0 0 0.65rem; font-size: 0.9rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0; font-weight: 700; flex-shrink: 0; }
 
 .OO-formCol { display: flex; flex-direction: column; gap: 0.65rem; }
 .OO-formCol label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; color: var(--text-secondary); font-weight: 600; }
@@ -743,28 +739,28 @@
   color: var(--text-primary);
   font-family: inherit;
   font-size: 0.9rem;
-  transition: all 0.18s;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   box-sizing: border-box;
 }
 .OO-formCol input:focus, .OO-formCol select:focus, .OO-formCol textarea:focus { 
-  border-color: var(--primary-color, #2563eb);
+  border-color: var(--primary-color);
   outline: none; 
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 /* Scan Bar */
 .OO-scanBar {
   display: flex; align-items: center; gap: 0;
   background: var(--bg-primary);
-  border: 2px solid var(--border-color, rgba(255,255,255,0.12));
+  border: 2px solid var(--border-color);
   border-radius: 0.85rem;
   margin-bottom: 1rem;
   transition: border-color 0.2s, box-shadow 0.2s;
   overflow: hidden;
 }
 .OO-scanBar:focus-within {
-  border-color: var(--primary-color, #2563eb);
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 .OO-scanBar-icon {
   display: flex; align-items: center; justify-content: center;
@@ -772,7 +768,7 @@
   color: var(--text-secondary);
   flex-shrink: 0;
 }
-.OO-scanBar:focus-within .OO-scanBar-icon { color: var(--primary-color, #2563eb); }
+.OO-scanBar:focus-within .OO-scanBar-icon { color: var(--primary-color); }
 .OO-scanBar input {
   border: none; background: transparent; color: var(--text-primary);
   flex: 1; outline: none; font-size: 1rem; padding: 0.75rem 0;
@@ -785,7 +781,7 @@
   cursor: pointer; padding: 0.75rem; border-radius: 0;
   transition: color 0.15s;
 }
-.OO-scanBar-clear:hover { color: #f87171; }
+.OO-scanBar-clear:hover { color: var(--danger); }
 
 /* Scan Hint (empty state) */
 .OO-scanHint, .OO-emptyCart {
@@ -793,7 +789,7 @@
   gap: 0.75rem;
   padding: 3rem 1.5rem;
   color: var(--text-secondary);
-  border: 2px dashed var(--border-color, rgba(255,255,255,0.1));
+  border: 2px dashed var(--border-color);
   border-radius: 1rem;
   text-align: center;
   background: rgba(255,255,255,0.01);
@@ -813,7 +809,7 @@
   font-size: 0.95rem; 
   color: var(--text-secondary); 
   text-transform: uppercase; 
-  letter-spacing: 0.05em; 
+  letter-spacing: 0; 
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -824,9 +820,9 @@
   overflow-y: auto;
   overflow-x: auto;
   border-radius: 0.6rem;
-  border: 1px solid var(--border-color, rgba(255,255,255,0.08));
+  border: 1px solid var(--border-color);
   margin-bottom: 0.85rem;
-  background: var(--bg-secondary, rgba(255,255,255,0.02));
+  background: var(--bg-secondary);
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,0.2) transparent;
 }
@@ -867,7 +863,7 @@
   font-weight: 700;
   background: var(--bg-tertiary);
   border-bottom: 2px solid var(--border-color); 
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 3px rgba(8, 10, 14, 0.05);
 }
 .OO-cartTable td { 
   padding: 0.6rem 0.85rem; 
@@ -877,24 +873,24 @@
 .OO-cartTable tr:last-child td { border-bottom: none; }
 
 .OO-cartProductName { font-weight: 700; color: var(--text-primary); font-size: 0.92rem; }
-.OO-cartProductSku { font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.15rem; font-family: monospace; }
+.OO-cartProductSku { font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.15rem; font-family: var(--font-mono); }
 .OO-cartVariant { font-size: 0.82rem; color: var(--text-secondary); }
-.OO-cartLineTotal { font-weight: 700; color: var(--text-primary); font-size: 0.95rem; font-family: 'Plus Jakarta Sans', monospace; }
+.OO-cartLineTotal { font-weight: 700; color: var(--text-primary); font-size: 0.95rem; font-family: var(--font-mono); }
 
 .OO-qtyWrapper { display: flex; align-items: center; }
 .OO-qtyInput, .OO-priceInput {
   width: 82px; padding: 0.4rem 0.5rem; border-radius: 6px;
   border: 1px solid var(--border-color);
   background: var(--bg-input); color: var(--text-primary); text-align: center;
-  transition: all 0.15s ease; font-weight: 600; font-size: 0.9rem;
-  font-family: 'Plus Jakarta Sans', monospace;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease); font-weight: 600; font-size: 0.9rem;
+  font-family: var(--font-mono);
 }
 .OO-qtyInput:focus, .OO-priceInput:focus { 
   border-color: var(--accent-primary); 
-  box-shadow: 0 0 0 3px var(--accent-glow, rgba(20, 184, 166, 0.15));
+  box-shadow: 0 0 0 3px var(--accent-glow);
   outline: none;
 }
-.OO-qtyInput--exceeded { border-color: #ef4444 !important; background: rgba(239,68,68,0.08); color: #f87171; }
+.OO-qtyInput--exceeded { border-color: var(--danger) !important; background: color-mix(in srgb, var(--danger) 8%, transparent); color: var(--danger); }
 
 /* Scanner Feedback Banners */
 .OO-scannerFeedback {
@@ -905,33 +901,33 @@
   margin-bottom: 0.75rem;
 }
 .OO-scannerFeedback--error {
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+  color: var(--danger);
 }
 .OO-scannerFeedback--success {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  color: #10b981;
+  background: color-mix(in srgb, var(--success) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
+  color: var(--success);
 }
 .OO-scannerFeedback--warning {
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  color: #f59e0b;
+  background: color-mix(in srgb, var(--warning) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
+  color: var(--warning);
 }
 .OO-removeBtn { 
   display: flex; align-items: center; justify-content: center;
-  background: none; border: none; color: #f87171; 
+  background: none; border: none; color: var(--danger); 
   cursor: pointer; padding: 0.4rem; border-radius: 0.4rem; 
-  transition: all 0.15s; opacity: 0.6;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease); opacity: 0.6;
 }
-.OO-removeBtn:hover { background: rgba(239,68,68,0.15); opacity: 1; transform: scale(1.05); }
+.OO-removeBtn:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); opacity: 1; }
 
 .OO-cartSummary { 
   display: flex; justify-content: space-between; align-items: center; 
   flex-wrap: wrap; gap: 0.75rem;
   padding: 0.75rem 1rem; background: rgba(255,255,255,0.02);
-  border-radius: 0.85rem; border: 1px solid var(--border-color, rgba(255,255,255,0.05));
+  border-radius: 0.85rem; border: 1px solid var(--border-color);
   flex-shrink: 0;
 }
 .OO-cartSummary-left { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -941,25 +937,25 @@
   font-size: 0.85rem; color: var(--text-secondary);
   display: flex; align-items: center; gap: 0.5rem;
   background: var(--bg-primary); padding: 0.45rem 0.75rem; border-radius: 0.6rem;
-  border: 1px solid var(--border-color, rgba(255,255,255,0.05));
+  border: 1px solid var(--border-color);
 }
-.OO-profit-positive { color: #22c55e; font-weight: 700; font-size: 0.95rem; }
-.OO-profit-negative { color: #ef4444; font-weight: 700; font-size: 0.95rem; }
+.OO-profit-positive { color: var(--success); font-weight: 700; font-size: 0.95rem; }
+.OO-profit-negative { color: var(--danger); font-weight: 700; font-size: 0.95rem; }
 
 .OO-discountRow { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; color: var(--text-secondary); }
 .OO-discountInput { 
   width: 110px; padding: 0.4rem 0.6rem; border-radius: 0.5rem; 
-  border: 1px solid var(--border-color, rgba(255,255,255,0.15)); 
+  border: 1px solid var(--border-color); 
   background: var(--bg-primary); color: var(--text-primary); 
   font-size: 0.9rem; transition: border-color 0.2s;
 }
-.OO-discountInput:focus { border-color: var(--primary-color, #2563eb); outline: none; }
+.OO-discountInput:focus { border-color: var(--primary-color); outline: none; }
 .OO-totalRow { 
   font-size: 1.05rem; display: flex; align-items: center; gap: 0.75rem; color: var(--text-secondary);
 }
-.OO-totalRow strong { font-size: 1.4rem; color: var(--primary-color, #2563eb); }
+.OO-totalRow strong { font-size: 1.4rem; color: var(--primary-color); }
 .OO-subtotalHint { font-size: 0.8rem; opacity: 0.7; }
-.OO-formError { background: rgba(239,68,68,0.15); color: #f87171; border-radius: 0.6rem; padding: 0.75rem; font-size: 0.875rem; margin-top: 0.75rem; }
+.OO-formError { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); border-radius: 0.6rem; padding: 0.75rem; font-size: 0.875rem; margin-top: 0.75rem; }
 
 /* Responsive adjustments for low vertical resolution (laptops & POS screens) */
 @media (max-height: 800px) {

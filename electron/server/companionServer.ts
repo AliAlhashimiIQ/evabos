@@ -418,7 +418,7 @@ function getCompanionHtml(): string {
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#0f172a">
-  <title>Sanad POS — الماسح الميداني</title>
+  <title>Wasl — الماسح الميداني</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="/vendor/html5-qrcode.min.js"></script>
@@ -1002,7 +1002,7 @@ function getCompanionHtml(): string {
 
   <!-- Header -->
   <header class="app-header">
-    <div class="app-logo">Sanad <b>POS</b></div>
+    <div class="app-logo">Wasl <b>وَصْل</b></div>
     <div class="conn-dot">متصل بالكاشير</div>
   </header>
 
@@ -1742,7 +1742,7 @@ function ensureWindowsFirewallRule(port: number): void {
   if (process.platform !== 'win32') return;
   try {
     const ports = `${port - 1}-${port}`;
-    const cmd = `netsh advfirewall firewall show rule name="Sanad POS Mobile Companion" >nul 2>&1 || netsh advfirewall firewall add rule name="Sanad POS Mobile Companion" dir=in action=allow protocol=TCP localport=${ports} profile=private,domain`;
+    const cmd = `netsh advfirewall firewall show rule name="Wasl Mobile Companion" >nul 2>&1 || netsh advfirewall firewall add rule name="Wasl Mobile Companion" dir=in action=allow protocol=TCP localport=${ports} profile=private,domain`;
     exec(cmd, () => {});
   } catch {}
 }

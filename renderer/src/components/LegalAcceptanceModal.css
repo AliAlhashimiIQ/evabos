@@ -5,11 +5,10 @@
     right: 0;
     bottom: 0;
     z-index: 11000;
-    background: rgba(15, 23, 42, 0.95);
+    background: rgba(8, 10, 14, 0.95);
     display: flex;
     align-items: center;
     justify-content: center;
-    backdrop-filter: blur(10px);
     padding: 2rem;
 }
 
@@ -17,12 +16,12 @@
     width: 100%;
     max-width: 800px;
     height: 90vh;
-    background: #1e293b;
+    background: var(--bg-tertiary);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 1.5rem;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 25px 50px -12px rgba(8, 10, 14, 0.5);
     overflow: hidden;
 }
 
@@ -44,16 +43,16 @@
     height: 12px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.2);
-    transition: all 0.3s;
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .LegalModal-progress .dot.active {
-    background: #3b82f6;
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    background: var(--accent-primary);
+    box-shadow: none;
 }
 
 .LegalModal-progress .dot.done {
-    background: #22c55e;
+    background: var(--success);
 }
 
 .LegalModal-header h1 {
@@ -64,7 +63,7 @@
 }
 
 .LegalModal-header p {
-    color: #94a3b8;
+    color: var(--text-tertiary);
     font-size: 0.9rem;
 }
 
@@ -72,7 +71,7 @@
     flex: 1;
     padding: 2rem;
     overflow-y: auto;
-    background: rgba(15, 23, 42, 0.5);
+    background: rgba(8, 10, 14, 0.5);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -80,7 +79,7 @@
     font-family: inherit;
     white-space: pre-wrap;
     word-wrap: break-word;
-    color: #e2e8f0;
+    color: var(--text-primary);
     line-height: 1.7;
     font-size: 0.95rem;
     padding-right: 1rem;
@@ -92,12 +91,12 @@
     flex-direction: column;
     align-items: center;
     gap: 1rem;
-    background: #1e293b;
+    background: var(--bg-tertiary);
 }
 
 .LegalModal-hint {
     font-size: 0.85rem;
-    color: #f59e0b;
+    color: var(--warning);
     animation: bounce 2s infinite;
 }
 
@@ -124,14 +123,13 @@
     font-weight: 600;
     font-size: 1rem;
     cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 4px 14px var(--accent-glow, rgba(20, 184, 166, 0.3));
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+    box-shadow: none;
 }
 
 .LegalModal-button:hover:not(:disabled) {
-    transform: translateY(-2px);
     filter: brightness(1.1);
-    box-shadow: 0 8px 18px var(--accent-glow, rgba(20, 184, 166, 0.4));
+    box-shadow: none;
 }
 
 .LegalModal-button:disabled {
@@ -146,7 +144,7 @@
 }
 
 .LegalModal-content::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.1);
+    background: rgba(8, 10, 14, 0.1);
 }
 
 .LegalModal-content::-webkit-scrollbar-thumb {

@@ -99,7 +99,7 @@ const OnlineOrdersPage = (): JSX.Element => {
   // New Modals State
   const [printingOrder, setPrintingOrder] = useState<OnlineOrder | null>(null);
   const [whatsAppOrder, setWhatsAppOrder] = useState<OnlineOrder | null>(null);
-  const [storeName, setStoreName] = useState('Sanad POS');
+  const [storeName, setStoreName] = useState('Wasl');
 
   // Auto-refresh state
   const [isAutoRefreshPaused, setIsAutoRefreshPaused] = useState(false);

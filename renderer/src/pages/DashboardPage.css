@@ -38,16 +38,16 @@
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 0.85rem;
-  background: var(--accent-glow, rgba(20, 184, 166, 0.12));
+  background: var(--accent-glow);
   color: var(--accent-primary);
-  border: 1px solid var(--accent-glow, rgba(20, 184, 166, 0.25));
+  border: 1px solid var(--accent-glow);
   flex-shrink: 0;
 }
 
 .Dashboard-titleSection h1 {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
@@ -66,7 +66,7 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.15rem 0.55rem;
-  border-radius: 99px;
+  border-radius: var(--radius-lg);
   font-size: 0.75rem;
   font-weight: 600;
   background: var(--bg-secondary);
@@ -101,7 +101,7 @@
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   white-space: nowrap;
 }
 
@@ -130,7 +130,7 @@
   padding: 0.2rem 0.55rem;
   border-radius: 0.45rem;
   border: 1px solid var(--border-color);
-  background: var(--bg-input, var(--bg-card));
+  background: var(--bg-input);
   color: var(--text-primary);
   font-size: 0.8rem;
   font-weight: 500;
@@ -147,7 +147,7 @@
   background: var(--bg-secondary);
   color: var(--text-primary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   flex-shrink: 0;
 }
 
@@ -155,7 +155,6 @@
   background: var(--hover-bg);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
-  transform: translateY(-1px);
 }
 
 /* ─── 2. Top Bento Grid (Key Metrics) ────────────────────────────── */
@@ -180,9 +179,8 @@
 }
 
 .Dashboard-bentoCard:hover {
-  transform: translateY(-2px);
   box-shadow: 0 8px 24px var(--shadow);
-  border-color: var(--accent-glow, rgba(20, 184, 166, 0.35));
+  border-color: var(--accent-glow);
 }
 
 /* Col spans */
@@ -239,28 +237,28 @@
 }
 
 .Dashboard-badgeIcon.blue {
-  background: var(--accent-glow, rgba(20, 184, 166, 0.12));
+  background: var(--accent-glow);
   color: var(--accent-primary);
 }
 
 .Dashboard-badgeIcon.green {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
 }
 
 .Dashboard-badgeIcon.purple {
-  background: var(--accent-glow, rgba(20, 184, 166, 0.12));
+  background: var(--accent-glow);
   color: var(--accent-primary);
 }
 
 .Dashboard-badgeIcon.amber {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
 }
 
 .Dashboard-badgeIcon.red {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
 }
 
 .Dashboard-cardTitle {
@@ -268,7 +266,7 @@
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .Dashboard-pillBadge {
@@ -276,33 +274,33 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.2rem 0.55rem;
-  border-radius: 99px;
+  border-radius: var(--radius-lg);
   font-size: 0.74rem;
   font-weight: 700;
 }
 
 .Dashboard-pillBadge.green {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
 }
 
 .Dashboard-pillBadge.red {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
 .Dashboard-pillBadge.blue {
-  background: var(--accent-glow, rgba(20, 184, 166, 0.12));
+  background: var(--accent-glow);
   color: var(--accent-primary);
-  border: 1px solid var(--accent-glow, rgba(20, 184, 166, 0.25));
+  border: 1px solid var(--accent-glow);
 }
 
 .Dashboard-pillBadge.purple {
-  background: var(--accent-glow, rgba(20, 184, 166, 0.12));
+  background: var(--accent-glow);
   color: var(--accent-primary);
-  border: 1px solid var(--accent-glow, rgba(20, 184, 166, 0.25));
+  border: 1px solid var(--accent-glow);
 }
 
 .Dashboard-cardBody {
@@ -311,7 +309,7 @@
 
 .Dashboard-mainMetric {
   font-size: 1.85rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
@@ -325,7 +323,7 @@
   font-size: 0.8rem;
   color: var(--text-secondary);
   padding-top: 0.6rem;
-  border-top: 1px solid var(--border-light, rgba(255, 255, 255, 0.05));
+  border-top: 1px solid var(--border-light);
 }
 
 .Dashboard-footerTag {
@@ -376,7 +374,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.06));
+  border-bottom: 1px solid var(--border-light);
   padding-bottom: 0.85rem;
   margin-bottom: 1rem;
 }
@@ -428,8 +426,8 @@
   max-width: 24px;
   border-radius: 5px 5px 0 0;
   min-height: 6px;
-  background: var(--accent-glow, rgba(20, 184, 166, 0.18));
-  transition: all 0.25s ease;
+  background: var(--accent-glow);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   cursor: pointer;
 }
 
@@ -439,8 +437,8 @@
 }
 
 .Dashboard-hourBar.peak {
-  background: linear-gradient(180deg, var(--accent-primary), var(--accent-hover, #0d9488));
-  box-shadow: 0 0 14px var(--accent-glow, rgba(20, 184, 166, 0.45));
+  background: var(--accent-primary);
+  box-shadow: none;
 }
 
 .Dashboard-hourLabel {
@@ -474,8 +472,8 @@
   max-width: 28px;
   border-radius: 5px 5px 0 0;
   min-height: 6px;
-  background: var(--accent-glow, rgba(20, 184, 166, 0.18));
-  transition: all 0.25s ease;
+  background: var(--accent-glow);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .Dashboard-dayBar:hover {
@@ -484,8 +482,8 @@
 }
 
 .Dashboard-dayBar.peak {
-  background: linear-gradient(180deg, var(--accent-primary), var(--accent-hover, #0d9488));
-  box-shadow: 0 0 14px var(--accent-glow, rgba(20, 184, 166, 0.45));
+  background: var(--accent-primary);
+  box-shadow: none;
 }
 
 .Dashboard-dayLabel {
@@ -530,7 +528,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.06));
+  border-bottom: 1px solid var(--border-light);
   padding-bottom: 0.85rem;
   margin-bottom: 1rem;
 }
@@ -597,7 +595,7 @@
   border: 1px solid var(--border-color);
   border-radius: 0.75rem;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .Dashboard-invoiceRow:hover {
@@ -683,21 +681,21 @@
 }
 
 .Dashboard-podiumRank.gold {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
-  border-color: rgba(245, 158, 11, 0.3);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 30%, transparent);
 }
 
 .Dashboard-podiumRank.silver {
-  background: rgba(148, 163, 184, 0.12);
-  color: #94a3b8;
-  border-color: rgba(148, 163, 184, 0.3);
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
+  color: var(--text-tertiary);
+  border-color: color-mix(in srgb, var(--text-tertiary) 30%, transparent);
 }
 
 .Dashboard-podiumRank.bronze {
-  background: rgba(217, 119, 6, 0.12);
-  color: #d97706;
-  border-color: rgba(217, 119, 6, 0.3);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 30%, transparent);
 }
 
 .Dashboard-podiumInfo {
@@ -716,16 +714,16 @@
 .Dashboard-podiumTrack {
   height: 6px;
   background: var(--bg-secondary);
-  border-radius: 99px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--border-color);
 }
 
 .Dashboard-podiumFill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent-hover, #0d9488), var(--accent-primary));
-  border-radius: 99px;
-  box-shadow: 0 0 8px var(--accent-glow);
+  background: var(--accent-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
 }
 
 .Dashboard-podiumStats {
@@ -766,7 +764,7 @@
   font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .Dashboard-dockGrid {
@@ -787,25 +785,23 @@
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .Dashboard-dockItem:hover {
   background: var(--hover-bg);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
-  transform: translateY(-2px);
 }
 
 .Dashboard-dockItem.primary {
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover, #0d9488));
+  background: var(--accent-primary);
   color: white;
   border-color: transparent;
-  box-shadow: 0 4px 14px var(--accent-glow, rgba(20, 184, 166, 0.35));
+  box-shadow: none;
 }
 
 .Dashboard-dockItem.primary:hover {
   filter: brightness(1.1);
   color: white;
-  transform: translateY(-2px);
 }

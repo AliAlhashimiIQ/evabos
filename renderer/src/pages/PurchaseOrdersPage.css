@@ -14,7 +14,7 @@
   background: var(--bg-card);
   color: var(--text-primary);
   margin-left: 0.5rem;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .PurchaseOrdersPage-actions button:hover {
@@ -25,19 +25,18 @@
   background: var(--accent-primary);
   border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.25));
+  box-shadow: none;
 }
 
 .PurchaseOrdersPage-actions .primary:hover {
   filter: brightness(1.1);
-  transform: translateY(-1px);
 }
 
 .PurchaseOrdersPage-alert {
   margin-bottom: 1rem;
   border-radius: 0.9rem;
-  border: 1px solid rgba(248, 113, 113, 0.6);
-  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid color-mix(in srgb, var(--danger) 60%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: #fecaca;
   padding: 0.8rem 1rem;
 }
@@ -59,7 +58,7 @@
 .PurchaseOrdersPage-form select,
 .PurchaseOrdersPage-form textarea {
   border-radius: 0.9rem;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
   padding: 0.65rem 0.85rem;
   background: var(--bg-input);
   color: var(--text-primary);
@@ -68,7 +67,7 @@
 .PurchaseOrdersPage-draft,
 .PurchaseOrdersPage-list {
   border-radius: 1.25rem;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
   background: var(--bg-input);
   padding: 1.25rem;
   margin-bottom: 1.5rem;
@@ -93,13 +92,13 @@
 .PurchaseOrdersPage-list th,
 .PurchaseOrdersPage-list td {
   padding: 0.85rem 0.9rem;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-tertiary) 10%, transparent);
 }
 
 .PurchaseOrdersPage-draft input {
   width: 100%;
   border-radius: 0.6rem;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
   padding: 0.4rem 0.5rem;
   background: var(--bg-input);
   color: var(--text-primary);
@@ -108,13 +107,13 @@
 .PurchaseOrdersPage-empty {
   padding: 2rem;
   text-align: center;
-  color: rgba(148, 163, 184, 0.85);
+  color: color-mix(in srgb, var(--text-tertiary) 85%, transparent);
 }
 
 .PurchaseOrdersPage-delete {
   border: none;
   background: transparent;
-  color: rgba(248, 113, 113, 0.9);
+  color: color-mix(in srgb, var(--danger) 90%, transparent);
   font-size: 1.1rem;
   cursor: pointer;
 }
@@ -132,14 +131,14 @@
 }
 
 .PurchaseOrdersPage-status.received {
-  background: rgba(74, 222, 128, 0.18);
-  color: #86efac;
+  background: color-mix(in srgb, var(--success) 18%, transparent);
+  color: var(--success);
 }
 
 .PurchaseOrdersPage-variantsOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(8, 10, 14, 0.6);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -149,7 +148,7 @@
 .PurchaseOrdersPage-variantsCard {
   width: min(900px, 95vw);
   background: var(--bg-input);
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 25%, transparent);
   border-radius: 1.25rem;
   padding: 1.5rem;
   display: flex;

@@ -14,14 +14,12 @@
 .PosLockOverlay-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(8, 10, 14, 0.72);
   animation: posLockFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 :root[data-theme='light'] .PosLockOverlay-backdrop {
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(8, 10, 14, 0.55);
 }
 
 /* Central Floating Security Card */
@@ -39,7 +37,7 @@
   align-items: center;
   text-align: center;
   box-shadow: 
-    0 25px 60px -12px rgba(0, 0, 0, 0.5),
+    0 25px 60px -12px rgba(8, 10, 14, 0.5),
     0 0 0 1px rgba(255, 255, 255, 0.08);
   animation: posLockSpringUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   box-sizing: border-box;
@@ -49,8 +47,8 @@
   background: #ffffff;
   border-color: rgba(226, 232, 240, 0.95);
   box-shadow: 
-    0 25px 60px -12px rgba(15, 23, 42, 0.2),
-    0 10px 25px -5px rgba(15, 23, 42, 0.1);
+    0 25px 60px -12px rgba(8, 10, 14, 0.2),
+    0 10px 25px -5px rgba(8, 10, 14, 0.1);
 }
 
 /* ─── Animated Security Emblem ─── */
@@ -68,7 +66,7 @@
   position: absolute;
   inset: -6px;
   border-radius: 1.35rem;
-  background: var(--accent-glow, rgba(20, 184, 166, 0.25));
+  background: var(--accent-glow);
   animation: emblemPulse 2.8s infinite cubic-bezier(0.4, 0, 0.6, 1);
   opacity: 0.6;
 }
@@ -78,13 +76,13 @@
   width: 100%;
   height: 100%;
   border-radius: 1.25rem;
-  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  background: var(--bg-card);
   border: 1.5px solid var(--accent-primary);
   color: var(--accent-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px var(--accent-glow, rgba(20, 184, 166, 0.3));
+  box-shadow: none;
 }
 
 :root[data-theme='light'] .PosLockOverlay-emblem {
@@ -100,7 +98,7 @@
 
 .PosLockOverlay-title {
   font-size: 1.45rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 0.45rem 0;
   letter-spacing: -0.01em;
@@ -130,7 +128,7 @@
 }
 
 :root[data-theme='light'] .PosLockOverlay-userCard {
-  background: #f8fafc;
+  background: var(--bg-tertiary);
   border-color: rgba(226, 232, 240, 0.85);
 }
 
@@ -138,15 +136,15 @@
   width: 38px;
   height: 38px;
   border-radius: 0.65rem;
-  background: linear-gradient(135deg, var(--accent-primary, #0d9488) 0%, #14b8a6 100%);
+  background: var(--accent-primary);
   color: #ffffff;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.95rem;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px var(--accent-glow, rgba(20, 184, 166, 0.25));
+  box-shadow: none;
 }
 
 .PosLockOverlay-userInfo {
@@ -159,7 +157,7 @@
 
 .PosLockOverlay-userName {
   font-size: 0.92rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   line-height: 1.2;
   white-space: nowrap;
@@ -178,8 +176,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 20%, transparent);
   flex-shrink: 0;
 }
 
@@ -203,7 +201,7 @@
 .PosLockOverlay-inputIcon {
   position: absolute;
   right: 14px;
-  color: var(--text-tertiary, #94a3b8);
+  color: var(--text-tertiary);
   pointer-events: none;
 }
 
@@ -219,20 +217,20 @@
   font-weight: 600;
   text-align: right;
   box-sizing: border-box;
-  transition: all 0.16s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   font-family: inherit;
 }
 
 :root[data-theme='light'] .PosLockOverlay-input {
-  background: #f8fafc;
+  background: var(--bg-tertiary);
   border-color: rgba(226, 232, 240, 0.95);
 }
 
 .PosLockOverlay-input:focus {
   outline: none;
-  border-color: var(--accent-primary, #14b8a6);
+  border-color: var(--accent-primary);
   background: var(--bg-card);
-  box-shadow: 0 0 0 3px var(--accent-glow, rgba(20, 184, 166, 0.2));
+  box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 .PosLockOverlay-eyeBtn {
@@ -240,7 +238,7 @@
   left: 10px;
   background: transparent;
   border: none;
-  color: var(--text-tertiary, #94a3b8);
+  color: var(--text-tertiary);
   cursor: pointer;
   padding: 6px;
   display: flex;
@@ -260,9 +258,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+  color: var(--danger);
   padding: 0.65rem 0.85rem;
   border-radius: 0.75rem;
   font-size: 0.82rem;
@@ -284,15 +282,14 @@
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  box-shadow: 0 4px 16px var(--accent-glow, rgba(20, 184, 166, 0.35));
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: none;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   box-sizing: border-box;
 }
 
 .PosLockOverlay-button:hover:not(:disabled) {
   filter: brightness(1.08);
-  transform: translateY(-1.5px);
-  box-shadow: 0 8px 22px var(--accent-glow, rgba(20, 184, 166, 0.45));
+  box-shadow: none;
 }
 
 .PosLockOverlay-button:active:not(:disabled) {
@@ -313,7 +310,7 @@
 .PosLockOverlay-hint {
   font-size: 0.76rem;
   font-weight: 500;
-  color: var(--text-tertiary, #94a3b8);
+  color: var(--text-tertiary);
   text-align: center;
   line-height: 1.4;
 }
@@ -330,14 +327,14 @@
   cursor: pointer;
   padding: 0.45rem 0.85rem;
   border-radius: 0.5rem;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   margin-top: 0.25rem;
   font-family: inherit;
 }
 
 .PosLockOverlay-logoutBtn:hover:not(:disabled) {
   color: var(--text-primary);
-  background: var(--hover-bg, rgba(255, 255, 255, 0.08));
+  background: var(--hover-bg);
 }
 
 /* Restricted State Notice */
@@ -346,9 +343,9 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  color: #f59e0b;
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
+  color: var(--warning);
   padding: 0.85rem 1rem;
   border-radius: 0.85rem;
   text-align: start;

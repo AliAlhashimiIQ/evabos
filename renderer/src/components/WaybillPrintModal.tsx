@@ -292,7 +292,7 @@ export const generateWaybillHtml = (
   <!-- Store Header -->
   <div class="store-header">
     ${storeSettings.showLogo && storeSettings.logoBase64 ? `<img src="${storeSettings.logoBase64}" class="store-logo" alt="Logo" />` : ''}
-    <div class="store-name">${storeSettings.storeName || 'Sanad POS'}</div>
+    <div class="store-name">${storeSettings.storeName || 'Wasl'}</div>
     ${storeSettings.phone ? `<div class="store-sub">هاتف المتجر: ${storeSettings.phone}</div>` : ''}
     ${storeSettings.address ? `<div class="store-sub">${storeSettings.address}</div>` : ''}
   </div>
@@ -385,7 +385,7 @@ export const generateWaybillHtml = (
 
   <div class="waybill-footer">
     <div>يرجى معاينة الطلب والتأكد من سلامة الشحنة عند الاستلام</div>
-    <div style="margin-top: 3px; font-weight: 700;">طُبع بواسطة نظام كاشير Sanad POS</div>
+    <div style="margin-top: 3px; font-weight: 700;">طُبع بواسطة نظام كاشير Wasl</div>
   </div>
 
   <!-- Thermal Paper Feed Spacer (advances paper cleanly past cutter/tear bar and exit mouth) -->
@@ -410,7 +410,7 @@ const WaybillPrintModal: React.FC<WaybillPrintModalProps> = ({
   const [barcodeDataUrl, setBarcodeDataUrl] = useState<string>('');
   const [isPrinting, setIsPrinting] = useState<boolean>(false);
   const [storeSettings, setStoreSettings] = useState({
-    storeName: 'Sanad POS',
+    storeName: 'Wasl',
     phone: '',
     address: '',
     logoBase64: '',
@@ -442,7 +442,7 @@ const WaybillPrintModal: React.FC<WaybillPrintModalProps> = ({
     if (!visible) return;
     const loadSettings = async () => {
       try {
-        const storeName = (await window.electronAPI?.getSetting('receipt_store_name')) || 'Sanad POS';
+        const storeName = (await window.electronAPI?.getSetting('receipt_store_name')) || 'Wasl';
         const phone = (await window.electronAPI?.getSetting('receipt_store_phone')) || '';
         const address = (await window.electronAPI?.getSetting('receipt_store_address')) || '';
         const logoBase64 = (await window.electronAPI?.getSetting('receipt_logo_base64')) || '';

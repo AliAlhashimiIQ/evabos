@@ -34,21 +34,21 @@
   font-weight: 700;
   color: var(--text-primary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
 .ProductVariantTable tbody tr {
-  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.08));
+  border-bottom: 1px solid var(--border-light);
   transition: background-color 0.15s ease;
 }
 
 .ProductVariantTable tbody tr:hover {
-  background: var(--hover-bg, rgba(99, 102, 241, 0.04));
+  background: var(--hover-bg);
 }
 
 .ProductVariantTable tbody tr.selected {
-  background: rgba(99, 102, 241, 0.08);
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
 }
 
 .ProductVariantTable td {
@@ -69,7 +69,7 @@
   height: 16px;
   border-radius: 4px;
   cursor: pointer;
-  accent-color: var(--accent-primary, #6366f1);
+  accent-color: var(--accent-primary);
   margin: 0;
   vertical-align: middle;
 }
@@ -108,13 +108,13 @@
 }
 
 .ProductVariantTable-codeMono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.88rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   white-space: nowrap;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 
 .ProductVariantTable-variantBadge {
@@ -140,7 +140,7 @@
 }
 
 .ProductVariantTable-cost {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   font-weight: 600;
@@ -154,7 +154,7 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.2rem 0.55rem;
-  border-radius: 99px;
+  border-radius: var(--radius-lg);
   font-size: 0.76rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -162,21 +162,21 @@
 }
 
 .ProductVariantTable-stockBadge.in-stock {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
 }
 
 .ProductVariantTable-stockBadge.low-stock {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
 }
 
 .ProductVariantTable-stockBadge.out-of-stock {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
 /* ─── Compact, Pixel-Perfect Action Toolbar ──────────────────────── */
@@ -207,20 +207,20 @@
 
 .ProductVariantTable-actBtn:hover {
   background: var(--hover-bg);
-  border-color: var(--accent-primary, #6366f1);
-  color: var(--accent-primary, #6366f1);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .ProductVariantTable-actBtn.adjust:hover {
-  background: rgba(99, 102, 241, 0.15);
-  border-color: var(--accent-primary, #6366f1);
-  color: var(--accent-primary, #6366f1);
+  background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .ProductVariantTable-actBtn.danger:hover {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.35);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
 }
 
 .ProductVariantTable-empty {

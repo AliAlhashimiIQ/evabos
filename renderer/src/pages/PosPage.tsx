@@ -5,7 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import {
   Search,
   Loader2,
-  Package,
+  ScanLine,
   Trash2,
   RotateCcw,
   X,
@@ -1058,24 +1058,10 @@ const PosPage = (): JSX.Element => {
             <button
               type="button"
               onClick={() => setIsCompanionModalOpen(true)}
-              style={{
-                background: 'var(--accent-glow, rgba(20, 184, 166, 0.12))',
-                border: '1px solid var(--accent-primary)',
-                color: 'var(--accent-primary)',
-                borderRadius: '8px',
-                padding: '0 10px',
-                fontSize: '0.8rem',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                whiteSpace: 'nowrap',
-                height: '38px',
-              }}
+              className="Pos-companionButton"
               title="ربط كاميرا الهاتف كماسح باركود وفاحص أسعار عبر الواي فاي"
             >
-              <Smartphone size={15} /> <span>ماسح الهاتف (QR)</span>
+              <Smartphone size={15} /> <span>ماسح الهاتف</span>
             </button>
           </div>
 
@@ -1156,8 +1142,15 @@ const PosPage = (): JSX.Element => {
           <div className="Pos-cartTableWrapper">
             {cart.length === 0 ? (
               <div className="Pos-empty">
-                <Package size={40} />
-                <p>{t('noItemsInCart')}</p>
+                <ScanLine size={36} strokeWidth={1.5} />
+                <p className="Pos-emptyTitle">{t('noItemsInCart')}</p>
+                <p className="Pos-emptyHint">امسح باركود القطعة أو اكتب رمزها ثم اضغط Enter</p>
+                <dl className="Pos-emptyKeys">
+                  <div><dt><kbd>Ctrl</kbd><kbd>Enter</kbd></dt><dd>{t('completeSale')}</dd></div>
+                  <div><dt><kbd>F9</kbd></dt><dd>{t('kickDrawerShortcut') || 'فتح درج النقد'}</dd></div>
+                  <div><dt><kbd>F10</kbd></dt><dd>{t('closeShiftShortcut') || 'إغلاق الصندوق'}</dd></div>
+                  <div><dt><kbd>Alt</kbd><kbd>1–4</kbd></dt><dd>{t('posTabs')}</dd></div>
+                </dl>
               </div>
             ) : (
               <table className="Pos-cartTable">
@@ -1193,10 +1186,10 @@ const PosPage = (): JSX.Element => {
                       <td className="Pos-priceCell">
                         {item.overridePrice != null ? (
                           <span>
-                            <span style={{ textDecoration: 'line-through', opacity: 0.45, fontSize: '0.78em', marginInlineEnd: 4 }}>
+                            <span className="Pos-oldPrice">
                               {item.product.salePriceIQD.toLocaleString('en-IQ')}
                             </span>
-                            <span style={{ color: '#10b981', fontWeight: 700 }}>
+                            <span className="Pos-newPrice">
                               {item.overridePrice.toLocaleString('en-IQ')}
                             </span>
                           </span>
@@ -1353,9 +1346,9 @@ const PosPage = (): JSX.Element => {
 
           {/* Mixed Payment Split Fields */}
           {paymentMethod === 'mixed' && (
-            <div className="Pos-fieldRow" style={{ background: 'rgba(59, 130, 246, 0.06)', padding: '0.6rem 0.75rem', borderRadius: '0.6rem', border: '1px solid rgba(59, 130, 246, 0.2)', marginBottom: '0.75rem' }}>
+            <div className="Pos-fieldRow Pos-mixedRow">
               <div className="Pos-field">
-                <label className="Pos-fieldLabel" style={{ fontSize: '0.8rem', color: '#1d4ed8' }}>
+                <label className="Pos-fieldLabel">
                   {document.documentElement.dir === 'rtl' ? 'المبلغ نقداً (كاش)' : 'Cash Amount'}
                 </label>
                 <CalculatorInput
@@ -1375,7 +1368,7 @@ const PosPage = (): JSX.Element => {
                 />
               </div>
               <div className="Pos-field">
-                <label className="Pos-fieldLabel" style={{ fontSize: '0.8rem', color: '#1d4ed8' }}>
+                <label className="Pos-fieldLabel">
                   {document.documentElement.dir === 'rtl' ? 'المبلغ بالبطاقة (كي كارد)' : 'Card Amount'}
                 </label>
                 <CalculatorInput
@@ -1508,14 +1501,11 @@ const PosPage = (): JSX.Element => {
 
           </div>
 
-          {/* Divider */}
-          <div className="Pos-divider" />
-
-          {/* Summary */}
-          <div className="Pos-summary">
+          {/* Summary, set as the receipt slip */}
+          <div className="Pos-summary Pos-receipt">
             <div className="Pos-summaryRow">
               <span>{t('subtotal')}</span>
-              <span>{subtotalIQD.toLocaleString('en-IQ')} IQD</span>
+              <span className="num">{subtotalIQD.toLocaleString('en-IQ')}</span>
             </div>
             {discountIQD > 0 && (
               <div className="Pos-summaryRow Pos-discountRow">
@@ -1528,29 +1518,26 @@ const PosPage = (): JSX.Element => {
                       : t('amount')}
                   )
                 </span>
-                <span>−{discountIQD.toLocaleString('en-IQ')} IQD</span>
+                <span className="num">−{discountIQD.toLocaleString('en-IQ')}</span>
               </div>
             )}
             <div className="Pos-summaryTotal">
               <span>{t('total')}</span>
-              <strong>{totalIQD.toLocaleString('en-IQ')} IQD</strong>
+              <strong className="num">{totalIQD.toLocaleString('en-IQ')} <small>IQD</small></strong>
             </div>
             {user?.role === 'admin' && (
               <>
-                <div
-                  className="Pos-summaryRow Pos-profitRow"
-                  style={{ color: profitIQD < 0 ? '#ef4444' : '#10b981' }}
-                >
+                <div className={`Pos-summaryRow Pos-profitRow${profitIQD < 0 ? ' is-loss' : ''}`}>
                   <span>
                     <DollarSign size={13} /> {profitIQD < 0 ? (t('estimatedLoss') || 'الخسارة المقدرة') : t('estimatedProfit')}
                   </span>
-                  <span style={{ fontWeight: 700 }}>
+                  <span className="num">
                     {profitIQD < 0 ? `-${Math.abs(profitIQD).toLocaleString('en-IQ')} IQD` : `${profitIQD.toLocaleString('en-IQ')} IQD`}
                   </span>
                 </div>
-                <div className="Pos-summaryRow" style={{ fontSize: '0.8rem', marginTop: '0.1rem' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>{t('profitStats') || 'Margin / Multiplier'}</span>
-                  <strong style={{ color: profitIQD < 0 ? '#ef4444' : '#10b981', fontWeight: '700' }}>
+                <div className={`Pos-summaryRow Pos-marginRow${profitIQD < 0 ? ' is-loss' : ''}`}>
+                  <span>{t('profitStats') || 'Margin / Multiplier'}</span>
+                  <strong className="num">
                     {profitPercent}% ({profitMultiplier}x)
                   </strong>
                 </div>
@@ -1690,11 +1677,13 @@ const PosPage = (): JSX.Element => {
           >
             {isSubmitting ? (
               <>
-                <Loader2 size={20} className="spin" /> {t('processing')}
+                <Loader2 size={18} className="spin" /> {t('processing')}
               </>
             ) : (
               <>
-                <CheckCircle2 size={20} /> {t('completeSale')} ({totalIQD.toLocaleString('en-IQ')} IQD)
+                <span className="Pos-completeLabel">{t('completeSale')}</span>
+                <span className="Pos-completeAmount num">{totalIQD.toLocaleString('en-IQ')} IQD</span>
+                <span className="Pos-completeKeys" aria-hidden><kbd>Ctrl</kbd><kbd>Enter</kbd></span>
               </>
             )}
           </button>

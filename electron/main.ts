@@ -48,7 +48,10 @@ import {
 import { checkEmailRecoveryOnStartup } from './db/emailReports';
 
 // Set explicit application name to lock userData directory across updates
-app.setName('Sanad POS');
+app.setName('Wasl');
+// Keep the data folder from the Sanad POS era so existing stores keep their database,
+// settings and licence after the rename. Must run before the app is ready.
+app.setPath('userData', path.join(app.getPath('appData'), 'Sanad POS'));
 
 // Enforce Windows Application User Model ID for taskbar grouping and icon binding
 if (process.platform === 'win32') {
@@ -58,7 +61,7 @@ if (process.platform === 'win32') {
 // Enforce single application instance (prevent opening multiple windows/tabs)
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
-  log.warn('[main] Another instance of Sanad POS is already running. Terminating duplicate instance.');
+  log.warn('[main] Another instance of Wasl is already running. Terminating duplicate instance.');
   app.quit();
 } else {
   app.on('second-instance', () => {
@@ -179,7 +182,7 @@ async function createWindow(): Promise<void> {
   log.info('[main] Resolved application icon path:', iconPath);
 
   mainWindow = new BrowserWindow({
-    title: 'Sanad POS - نظام سَنَد لإدارة المتاجر ونقاط البيع',
+    title: 'Wasl - نظام وَصْل لإدارة المتاجر ونقاط البيع',
     width: 1280,
     height: 850,
     minWidth: 1024,

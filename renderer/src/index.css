@@ -1,95 +1,226 @@
-* {
+/* ═══════════════════════════════════════════════════════════════════
+   Wasl design system
+   Carbon & paper: graphite surfaces, carbon-copy blue for action,
+   green/red/amber reserved for money meaning. Amounts are set in mono
+   like a thermal receipt.
+   ═══════════════════════════════════════════════════════════════════ */
+
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
+@import '@fontsource-variable/readex-pro/index.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-/* Theme Variables */
+:root {
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, 'Segoe UI', Tahoma, sans-serif;
+  --font-display: 'Readex Pro Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, Consolas, monospace;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 90ms;
+  --dur: 150ms;
+
+  --sidebar-w: 236px;
+  --sidebar-rail: 64px;
+  --header-h: 56px;
+
+  /* Receipt paper stays light in both themes: it is the one physical object. */
+  --paper: #fbfbf9;
+  --paper-ink: #1a1c21;
+  --paper-muted: #6b707b;
+  --paper-rule: #d9dad6;
+}
+
+/* ─── Dark: graphite ─── */
 :root[data-theme='dark'] {
-  --bg-primary: #0f172a;        /* Deep matte slate - prevents reflective mirror glare */
-  --bg-secondary: #131c31;      /* Elevated structural layer for sidebar/nav */
-  --bg-tertiary: #1c273d;       /* Sub-containers and table headers */
-  --bg-card: #1e293b;           /* Elevated high-contrast card surface (Slate 800) */
-  --bg-input: #151f33;          /* Distinct, visible inputs with defined contrast */
-  --text-primary: #ffffff;      /* Pure crisp white for maximum legibility */
-  --text-secondary: #cbd5e1;    /* Slate 300 - clear high contrast even under ambient glare */
-  --text-tertiary: #94a3b8;     /* Slate 400 - clean muted metadata */
-  --border-color: rgba(255, 255, 255, 0.14); /* Crisp, visible structure */
-  --border-light: rgba(255, 255, 255, 0.08); /* Secondary subtle dividers */
-  --shadow: rgba(0, 0, 0, 0.55);
-  --hover-bg: rgba(255, 255, 255, 0.08);
-  --accent-primary: #14b8a6;
-  --primary-color: #14b8a6;
-  --primary: #14b8a6;
-  --accent-glow: rgba(20, 184, 166, 0.35);
+  --bg-primary: #121418;
+  --bg-secondary: #171a1f;
+  --bg-tertiary: #1d2026;
+  --bg-card: #1a1d23;
+  --bg-raised: #22262d;
+  --bg-input: #14161b;
+  --text-primary: #eceef2;
+  --text-secondary: #a8adb8;
+  --text-tertiary: #767c88;
+  --text-on-accent: #ffffff;
+  --border-color: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-light: rgba(255, 255, 255, 0.055);
+  --shadow: rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --hover-bg: rgba(255, 255, 255, 0.05);
+  --active-bg: rgba(255, 255, 255, 0.08);
+  --scrim: rgba(6, 7, 9, 0.62);
+
+  --accent-primary: #6b7bff;
+  --accent-strong: #8692ff;
+  --accent-soft: rgba(107, 123, 255, 0.14);
+  --accent-glow: rgba(107, 123, 255, 0.28);
+
+  --success: #3cc48a;
+  --success-soft: rgba(60, 196, 138, 0.13);
+  --danger: #f06a6a;
+  --danger-soft: rgba(240, 106, 106, 0.13);
+  --warning: #e7b14a;
+  --warning-soft: rgba(231, 177, 74, 0.14);
+  --info: #5fb3e8;
+  --info-soft: rgba(95, 179, 232, 0.13);
+
   color-scheme: dark;
 }
 
+/* ─── Light: paper ─── */
 :root[data-theme='light'] {
-  --bg-primary: #f8fafc;
+  --bg-primary: #f2f3f5;
   --bg-secondary: #ffffff;
-  --bg-tertiary: #f1f5f9;
+  --bg-tertiary: #f6f7f9;
   --bg-card: #ffffff;
-  --bg-input: #f8fafc;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #64748b;
-  --border-color: rgba(226, 232, 240, 0.9);
-  --border-light: rgba(241, 245, 249, 0.95);
-  --shadow: rgba(15, 23, 42, 0.06);
-  --hover-bg: rgba(241, 245, 249, 0.85);
-  --accent-primary: #0d9488;
-  --primary-color: #0d9488;
-  --primary: #0d9488;
-  --accent-glow: rgba(13, 148, 136, 0.2);
+  --bg-raised: #ffffff;
+  --bg-input: #ffffff;
+  --text-primary: #16181d;
+  --text-secondary: #535a67;
+  --text-tertiary: #80868f;
+  --text-on-accent: #ffffff;
+  --border-color: #e2e4e9;
+  --border-strong: #cfd2d9;
+  --border-light: #eceef1;
+  --shadow: rgba(20, 24, 33, 0.08);
+  --shadow-pop: 0 12px 32px -10px rgba(20, 24, 33, 0.22), 0 0 0 1px rgba(20, 24, 33, 0.07);
+  --hover-bg: rgba(20, 24, 33, 0.04);
+  --active-bg: rgba(20, 24, 33, 0.07);
+  --scrim: rgba(20, 24, 33, 0.38);
+
+  --accent-primary: #3443d6;
+  --accent-strong: #2a37b8;
+  --accent-soft: rgba(52, 67, 214, 0.09);
+  --accent-glow: rgba(52, 67, 214, 0.2);
+
+  --success: #17885a;
+  --success-soft: rgba(23, 136, 90, 0.1);
+  --danger: #cc3535;
+  --danger-soft: rgba(204, 53, 53, 0.09);
+  --warning: #a86b12;
+  --warning-soft: rgba(196, 128, 22, 0.12);
+  --info: #1f78b4;
+  --info-soft: rgba(31, 120, 180, 0.1);
+
   color-scheme: light;
+}
+
+/* Legacy aliases used across older stylesheets */
+:root {
+  --primary: var(--accent-primary);
+  --primary-color: var(--accent-primary);
+  --accent-hover: var(--accent-strong);
+  --accent-color: var(--accent-primary);
+  --card-bg: var(--bg-card);
+  --border: var(--border-color);
+  --text: var(--text-primary);
+  --text-muted: var(--text-tertiary);
+  --success-color: var(--success);
+  --danger-color: var(--danger);
+  --warning-color: var(--warning);
+  --accent: var(--accent-primary);
+  --brand-primary: var(--accent-primary);
+  --text-link: var(--accent-primary);
+  --bg-subtle: var(--bg-tertiary);
+  --bg-surface: var(--bg-card);
+  --bg-surface-elevated: var(--bg-raised);
+  --bg-surface-secondary: var(--bg-tertiary);
 }
 
 html,
 body {
   height: 100%;
-  font-family: 'Cairo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   background: var(--bg-primary);
   color: var(--text-primary);
-  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+  font-feature-settings: 'tnum' 1;
 }
 
-/* RTL Support */
-[dir="rtl"] {
-  font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
-}
-
-[dir="rtl"] body {
+[dir='rtl'] body {
   text-align: right;
 }
 
-[dir="rtl"] input,
-[dir="rtl"] textarea,
-[dir="rtl"] select {
+[dir='rtl'] input,
+[dir='rtl'] textarea,
+[dir='rtl'] select {
   text-align: right;
 }
 
-/* Sleek minimalist scrollbars (macOS / iOS style) */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+::selection {
+  background: var(--accent-glow);
+}
+
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: var(--border-strong);
   border-radius: 999px;
-  transition: background 0.2s ease;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: var(--text-tertiary);
+  background-clip: padding-box;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+code,
+kbd {
+  font-family: var(--font-mono);
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.35em;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
 }
 
 #root {
@@ -97,27 +228,117 @@ code {
   position: relative;
 }
 
-/* Global button styles */
 button {
   font-family: inherit;
   cursor: pointer;
   border: none;
   background: none;
   font-size: inherit;
+  color: inherit;
 }
 
-/* Global input styles */
+button:disabled {
+  cursor: not-allowed;
+}
+
 input,
 textarea,
 select {
   font-family: inherit;
   font-size: inherit;
+  color: inherit;
 }
 
-/* Disable text selection on UI elements */
+a {
+  color: var(--accent-primary);
+}
+
+/* ─── Base layer: low-specificity defaults every page inherits ─── */
+
+:where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), select, textarea) {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+:where(input, select, textarea)::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+}
+
+:where(input:not([type='checkbox']):not([type='radio']), select, textarea):hover {
+  border-color: var(--border-strong);
+}
+
+:where(input, select, textarea):focus {
+  outline: none;
+}
+
+:where(input:not([type='checkbox']):not([type='radio']), select, textarea):focus-visible,
+:where(input:not([type='checkbox']):not([type='radio']), select, textarea):focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent-primary);
+}
+
+:where(button, a, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+:where(button:not(:disabled)):active {
+  transform: scale(0.98);
+}
+
+:where(table) {
+  border-collapse: collapse;
+}
+
+:where(th) {
+  font-weight: 600;
+}
+
+:where(td, th) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Utility: amounts, codes and counters set like a receipt */
+.num,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.spin {
+  animation: wasl-spin 0.9s linear infinite;
+}
+
+@keyframes wasl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .Layout-sidebar,
 .Layout-header,
 button {
   user-select: none;
   -webkit-user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

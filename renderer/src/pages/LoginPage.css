@@ -3,17 +3,17 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%);
 }
 
 .LoginPage-container {
   background: var(--bg-card);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
   border-radius: 1.5rem;
   padding: 3rem;
   width: 100%;
   max-width: 420px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 60px rgba(8, 10, 14, 0.5);
 }
 
 .LoginPage-header {
@@ -30,7 +30,7 @@
 
 .LoginPage-header p {
   color: var(--text-secondary);
-  /* was: rgba(148, 163, 184, 0.8); */
+  /* was: color-mix(in srgb, var(--text-tertiary) 80%, transparent); */
   margin: 0;
   font-size: 0.95rem;
 }
@@ -49,14 +49,14 @@
 
 .LoginPage-field label {
   color: var(--text-secondary);
-  /* was: rgba(148, 163, 184, 0.9); */
+  /* was: color-mix(in srgb, var(--text-tertiary) 90%, transparent); */
   font-size: 0.9rem;
   font-weight: 500;
 }
 
 .LoginPage-field input {
   background: var(--bg-input);
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 25%, transparent);
   border-radius: 0.75rem;
   padding: 0.875rem 1rem;
   color: var(--text-primary);
@@ -67,7 +67,7 @@
 .LoginPage-field input:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--accent-glow, rgba(20, 184, 166, 0.2));
+  box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 .LoginPage-field input:disabled {
@@ -76,8 +76,8 @@
 }
 
 .LoginPage-error {
-  background: rgba(248, 113, 113, 0.15);
-  border: 1px solid rgba(248, 113, 113, 0.5);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
   color: #fecaca;
   padding: 0.875rem;
   border-radius: 0.75rem;
@@ -94,9 +94,9 @@
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   margin-top: 0.5rem;
-  box-shadow: 0 4px 14px var(--accent-glow, rgba(20, 184, 166, 0.3));
+  box-shadow: none;
 }
 
 .LoginPage-button:hover:not(:disabled) {
@@ -112,12 +112,12 @@
   margin-top: 2rem;
   text-align: center;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  border-top: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
 }
 
 .LoginPage-footer p {
   color: var(--text-secondary);
-  /* was: rgba(148, 163, 184, 0.6); */
+  /* was: color-mix(in srgb, var(--text-tertiary) 60%, transparent); */
   font-size: 0.85rem;
   margin: 0;
 }

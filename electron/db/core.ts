@@ -216,7 +216,7 @@ const seedInitialData = async (): Promise<void> => {
   const existingBranch = await get<{ id: number }>('SELECT id FROM branches LIMIT 1');
   let branchId = existingBranch?.id;
   if (!branchId) {
-    await run('INSERT INTO branches (name, address, phone) VALUES (?, ?, ?)', ['سَنَد - الفرع الرئيسي', 'Baghdad, Iraq', '+964-000-0000']);
+    await run('INSERT INTO branches (name, address, phone) VALUES (?, ?, ?)', ['الفرع الرئيسي', 'Baghdad, Iraq', '+964-000-0000']);
     branchId = (await get<{ id: number }>('SELECT id FROM branches ORDER BY id DESC LIMIT 1'))?.id;
   }
   const adminUser = await get<{ id: number }>('SELECT id FROM users WHERE username = ? LIMIT 1', ['admin']);

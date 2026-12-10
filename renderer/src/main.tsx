@@ -8,7 +8,14 @@ import { ToastProvider } from './contexts/ToastContext';
 import App from './App';
 import './index.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+async function boot(): Promise<void> {
+  // Browser preview/demo mode only; stripped from production builds.
+  if (import.meta.env.VITE_DEMO === '1') {
+    const { installDemoApi } = await import('./demo/demoApi');
+    installDemoApi();
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <HashRouter>
       <ThemeProvider>
@@ -22,4 +29,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       </ThemeProvider>
     </HashRouter>
   </React.StrictMode>,
-);
+  );
+}
+
+void boot();

@@ -55,7 +55,6 @@
 }
 
 .SalesHistory-kpiCard:hover {
-  transform: translateY(-2px);
   box-shadow: 0 4px 14px var(--shadow);
 }
 
@@ -70,28 +69,28 @@
 }
 
 .SalesHistory-kpiIcon.blue {
-  background: rgba(99, 102, 241, 0.12);
-  color: var(--accent-primary, #6366f1);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
 }
 
 .SalesHistory-kpiIcon.green {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
 }
 
 .SalesHistory-kpiIcon.purple {
-  background: rgba(168, 85, 247, 0.12);
-  color: #a855f7;
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
 }
 
 .SalesHistory-kpiIcon.amber {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
 }
 
 .SalesHistory-kpiIcon.red {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
 }
 
 .SalesHistory-kpiData {
@@ -130,7 +129,7 @@
   align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.05));
+  border-bottom: 1px solid var(--border-light);
   padding-bottom: 0.85rem;
 }
 
@@ -143,21 +142,21 @@
   background: var(--bg-secondary);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .SalesHistory-presetBtn:hover {
   background: var(--hover-bg);
   color: var(--text-primary);
-  border-color: var(--accent-primary, #6366f1);
+  border-color: var(--accent-primary);
 }
 
 .SalesHistory-presetBtn.active {
-  background: var(--accent-primary, #6366f1);
+  background: var(--accent-primary);
   color: white;
   border-color: transparent;
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+  box-shadow: none;
 }
 
 .SalesHistory-controlsBar {
@@ -190,16 +189,16 @@
   padding-inline-start: 2.5rem;
   border-radius: 0.55rem;
   border: 1.5px solid var(--border-color);
-  background: var(--bg-input, var(--bg-secondary));
+  background: var(--bg-input);
   color: var(--text-primary);
   font-size: 0.9rem;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .SalesHistory-searchBox input:focus {
   outline: none;
-  border-color: var(--accent-primary, #6366f1);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
   background: var(--bg-card);
 }
 
@@ -227,7 +226,7 @@
   padding: 0.45rem 0.75rem;
   border-radius: 0.55rem;
   border: 1.5px solid var(--border-color);
-  background: var(--bg-input, var(--bg-secondary));
+  background: var(--bg-input);
   color: var(--text-primary);
   font-size: 0.88rem;
   font-weight: 500;
@@ -235,8 +234,8 @@
 
 .SalesHistory-dateGroup input[type="date"]:focus {
   outline: none;
-  border-color: var(--accent-primary, #6366f1);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
 }
 
 .SalesHistory-actions {
@@ -256,7 +255,7 @@
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-primary);
@@ -264,20 +263,19 @@
 
 .SalesHistory-btn:hover:not(:disabled) {
   background: var(--hover-bg);
-  border-color: var(--accent-primary, #6366f1);
-  color: var(--accent-primary, #6366f1);
-  transform: translateY(-1px);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .SalesHistory-btn.primary {
-  background: var(--accent-primary, #6366f1);
+  background: var(--accent-primary);
   color: white;
   border-color: transparent;
-  box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+  box-shadow: none;
 }
 
 .SalesHistory-btn.primary:hover:not(:disabled) {
-  background: var(--accent-hover, #4f46e5);
+  background: var(--accent-hover);
   color: white;
 }
 
@@ -313,7 +311,7 @@
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   border-bottom: 1.5px solid var(--border-color);
   white-space: nowrap;
 }
@@ -322,7 +320,7 @@
   padding: 0.85rem 1.1rem;
   font-size: 0.88rem;
   color: var(--text-primary);
-  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.05));
+  border-bottom: 1px solid var(--border-light);
   vertical-align: middle;
 }
 
@@ -341,7 +339,7 @@
   gap: 0.35rem;
   font-weight: 700;
   font-size: 0.9rem;
-  color: var(--accent-primary, #6366f1);
+  color: var(--accent-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -350,8 +348,8 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.15rem 0.45rem;
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
   border-radius: 0.35rem;
   font-size: 0.72rem;
   font-weight: 600;
@@ -382,7 +380,7 @@
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 
 /* ─── Payment Badges ─────────────────────────────────────────────── */
@@ -399,25 +397,25 @@
 }
 
 .SalesHistory-payBadge.green {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
 }
 
 .SalesHistory-payBadge.blue {
-  background: rgba(99, 102, 241, 0.12);
-  color: var(--accent-primary, #6366f1);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, transparent);
 }
 
 .SalesHistory-payBadge.purple {
-  background: rgba(168, 85, 247, 0.12);
-  color: #a855f7;
-  border: 1px solid rgba(168, 85, 247, 0.25);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, transparent);
 }
 
 .SalesHistory-payBadge.gray {
-  background: rgba(148, 163, 184, 0.12);
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
   color: var(--text-secondary);
   border: 1px solid var(--border-color);
 }
@@ -440,20 +438,19 @@
   background: var(--bg-secondary);
   color: var(--text-primary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .SalesHistory-actionIconBtn:hover {
   background: var(--hover-bg);
-  border-color: var(--accent-primary, #6366f1);
-  color: var(--accent-primary, #6366f1);
-  transform: translateY(-1px);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .SalesHistory-actionIconBtn.danger:hover {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  color: var(--danger);
 }
 
 /* ─── Detail View Styles ─────────────────────────────────────────── */

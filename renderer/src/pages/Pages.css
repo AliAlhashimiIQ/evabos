@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
-   EVA POS – Native Canvas Page Styles
-   Clean, full-bleed desktop layout without artificial card nesting
-   ═══════════════════════════════════════════════════════════════════ */
-
 .Page {
   background: transparent;
   border: none;
@@ -10,13 +5,12 @@
   padding: 0;
   box-shadow: none;
   width: 100%;
-  box-sizing: border-box;
 }
 
 .Page h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
   color: var(--text-primary);
 }
 

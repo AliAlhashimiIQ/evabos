@@ -12,7 +12,7 @@
 
 .CustomersPage-header h1 {
   font-size: 1.75rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 }
@@ -70,15 +70,15 @@
 }
 
 .CustomersPage-actions button:not(.ghost) {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: var(--success);
 }
 
 .CustomersPage-alert {
   margin-bottom: 1rem;
   border-radius: 0.75rem;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  background: rgba(239, 68, 68, 0.08);
-  color: #ef4444;
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
   padding: 0.8rem 1.25rem;
   font-size: 0.88rem;
   font-weight: 500;
@@ -104,7 +104,7 @@
   border: 1px solid var(--border-color);
   border-radius: 1rem;
   overflow: hidden;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 6px -1px rgba(8, 10, 14, 0.05);
 }
 
 .CustomersPage-list ul {
@@ -130,7 +130,7 @@
 }
 
 .CustomersPage-list li.active {
-  background: var(--accent-glow, rgba(20, 184, 166, 0.08));
+  background: var(--accent-glow);
   border-inline-start: 4px solid var(--accent-primary);
   padding-inline-start: calc(1.25rem - 4px);
 }
@@ -161,7 +161,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 6px -1px rgba(8, 10, 14, 0.05);
 }
 
 .CustomersPage-detailsHeader {
@@ -174,7 +174,7 @@
 
 .CustomersPage-detailsInfo h2 {
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 }
@@ -193,37 +193,37 @@
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
 }
 
 .tier-platinum {
   background: rgba(147, 51, 234, 0.12);
-  color: #a855f7;
+  color: var(--accent-primary);
   border: 1px solid rgba(147, 51, 234, 0.25);
 }
 
 .tier-gold {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
 }
 
 .tier-silver {
-  background: rgba(148, 163, 184, 0.15);
+  background: color-mix(in srgb, var(--text-tertiary) 15%, transparent);
   color: var(--text-secondary);
   border: 1px solid var(--border-color);
 }
 
 .tier-bronze {
   background: rgba(180, 83, 9, 0.12);
-  color: #b45309;
+  color: var(--warning);
   border: 1px solid rgba(180, 83, 9, 0.25);
 }
 
 .tier-new {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
 }
 
 /* ── Metrics Cards Grid ──────────────────────────────────────── */
@@ -248,12 +248,11 @@
   flex-direction: column;
   gap: 0.35rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 3px rgba(8, 10, 14, 0.05);
 }
 
 .CustomersPage-metricCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px -1px rgba(8, 10, 14, 0.1);
 }
 
 .CustomersPage-metricCard-label {
@@ -264,21 +263,21 @@
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
 }
 
 .CustomersPage-metricCard strong {
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
 .CustomersPage-metricCard--spent strong {
-  color: #10b981;
+  color: var(--success);
 }
 
 .CustomersPage-metricCard--points strong {
-  color: #f59e0b;
+  color: var(--warning);
 }
 
 /* ── Purchase History ────────────────────────────────────────── */
@@ -371,8 +370,7 @@
 .CustomersPage-modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
+  background: rgba(8, 10, 14, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -390,7 +388,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 20px 40px rgba(8, 10, 14, 0.2);
 }
 
 .CustomersPage-modal header {
@@ -420,7 +418,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .CustomersPage-modal header button:hover {
@@ -470,7 +468,7 @@
 
 /* Link Sale Button */
 .link-sale-btn {
-  background: var(--accent-glow, rgba(20, 184, 166, 0.12));
+  background: var(--accent-glow);
   color: var(--accent-primary);
   border: 1px solid var(--accent-primary);
   padding: 0.4rem 0.85rem;
@@ -478,7 +476,7 @@
   font-weight: 600;
   cursor: pointer;
   font-size: 0.82rem;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .link-sale-btn:hover {

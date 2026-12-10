@@ -2,8 +2,7 @@
 .WB-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(6px);
+  background: rgba(8, 10, 14, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,10 +17,10 @@
 }
 
 .WB-modal {
-  background: var(--bg-card, #1e222d);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 1rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 50px rgba(8, 10, 14, 0.45);
   width: 100%;
   max-width: 820px;
   max-height: 90vh;
@@ -41,8 +40,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.15rem 1.5rem;
-  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
-  background: var(--bg-secondary, #151821);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-secondary);
 }
 
 .WB-header-title {
@@ -52,38 +51,38 @@
 }
 
 .WB-icon {
-  color: var(--accent-primary, #6366f1);
+  color: var(--accent-primary);
 }
 
 .WB-header-title h3 {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--text-primary, #fff);
+  color: var(--text-primary);
 }
 
 .WB-header-title p {
   margin: 0.15rem 0 0;
   font-size: 0.82rem;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
 }
 
 .WB-closeBtn {
   background: transparent;
   border: none;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 0.4rem;
   border-radius: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .WB-closeBtn:hover {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
 }
 
 .WB-body {
@@ -117,16 +116,16 @@
 .WB-label {
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--text-primary, #fff);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 0.45rem;
 }
 
 .WB-select {
-  background: var(--bg-secondary, #151821);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
-  color: var(--text-primary, #fff);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
   padding: 0.65rem 0.85rem;
   border-radius: 0.65rem;
   font-size: 0.9rem;
@@ -135,18 +134,18 @@
 }
 
 .WB-select:focus {
-  border-color: var(--accent-primary, #6366f1);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 20%, transparent);
 }
 
 .WB-hint {
   font-size: 0.75rem;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
 }
 
 .WB-detailsCard {
-  background: var(--bg-secondary, #151821);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
   border-radius: 0.75rem;
   padding: 1rem;
   display: flex;
@@ -163,14 +162,14 @@
 }
 
 .WB-detailKey {
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   gap: 0.35rem;
 }
 
 .WB-detailVal {
-  color: var(--text-primary, #fff);
+  color: var(--text-primary);
   text-align: left;
 }
 
@@ -181,17 +180,17 @@
 .WB-totalRow {
   margin-top: 0.5rem;
   padding-top: 0.75rem;
-  border-top: 1px dashed var(--border-color, rgba(255, 255, 255, 0.12));
+  border-top: 1px dashed var(--border-color);
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 0.92rem;
-  color: var(--text-primary, #fff);
+  color: var(--text-primary);
 }
 
 .WB-totalRow strong {
   font-size: 1.15rem;
-  color: #10b981;
+  color: var(--success);
 }
 
 .WB-actions {
@@ -211,32 +210,31 @@
   font-weight: 700;
   font-size: 0.92rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   border: none;
 }
 
 .WB-btn--ghost {
   background: transparent;
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
-  color: var(--text-secondary, #94a3b8);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
 }
 
 .WB-btn--ghost:hover:not(:disabled) {
-  background: var(--hover-bg, rgba(255, 255, 255, 0.05));
-  color: var(--text-primary, #fff);
+  background: var(--hover-bg);
+  color: var(--text-primary);
 }
 
 .WB-btn--primary {
   flex: 1;
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  background: var(--accent-primary);
   color: #fff;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+  box-shadow: none;
 }
 
 .WB-btn--primary:hover:not(:disabled) {
   opacity: 0.92;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.45);
+  box-shadow: none;
 }
 
 .WB-btn:disabled {
@@ -263,15 +261,15 @@
 .WB-previewHeader {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0;
 }
 
 .WB-thermalPaperWrap {
   background: #ffffff;
   border-radius: 4px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(8, 10, 14, 0.35);
   width: 100%;
   max-width: 300px;
   height: 480px;

@@ -1,37 +1,53 @@
-import { useState, useEffect } from 'react';
-import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Lock, LogOut, Moon, PanelRightClose, PanelRightOpen, Search, Sun, Unlock } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
 import { ShortcutOverlay } from '../components/ShortcutOverlay';
-import logoImg from '../assets/logo.png';
-import { 
-  LayoutDashboard, 
-  ShoppingCart, 
-  Receipt, 
-  Package, 
-  Truck, 
-  ShoppingBag,
-  Users, 
-  RotateCcw, 
-  Wallet, 
-  Landmark,
-  BarChart3, 
-  UserCog, 
-  Store, 
-  History, 
-  Database, 
-  Settings,
-  LogOut,
-  Lock,
-  Unlock,
-  Globe,
-  Clock,
-  Sun,
-  Moon,
-} from 'lucide-react';
+import { CommandPalette, type Command } from '../components/CommandPalette';
+import { BrandMark } from '../components/BrandMark';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { BRAND } from '../brand';
+import { NAV_GROUPS, findNavItem, type Role } from './navigation';
 import './MainLayout.css';
+
+const COLLAPSE_KEY = 'wasl_sidebar_collapsed';
+
+/** Lives in its own component so the once-a-minute tick never re-renders the page below it. */
+const HeaderClock = memo(function HeaderClock(): JSX.Element {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval> | undefined;
+    // Align ticks to the minute boundary, then tick once a minute.
+    const timeout = setTimeout(() => {
+      setNow(new Date());
+      interval = setInterval(() => setNow(new Date()), 60_000);
+    }, 60_000 - (Date.now() % 60_000));
+    return () => {
+      clearTimeout(timeout);
+      if (interval) clearInterval(interval);
+    };
+  }, []);
+
+  return (
+    <div className="Layout-clock" title="الوقت الحالي">
+      <span className="Layout-clockTime">
+        {now.toLocaleTimeString('ar-IQ', { hour: 'numeric', minute: '2-digit', hour12: true })}
+      </span>
+      <span className="Layout-clockDate">
+        {now.toLocaleDateString('ar-IQ', { weekday: 'long', day: 'numeric', month: 'long' })}
+      </span>
+    </div>
+  );
+});
+
+const ROLE_LABELS: Record<Role, string> = {
+  admin: 'مسؤول النظام',
+  manager: 'مدير',
+  cashier: 'كاشير',
+};
 
 const MainLayout = (): JSX.Element => {
   const { user, logout, posLocked, lockPos, unlockPos, hasRole } = useAuth();
@@ -39,251 +55,198 @@ const MainLayout = (): JSX.Element => {
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
-  const [appVersion, setAppVersion] = useState<string>('6.2.6');
-  const [currentTime, setCurrentTime] = useState<Date>(new Date());
+  const [appVersion, setAppVersion] = useState<string>('');
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1');
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
-    if (window.electronAPI && window.electronAPI.getAppVersion) {
-      window.electronAPI.getAppVersion().then((v) => {
-        if (v) setAppVersion(v);
-      });
-    }
+    window.electronAPI?.getAppVersion?.().then((v) => v && setAppVersion(v)).catch(() => undefined);
   }, []);
 
-  // Real-time ticking clock for POS and cashier operations
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const role = (user?.role ?? 'cashier') as Role;
+  const label = useCallback((key: string, fallback: string) => t(key) || fallback, [t]);
 
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
+  const groups = useMemo(
+    () =>
+      NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((item) => item.roles.includes(role)) })).filter(
+        (g) => g.items.length > 0,
+      ),
+    [role],
+  );
+
+  const current = findNavItem(location.pathname);
+
+  const toggleCollapsed = () => {
+    setCollapsed((c) => {
+      localStorage.setItem(COLLAPSE_KEY, c ? '0' : '1');
+      return !c;
+    });
   };
 
-  // Cashiers can only see: POS, Products, Online Orders, Returns, Customers
-  const cashierNavItems = [
-    { to: '/pos', label: t('pointOfSale') || 'نقطة البيع', icon: ShoppingCart },
-    { to: '/products', label: t('products') || 'المنتجات', icon: Package },
-    { to: '/online-orders', label: t('onlineOrders') || 'الطلبات أونلاين', icon: Globe },
-    { to: '/returns', label: t('returns') || 'المرتجعات', icon: RotateCcw },
-    { to: '/customers', label: t('customers') || 'العملاء', icon: Users },
-  ];
+  const toggleTheme = useCallback(() => setTheme(theme === 'dark' ? 'light' : 'dark'), [theme, setTheme]);
 
-  // Admin and Manager can see all pages
-  const adminNavItems = [
-    { to: '/dashboard', label: t('dashboard') || 'لوحة التحكم', icon: LayoutDashboard },
-    { to: '/pos', label: t('pointOfSale') || 'نقطة البيع', icon: ShoppingCart },
-    { to: '/sales', label: t('sales') || 'المبيعات', icon: Receipt },
-    { to: '/online-orders', label: t('onlineOrders') || 'الطلبات أونلاين', icon: Globe },
-    { to: '/products', label: t('products') || 'المنتجات', icon: Package },
-    { to: '/suppliers', label: t('suppliers') || 'الموردون', icon: Truck },
-    { to: '/purchase-orders', label: t('purchasing') || 'المشتريات', icon: ShoppingBag },
-    { to: '/customers', label: t('customers') || 'العملاء', icon: Users },
-    { to: '/returns', label: t('returns') || 'المرتجعات', icon: RotateCcw },
-    { to: '/expenses', label: t('expenses') || 'المصاريف', icon: Wallet },
-    { to: '/bank-deposits', label: t('bankDeposits') || 'تسليم البنك', icon: Landmark },
-    { to: '/reports', label: t('reports') || 'التقارير', icon: BarChart3 },
-    { to: '/users', label: t('users') || 'المستخدمين', icon: UserCog },
-    { to: '/branches', label: t('branches') || 'الفروع', icon: Store },
-    { to: '/activity-logs', label: t('activityLogs') || 'سجل النشاط', icon: History },
-    { to: '/backup', label: t('backup') || 'النسخ الاحتياطي', icon: Database },
-    { to: '/settings', label: t('settings') || 'الإعدادات', icon: Settings },
-  ];
+  const handleLockToggle = useCallback(async () => {
+    if (posLocked) await unlockPos();
+    else await lockPos();
+  }, [posLocked, lockPos, unlockPos]);
 
-  const getRoleLabel = (role?: string) => {
-    if (!role) return '—';
-    if (role === 'admin') return t('adminRole') || 'مسؤول النظام';
-    if (role === 'manager') return t('managerRole') || 'مدير';
-    if (role === 'cashier') return t('cashierRole') || 'كاشير';
-    return role;
-  };
-
-  const navItems = hasRole(['admin', 'manager']) ? adminNavItems : cashierNavItems;
-
-  // Route metadata for dynamic header breadcrumb & icon
-  const routeMetaMap: Record<string, { title: string; subtitle: string; icon: any }> = {
-    '/pos': { title: t('pointOfSale') || 'نقطة البيع (POS)', subtitle: 'إصدار الفواتير والمبيعات المباشرة', icon: ShoppingCart },
-    '/dashboard': { title: t('dashboard') || 'لوحة التحكم', subtitle: 'نظرة عامة على الأداء والمؤشرات العامة', icon: LayoutDashboard },
-    '/sales': { title: t('sales') || 'سجل المبيعات', subtitle: 'إدارة وتدقيق الفواتير والعمليات المالية', icon: Receipt },
-    '/online-orders': { title: t('onlineOrders') || 'الطلبات أونلاين', subtitle: 'متابعة وتجهيز طلبات التوصيل والزبائن', icon: Globe },
-    '/products': { title: t('products') || 'إدارة المخزون والمنتجات', subtitle: 'الباركود، تصنيف الأصناف، والأسعار', icon: Package },
-    '/suppliers': { title: t('suppliers') || 'سجل الموردين', subtitle: 'بيانات الموردين وحسابات التوريد والمستحقات', icon: Truck },
-    '/purchase-orders': { title: t('purchasing') || 'فواتير الشراء', subtitle: 'إدارة أوامر الشراء والتوريد المخزني', icon: ShoppingBag },
-    '/customers': { title: t('customers') || 'العملاء والديون', subtitle: 'سجل الزبائن وحسابات الآجل والذمم', icon: Users },
-    '/returns': { title: t('returns') || 'إدارة المرتجعات', subtitle: 'إرجاع واستبدال المنتجات وضبط الحسابات', icon: RotateCcw },
-    '/expenses': { title: t('expenses') || 'المصاريف والنفقات', subtitle: 'تسجيل المصروفات اليومية والتشغيلية', icon: Wallet },
-    '/reports': { title: t('reports') || 'التقارير المالية والتحليلية', subtitle: 'تقارير الأرباح والمبيعات ومطابقة الصندوق', icon: BarChart3 },
-    '/users': { title: t('users') || 'المستخدمين والصلاحيات', subtitle: 'إدارة طاقم العمل وحسابات الكاشير', icon: UserCog },
-    '/branches': { title: t('branches') || 'الفروع والمستودعات', subtitle: 'إدارة نقاط البيع والمستودعات المتعددة', icon: Store },
-    '/activity-logs': { title: t('activityLogs') || 'سجل النشاط والرقابة', subtitle: 'حركات النظام وتدقيق عمليات الكاشير', icon: History },
-    '/backup': { title: t('backup') || 'النسخ الاحتياطي', subtitle: 'أرشفة وحماية بيانات المتجر والمخزون', icon: Database },
-    '/settings': { title: t('settings') || 'إعدادات النظام', subtitle: 'الطابعات، الفواتير، العملات والتخصيص', icon: Settings },
-  };
-
-  const currentRoute = routeMetaMap[location.pathname] || {
-    title: t('appName') || 'نظام سَنَد',
-    subtitle: 'نظام إدارة المتاجر ونقاط البيع',
-    icon: Store,
-  };
-  const CurrentIcon = currentRoute.icon;
-
-  const handleLockToggle = async () => {
-    if (posLocked) {
-      await unlockPos();
-    } else {
-      await lockPos();
-    }
-  };
-
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     await logout();
     navigate('/login');
-  };
+  }, [logout, navigate]);
+
+  const commands = useMemo<Command[]>(() => {
+    const pages: Command[] = groups.flatMap((g) =>
+      g.items.map((item) => ({
+        id: item.to,
+        label: label(item.labelKey, item.fallback),
+        hint: item.hint,
+        icon: item.icon,
+        keywords: item.keywords,
+        shortcut: item.shortcut,
+        group: 'الصفحات',
+        run: () => navigate(item.to),
+      })),
+    );
+    const actions: Command[] = [
+      { id: 'theme', label: theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن', icon: theme === 'dark' ? Sun : Moon, keywords: 'theme dark light مظهر', group: 'أوامر', run: toggleTheme },
+      ...(hasRole(['admin', 'manager'])
+        ? [{ id: 'lock', label: posLocked ? 'فتح قفل نقطة البيع' : 'قفل نقطة البيع', icon: posLocked ? Unlock : Lock, keywords: 'lock قفل', group: 'أوامر', run: () => void handleLockToggle() }]
+        : []),
+      { id: 'logout', label: 'تسجيل الخروج', icon: LogOut, keywords: 'logout sign out خروج', group: 'أوامر', run: () => void handleLogout() },
+    ];
+    return [...pages, ...actions];
+  }, [groups, label, navigate, theme, toggleTheme, hasRole, posLocked, handleLockToggle, handleLogout]);
+
+  // Global keys: Ctrl+K opens the palette; F1–F4 jump between the busiest pages from anywhere.
+  useEffect(() => {
+    const allowed = new Set(groups.flatMap((g) => g.items.map((i) => i.to)));
+    const fkeys: Record<string, string> = { F1: '/pos', F2: '/products', F3: '/customers', F4: '/reports' };
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+        return;
+      }
+      const dest = fkeys[e.key];
+      if (dest && !e.repeat && !e.ctrlKey && !e.altKey && allowed.has(dest) && location.pathname !== '/pos') {
+        e.preventDefault();
+        navigate(dest);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [groups, navigate, location.pathname]);
+
+  const initial = (user?.username?.[0] || 'U').toUpperCase();
+  const isManager = hasRole(['admin', 'manager']);
 
   return (
-    <div className="Layout">
-      {/* ─── Modern Premium Sidebar ─── */}
-      <aside className="Layout-sidebar">
-        {/* Brand Card with High-Res Logo */}
-        <div className="Layout-brandCard">
-          <div className="Layout-brandLogoWrap">
-            <img
-              src={logoImg}
-              alt="Sanad POS"
-              className="Layout-brandLogo"
-            />
+    <div className={`Layout${collapsed ? ' is-collapsed' : ''}`}>
+      <aside className="Layout-sidebar" aria-label="القائمة الرئيسية">
+        <div className="Layout-brand">
+          <BrandMark size={30} className="Layout-brandMark" />
+          <div className="Layout-brandText">
+            <span className="Layout-brandName">{BRAND.nameAr}</span>
+            <span className="Layout-brandSub">
+              {BRAND.name}
+              {appVersion && <span className="Layout-version">v{appVersion}</span>}
+            </span>
           </div>
-          <div className="Layout-brandMeta">
-            <div className="Layout-brandName">
-              <span>سَنَد</span>
-              <span className="Layout-brandBadge">POS</span>
-            </div>
-            <div className="Layout-brandSub">
-              <span>نظام نقاط البيع</span>
-              {appVersion && <span className="Layout-versionTag">v{appVersion}</span>}
-            </div>
-          </div>
+          <button
+            type="button"
+            className="Layout-iconBtn Layout-collapseBtn"
+            onClick={toggleCollapsed}
+            title={collapsed ? 'توسيع القائمة' : 'طي القائمة'}
+            aria-label={collapsed ? 'توسيع القائمة' : 'طي القائمة'}
+          >
+            {collapsed ? <PanelRightOpen size={17} /> : <PanelRightClose size={17} />}
+          </button>
         </div>
 
-        {/* Navigation Items */}
         <nav className="Layout-nav">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `Layout-navLink ${isActive ? 'active' : ''}`
-              }
-            >
-              <item.icon size={19} className="Layout-navIcon" />
-              <span className="Layout-navLabel">{item.label}</span>
-            </NavLink>
+          {groups.map((group) => (
+            <div className="Layout-navGroup" key={group.label || 'top'}>
+              {group.label && <div className="Layout-navGroupLabel">{group.label}</div>}
+              {group.items.map((item) => {
+                const text = label(item.labelKey, item.fallback);
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) => `Layout-navLink${isActive ? ' active' : ''}`}
+                    title={collapsed ? text : undefined}
+                  >
+                    <item.icon size={18} className="Layout-navIcon" aria-hidden />
+                    <span className="Layout-navLabel">{text}</span>
+                    {item.shortcut && <kbd className="Layout-navKey">{item.shortcut}</kbd>}
+                  </NavLink>
+                );
+              })}
+            </div>
           ))}
         </nav>
 
-        {/* Sidebar Footer with User Details and Logout */}
         <div className="Layout-sidebarFooter">
-          {user && (
-            <div className="Layout-userInfo">
-              <div className="Layout-userAvatarMini">
-                {(user.username?.[0] || 'U').toUpperCase()}
-              </div>
-              <div className="Layout-userMetaMini">
-                <span className="Layout-userName">{user.username}</span>
-                <span className="Layout-userRole">{getRoleLabel(user.role)}</span>
-              </div>
+          <div className="Layout-user">
+            <div className="Layout-avatar" aria-hidden>
+              {initial}
             </div>
-          )}
-          <button onClick={handleLogout} className="Layout-logoutButton" title="تسجيل الخروج من النظام">
-            <LogOut size={16} />
-            <span>{t('logout') || 'تسجيل الخروج'}</span>
-          </button>
+            <div className="Layout-userMeta">
+              <span className="Layout-userName">{user?.username ?? '—'}</span>
+              <span className="Layout-userRole">{t(`${role}Role`) || ROLE_LABELS[role]}</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="Layout-iconBtn Layout-logout"
+              title={t('logout') || 'تسجيل الخروج'}
+              aria-label={t('logout') || 'تسجيل الخروج'}
+            >
+              <LogOut size={16} />
+            </button>
+          </div>
         </div>
       </aside>
 
-      {/* ─── Main Content Area with Elevated Header ─── */}
       <div className="Layout-main">
         <header className="Layout-header">
-          {/* Start: Dynamic Page Title & Subtitle */}
-          <div className="Layout-headerStart">
-            <div className="Layout-pageIconWrap">
-              <CurrentIcon size={20} className="Layout-pageIcon" />
-            </div>
-            <div className="Layout-pageInfo">
-              <h1 className="Layout-pageTitle">{currentRoute.title}</h1>
-              <span className="Layout-pageSubtitle">{currentRoute.subtitle}</span>
-            </div>
+          <div className="Layout-title">
+            <h1>{current ? label(current.labelKey, current.fallback) : t('appName') || BRAND.nameAr}</h1>
+            <span>{current?.hint ?? BRAND.tagline}</span>
           </div>
 
-          {/* Center: Live Clock & System Status Telemetry */}
-          <div className="Layout-headerCenter">
-            <div className="Layout-clockWidget" title="توقيت المتجر المباشر">
-              <Clock size={15} className="Layout-clockIcon" />
-              <span className="Layout-clockTime">
-                {currentTime.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}
-              </span>
-              <span className="Layout-clockDivider">•</span>
-              <span className="Layout-clockDate">
-                {currentTime.toLocaleDateString('ar-IQ', { weekday: 'short', day: 'numeric', month: 'short' })}
-              </span>
-            </div>
-          </div>
+          <button type="button" className="Layout-search" onClick={() => setPaletteOpen(true)}>
+            <Search size={15} aria-hidden />
+            <span>انتقل إلى صفحة أو أمر</span>
+            <kbd>Ctrl K</kbd>
+          </button>
 
-          {/* End: Quick Controls & User Profile Badge */}
-          <div className="Layout-headerActions">
-            {/* Theme Toggle (Light / Dark) */}
-            {/* Theme Toggle Button */}
+          <div className="Layout-headerEnd">
+            <HeaderClock />
             <button
+              type="button"
               onClick={toggleTheme}
-              className="Layout-actionButton Layout-themeButton"
-              title={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الليلي'}
-              aria-label="Toggle Theme"
+              className="Layout-iconBtn"
+              title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
+              aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
             >
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
-
-            {/* Lock POS Security Toggle */}
-            {hasRole(['admin', 'manager']) && (
+            {isManager && (
               <button
+                type="button"
                 onClick={handleLockToggle}
-                className={`Layout-actionButton Layout-lockButton ${posLocked ? 'Layout-lockButton--locked' : ''}`}
-                title={posLocked ? t('unlockPOS') || 'فتح القفل' : t('lockPOS') || 'قفل الشاشة'}
+                className={`Layout-lock${posLocked ? ' is-locked' : ''}`}
+                title={posLocked ? t('unlockPOS') || 'فتح القفل' : t('lockPOS') || 'قفل نقطة البيع'}
               >
-                {posLocked ? (
-                  <>
-                    <Lock size={15} />
-                    <span>{t('locked') || 'مقفل'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Unlock size={15} />
-                    <span>{t('lockPOS') || 'قفل الشاشة'}</span>
-                  </>
-                )}
+                {posLocked ? <Lock size={15} /> : <Unlock size={15} />}
+                <span>{posLocked ? t('locked') || 'مقفل' : t('lockPOS') || 'قفل'}</span>
               </button>
             )}
-
-            {/* Subtle Divider */}
-            <div className="Layout-headerDivider" />
-
-            {/* User Profile Chip */}
-            <div className="Layout-userChip">
-              <div className="Layout-userAvatar">
-                {(user?.username?.[0] || 'U').toUpperCase()}
-              </div>
-              <div className="Layout-userChipMeta">
-                <span className="Layout-userChipName">{user?.username ?? 'مستخدم'}</span>
-                <span className={`Layout-roleBadge Layout-roleBadge--${user?.role || 'cashier'}`}>
-                  {getRoleLabel(user?.role)}
-                </span>
-              </div>
-            </div>
           </div>
         </header>
 
-        {/* Content View with Page Transition */}
         <main className="Layout-content">
           <PageTransition>
             <Outlet />
@@ -291,6 +254,7 @@ const MainLayout = (): JSX.Element => {
         </main>
       </div>
 
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commands} />
       <ShortcutOverlay />
     </div>
   );

@@ -116,7 +116,7 @@ export const BankDepositReceiptModal: React.FC<BankDepositReceiptModalProps> = (
   const [printError, setPrintError] = useState<string | null>(null);
   const [copyCount, setCopyCount] = useState<1 | 2>(2);
   const [previewCopy, setPreviewCopy] = useState<CopyKind>('store');
-  const [storeName, setStoreName] = useState<string>('متجر سَنَد');
+  const [storeName, setStoreName] = useState<string>('متجري');
 
   useEffect(() => {
     if (!visible) return;

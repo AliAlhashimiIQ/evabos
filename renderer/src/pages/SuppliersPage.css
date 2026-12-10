@@ -13,13 +13,12 @@
   color: #ffffff;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.25));
-  transition: all 0.15s ease;
+  box-shadow: none;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .SuppliersPage-addButton:hover {
   filter: brightness(1.1);
-  transform: translateY(-1px);
 }
 
 .SuppliersPage-tableWrapper {
@@ -44,7 +43,7 @@
   text-transform: uppercase;
   font-size: 0.8rem;
   color: var(--text-secondary);
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
   text-align: start;
   white-space: nowrap;
 }
@@ -63,13 +62,13 @@
 }
 
 .SuppliersPage-status.active {
-  background: rgba(74, 222, 128, 0.15);
-  color: #16a34a;
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
 }
 
 .SuppliersPage-status.inactive {
-  background: rgba(248, 113, 113, 0.15);
-  color: #dc2626;
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
 }
 
 .SuppliersPage-empty {
@@ -81,8 +80,8 @@
 .SuppliersPage-alert {
   margin-bottom: 1rem;
   border-radius: 0.9rem;
-  border: 1px solid rgba(248, 113, 113, 0.6);
-  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid color-mix(in srgb, var(--danger) 60%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: #fecaca;
   padding: 0.8rem 1rem;
 }
@@ -90,7 +89,7 @@
 .SuppliersPage-modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(8, 10, 14, 0.6);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -100,7 +99,7 @@
 .SuppliersPage-modal {
   width: min(520px, 90vw);
   background: var(--bg-input);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
   border-radius: 1.25rem;
   padding: 1.5rem;
   display: flex;
@@ -137,7 +136,7 @@
 .SuppliersPage-form input,
 .SuppliersPage-form textarea {
   border-radius: 0.85rem;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
   background: var(--bg-input);
   color: var(--text-primary);
   padding: 0.6rem 0.85rem;
@@ -164,12 +163,12 @@
 
 .SuppliersPage-actions .ghost {
   background: transparent;
-  border: 1px solid rgba(148, 163, 184, 0.4);
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 40%, transparent);
   color: var(--text-secondary);
 }
 
 .SuppliersPage-actions button:not(.ghost) {
   background: var(--accent-primary);
   color: #fff;
-  box-shadow: 0 4px 12px var(--accent-glow, rgba(20, 184, 166, 0.25));
+  box-shadow: none;
 }

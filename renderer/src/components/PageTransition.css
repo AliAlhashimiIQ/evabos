@@ -1,16 +1,9 @@
-.PageTransition {
-  will-change: opacity;
-}
-
 .PageTransition--enter {
-  animation: pageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-enter 120ms var(--ease) both;
 }
 
-@keyframes pageEnter {
+@keyframes page-enter {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }

@@ -9,9 +9,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
-  color: #f8fafc;
-  font-family: 'Inter', -apple-system, sans-serif;
+  background: radial-gradient(circle at center, var(--bg-tertiary) 0%, var(--bg-primary) 100%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
 
 .LicenseValidator-loading {
@@ -22,8 +22,8 @@
 .LicenseValidator-spinner {
   width: 50px;
   height: 50px;
-  border: 4px solid rgba(59, 130, 246, 0.2);
-  border-top: 4px solid #3b82f6;
+  border: 4px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
+  border-top: 4px solid var(--accent-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -45,12 +45,11 @@
 }
 
 .LicenseCard {
-  background: rgba(30, 41, 59, 0.7);
-  backdrop-filter: blur(20px);
+  background: rgba(8, 10, 14, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 1.5rem;
   padding: 2.5rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 25px 50px -12px rgba(8, 10, 14, 0.5);
   animation: slideIn 0.5s ease-out;
 }
 
@@ -80,14 +79,14 @@
   font-size: 1.75rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+  background: linear-gradient(135deg, #fff 0%, var(--text-tertiary) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .LicenseCard-header p {
-  color: #94a3b8;
+  color: var(--text-tertiary);
   font-size: 0.95rem;
 }
 
@@ -105,15 +104,15 @@
 }
 
 .LicenseCard-alert.error {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+  color: var(--danger);
 }
 
 .LicenseCard-alert.success {
-  background: rgba(34, 197, 94, 0.1);
-  border: 1px solid rgba(34, 197, 94, 0.2);
-  color: #86efac;
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--success) 20%, transparent);
+  color: var(--success);
 }
 
 .MachineInfo {
@@ -125,9 +124,9 @@
 .MachineInfo label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--text-tertiary);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
 }
 
 .MachineInfo-row {
@@ -137,35 +136,35 @@
 
 .MachineInfo code {
   flex: 1;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(8, 10, 14, 0.3);
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  color: #3b82f6;
+  font-family: var(--font-mono);
+  color: var(--accent-primary);
   font-size: 1rem;
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .MachineInfo-row button {
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   color: #fff;
   padding: 0 1rem;
   border-radius: 0.5rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .MachineInfo-row button:hover {
-  background: rgba(59, 130, 246, 0.2);
+  background: color-mix(in srgb, var(--accent-primary) 20%, transparent);
 }
 
 .MachineInfo small {
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--text-tertiary);
   font-style: italic;
 }
 
@@ -178,28 +177,28 @@
 .LicenseInput label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--text-tertiary);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
 }
 
 .LicenseInput input {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(8, 10, 14, 0.2);
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 1rem;
   border-radius: 0.75rem;
   color: #fff;
   font-size: 1.1rem;
   text-align: center;
-  letter-spacing: 0.1em;
-  font-family: monospace;
-  transition: all 0.2s;
+  letter-spacing: 0;
+  font-family: var(--font-mono);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .LicenseInput input:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 4px var(--accent-glow, rgba(20, 184, 166, 0.15));
+  box-shadow: 0 0 0 4px var(--accent-glow);
 }
 
 .ActivateButton {
@@ -211,14 +210,13 @@
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 10px 15px -3px var(--accent-glow, rgba(20, 184, 166, 0.3));
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  box-shadow: none;
 }
 
 .ActivateButton:hover:not(:disabled) {
-  transform: translateY(-2px);
   filter: brightness(1.1);
-  box-shadow: 0 20px 25px -5px var(--accent-glow, rgba(20, 184, 166, 0.4));
+  box-shadow: none;
 }
 
 .ActivateButton:active:not(:disabled) {
@@ -235,11 +233,11 @@
   text-align: center;
   margin-top: 2rem;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-tertiary);
 }
 
 .LicenseCard-footer a {
-  color: #3b82f6;
+  color: var(--accent-primary);
   text-decoration: none;
 }
 

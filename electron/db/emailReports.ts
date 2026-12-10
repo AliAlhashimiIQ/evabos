@@ -109,7 +109,7 @@ export async function sendDailyReport(customDateStr?: string): Promise<{ success
     await transporter.sendMail({
       from: settings.smtpUser,
       to: settings.emailRecipient,
-      subject: `📊 Sanad POS - ملخص يومي${customDateStr ? ' [استرجاع]' : ''} - ${formatArabicDate(targetDateObj)}`,
+      subject: `📊 Wasl - ملخص يومي${customDateStr ? ' [استرجاع]' : ''} - ${formatArabicDate(targetDateObj)}`,
       html,
       attachments,
     });
@@ -200,7 +200,7 @@ function buildArabicEmailHtml(
 <body>
   <div class="container">
     <div class="header">
-      <h1>Sanad POS - ملخص يومي</h1>
+      <h1>Wasl - ملخص يومي</h1>
       <p>${formatArabicDate(date)}</p>
     </div>
     
@@ -267,7 +267,7 @@ function buildArabicEmailHtml(
     </div>
 
     <div class="footer">
-      تم إنشاء هذا التقرير تلقائياً بواسطة نظام سَنَد (Sanad POS)
+      تم إنشاء هذا التقرير تلقائياً بواسطة نظام وَصْل (Wasl)
     </div>
   </div>
 </body>

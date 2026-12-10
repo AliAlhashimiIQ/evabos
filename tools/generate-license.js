@@ -1,5 +1,5 @@
 /**
- * License Key Generator for EVA POS
+ * License Key Generator for Wasl
  * 
  * ╔═══════════════════════════════════════════════════════════════════════════╗
  * ║  ⚠️  CONFIDENTIAL - DO NOT DISTRIBUTE THIS FILE WITH THE APPLICATION  ⚠️  ║
@@ -58,10 +58,10 @@ function generateLicenseKey(machineId, expiryDate = 'lifetime', features = ['ful
     let encrypted = cipher.update(JSON.stringify(payload), 'utf8', 'hex');
     encrypted += cipher.final('hex');
 
-    // Format: SANAD-XXXX-XXXX...
+    // Format: WASL-XXXX-XXXX...
     const fullKey = iv.toString('hex') + encrypted;
     const formattedChunks = fullKey.match(/.{1,4}/g) || [];
-    const formatted = `SANAD-${formattedChunks.join('-')}`.toUpperCase();
+    const formatted = `WASL-${formattedChunks.join('-')}`.toUpperCase();
 
     return formatted;
 }
@@ -111,5 +111,5 @@ console.log('\n=====================================');
 console.log('Machine ID: ' + machineId);
 console.log('Expiry:     ' + expiryDate);
 console.log('Features:   ' + features.join(', '));
-console.log('\n👉 Copy the key exactly as shown above (including EVA-).');
+console.log('\n👉 Copy the key exactly as shown above (including WASL-).');
 console.log('   Use Ctrl+A or Triple-Click to select the whole line if needed.');

@@ -18,7 +18,7 @@
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.06));
+  border-bottom: 1px solid var(--border-light);
   padding-bottom: 1rem;
 }
 
@@ -30,7 +30,7 @@
   height: 2.5rem;
   border-radius: 0.6rem;
   background: var(--bg-secondary);
-  color: var(--accent-primary, #6366f1);
+  color: var(--accent-primary);
   flex-shrink: 0;
 }
 
@@ -96,19 +96,19 @@
   padding: 0.55rem 0.85rem;
   border-radius: 0.55rem;
   border: 1.5px solid var(--border-color);
-  background: var(--bg-input, var(--bg-card));
+  background: var(--bg-input);
   color: var(--text-primary);
   font-size: 0.9rem;
   font-weight: 500;
   box-sizing: border-box;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .LabelSettings-card input:focus,
 .LabelSettings-card select:focus {
   outline: none;
-  border-color: var(--accent-primary, #6366f1);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
   background: var(--bg-card);
 }
 
@@ -132,5 +132,5 @@
   gap: 0.75rem;
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--border-light, rgba(255, 255, 255, 0.06));
+  border-top: 1px solid var(--border-light);
 }

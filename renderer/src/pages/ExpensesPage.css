@@ -49,7 +49,7 @@
 
 .ExpensesPage-header h1 {
   font-size: 1.65rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.02em;
@@ -63,9 +63,9 @@
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 700;
-  background: rgba(20, 184, 166, 0.12);
-  color: var(--accent-primary, #0d9488);
-  border: 1px solid rgba(20, 184, 166, 0.25);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, transparent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -87,7 +87,7 @@
   border: none;
   border-radius: 0.75rem;
   padding: 0.7rem 1.4rem;
-  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  background: var(--accent-primary);
   color: #ffffff;
   font-weight: 700;
   font-size: 0.9rem;
@@ -95,13 +95,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  box-shadow: none;
 }
 
 .ExpensesPage-addBtn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: none;
 }
 
 .ExpensesPage-addBtn:active {
@@ -120,23 +119,22 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  transition: all 0.18s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  box-shadow: 0 2px 6px rgba(8, 10, 14, 0.03);
 }
 
 .ExpensesPage-exportBtn:hover {
   background: var(--hover-bg);
-  border-color: rgba(20, 184, 166, 0.4);
-  color: var(--accent-primary, #0d9488);
-  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
+  color: var(--accent-primary);
 }
 
 /* Alert Notification */
 .ExpensesPage-alert {
   border-radius: 0.75rem;
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  background: rgba(239, 68, 68, 0.08);
-  color: #ef4444;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
   padding: 0.85rem 1.25rem;
   font-size: 0.88rem;
   font-weight: 600;
@@ -169,15 +167,14 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(8, 10, 14, 0.03);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   overflow: hidden;
 }
 
 .ExpensesPage-bentoCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
-  border-color: rgba(20, 184, 166, 0.3);
+  box-shadow: 0 10px 24px rgba(8, 10, 14, 0.06);
+  border-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
 }
 
 /* Top bar inside card */
@@ -206,26 +203,25 @@
 }
 
 .ExpensesPage-bentoCard:hover .ExpensesPage-bentoIcon {
-  transform: scale(1.08);
 }
 
 /* Icon Variants */
 .ExpensesPage-bentoIcon--spent {
-  background: rgba(244, 63, 94, 0.12);
-  color: #f43f5e;
-  border: 1px solid rgba(244, 63, 94, 0.22);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 22%, transparent);
 }
 
 .ExpensesPage-bentoIcon--count {
-  background: rgba(20, 184, 166, 0.12);
-  color: #0d9488;
-  border: 1px solid rgba(20, 184, 166, 0.22);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 22%, transparent);
 }
 
 .ExpensesPage-bentoIcon--top {
-  background: rgba(99, 102, 241, 0.12);
-  color: #6366f1;
-  border: 1px solid rgba(99, 102, 241, 0.22);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 22%, transparent);
 }
 
 .ExpensesPage-bentoTitle {
@@ -253,7 +249,7 @@
 
 .ExpensesPage-bentoMainNumber {
   font-size: 1.65rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -261,7 +257,7 @@
 }
 
 .ExpensesPage-bentoMainNumber--outflow {
-  color: #f43f5e;
+  color: var(--danger);
 }
 
 .ExpensesPage-bentoFooter {
@@ -305,7 +301,7 @@
 .ExpensesPage-topCategoryFill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #6366f1 0%, #14b8a6 100%);
+  background: var(--accent-primary);
   transition: width 0.4s ease;
 }
 
@@ -320,7 +316,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 4px 12px rgba(8, 10, 14, 0.02);
 }
 
 /* Quick Segmented Control Switcher */
@@ -342,7 +338,7 @@
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -355,11 +351,11 @@
 }
 
 .ExpensesPage-segmentBtn.active {
-  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  background: var(--accent-primary);
   color: #ffffff;
   border-color: transparent;
   font-weight: 700;
-  box-shadow: 0 3px 10px rgba(20, 184, 166, 0.28);
+  box-shadow: none;
 }
 
 /* Second Row: Search, Category, Dates */
@@ -401,12 +397,12 @@
   color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ExpensesPage-searchInput:focus {
-  border-color: var(--accent-primary, #0d9488);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .ExpensesPage-searchClear {
@@ -439,7 +435,7 @@
   font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 
 .ExpensesPage-select {
@@ -451,13 +447,13 @@
   color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   cursor: pointer;
 }
 
 .ExpensesPage-select:focus {
-  border-color: var(--accent-primary, #0d9488);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 /* Date Range Pair */
@@ -482,13 +478,13 @@
   color: var(--text-primary);
   font-size: 0.84rem;
   outline: none;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   font-family: inherit;
 }
 
 .ExpensesPage-dateInput:focus {
-  border-color: var(--accent-primary, #0d9488);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .ExpensesPage-dateSep {
@@ -505,7 +501,7 @@
   border: 1px solid var(--border-color);
   background: var(--bg-card);
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 16px rgba(8, 10, 14, 0.03);
 }
 
 .ExpensesPage-tableHeader {
@@ -528,7 +524,7 @@
 .ExpensesPage-tableHeader h3 {
   margin: 0;
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -540,9 +536,9 @@
   font-weight: 700;
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
-  background: rgba(244, 63, 94, 0.1);
-  color: #f43f5e;
-  border: 1px solid rgba(244, 63, 94, 0.2);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -562,9 +558,9 @@
   text-align: start;
   font-size: 0.74rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   color: var(--text-secondary);
-  font-weight: 800;
+  font-weight: 700;
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-secondary);
   white-space: nowrap;
@@ -597,7 +593,7 @@
   align-items: center;
   gap: 0.6rem;
   font-size: 0.96rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -605,11 +601,11 @@
 }
 
 .ExpensesPage-dateCell span {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .ExpensesPage-dateIcon {
-  color: var(--accent-primary, #0d9488);
+  color: var(--accent-primary);
   opacity: 0.9;
   flex-shrink: 0;
 }
@@ -623,24 +619,23 @@
   font-size: 0.82rem;
   font-weight: 700;
   white-space: nowrap;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   background: var(--bg-secondary);
   color: var(--text-primary);
   border: 1px solid var(--border-color);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-  transition: all 0.15s ease;
+  box-shadow: 0 1px 3px rgba(8, 10, 14, 0.02);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ExpensesPage-categoryBadge:hover {
-  border-color: rgba(20, 184, 166, 0.4);
-  color: var(--accent-primary, #0d9488);
-  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
+  color: var(--accent-primary);
 }
 
 /* Outflow Amount Styling */
 .ExpensesPage-amountCell {
-  font-weight: 800;
-  color: #f43f5e;
+  font-weight: 700;
+  color: var(--danger);
   font-variant-numeric: tabular-nums;
   font-size: 0.95rem;
   letter-spacing: -0.01em;
@@ -659,23 +654,22 @@
 .ExpensesPage-deleteBtn {
   border: 1px solid transparent;
   background: transparent;
-  color: rgba(244, 63, 94, 0.6);
+  color: color-mix(in srgb, var(--danger) 60%, transparent);
   cursor: pointer;
   padding: 0.4rem;
   border-radius: 0.55rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   width: 2.1rem;
   height: 2.1rem;
 }
 
 .ExpensesPage-deleteBtn:hover {
-  background: rgba(244, 63, 94, 0.12);
-  border-color: rgba(244, 63, 94, 0.25);
-  color: #f43f5e;
-  transform: scale(1.08);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 25%, transparent);
+  color: var(--danger);
 }
 
 /* Empty State */
@@ -693,18 +687,18 @@
   width: 4.5rem;
   height: 4.5rem;
   border-radius: 50%;
-  background: rgba(20, 184, 166, 0.08);
-  border: 1.5px dashed rgba(20, 184, 166, 0.3);
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--accent-primary) 30%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-primary, #0d9488);
+  color: var(--accent-primary);
 }
 
 .ExpensesPage-emptyState h4 {
   margin: 0;
   font-size: 1.1rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -721,9 +715,7 @@
 .ExpensesModal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(8, 10, 14, 0.65);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -743,7 +735,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 1.35rem;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 20px 45px rgba(8, 10, 14, 0.25);
   overflow: hidden;
   animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -778,18 +770,18 @@
   width: 2.6rem;
   height: 2.6rem;
   border-radius: 0.75rem;
-  background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(13, 148, 136, 0.2));
-  color: var(--accent-primary, #0d9488);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(20, 184, 166, 0.3);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, transparent);
 }
 
 .ExpensesModal-header h3 {
   margin: 0;
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -809,7 +801,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.16s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ExpensesModal-closeBtn:hover {
@@ -838,8 +830,8 @@
 }
 
 .ExpensesModal-amountBox:focus-within {
-  border-color: var(--accent-primary, #0d9488);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .ExpensesModal-amountLabel {
@@ -847,7 +839,7 @@
   font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .ExpensesModal-amountInputRow {
@@ -861,7 +853,7 @@
   border: none;
   background: transparent;
   font-size: 1.75rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   outline: none;
   font-variant-numeric: tabular-nums;
@@ -870,12 +862,12 @@
 
 .ExpensesModal-currencyUnit {
   font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--accent-primary, #0d9488);
-  background: rgba(20, 184, 166, 0.12);
+  font-weight: 700;
+  color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
   padding: 0.35rem 0.85rem;
   border-radius: 0.65rem;
-  border: 1px solid rgba(20, 184, 166, 0.25);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, transparent);
 }
 
 /* Global removal of ugly number spin stepper arrows */
@@ -910,20 +902,20 @@ input[type="number"] {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   user-select: none;
 }
 
 .ExpensesModal-chip:hover {
   background: var(--hover-bg);
-  border-color: rgba(20, 184, 166, 0.35);
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
   color: var(--text-primary);
 }
 
 .ExpensesModal-chip.active {
-  background: rgba(20, 184, 166, 0.12);
-  border-color: var(--accent-primary, #0d9488);
-  color: var(--accent-primary, #0d9488);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
   font-weight: 700;
 }
 
@@ -968,13 +960,13 @@ input[type="number"] {
   color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   font-family: inherit;
 }
 
 .ExpensesModal-comboboxInput:focus {
-  border-color: var(--accent-primary, #0d9488);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .ExpensesModal-comboboxToggle {
@@ -989,7 +981,7 @@ input[type="number"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ExpensesModal-comboboxToggle:hover {
@@ -1005,7 +997,7 @@ input[type="number"] {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 0.85rem;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 12px 28px rgba(8, 10, 14, 0.16), 0 2px 8px rgba(8, 10, 14, 0.06);
   max-height: 210px;
   overflow-y: auto;
   z-index: 100;
@@ -1041,17 +1033,17 @@ input[type="number"] {
   width: 100%;
   text-align: start;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ExpensesModal-dropdownItem:hover {
   background: var(--hover-bg);
-  color: var(--accent-primary, #0d9488);
+  color: var(--accent-primary);
 }
 
 .ExpensesModal-dropdownItem.selected {
-  background: rgba(20, 184, 166, 0.1);
-  color: var(--accent-primary, #0d9488);
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  color: var(--accent-primary);
   font-weight: 700;
 }
 
@@ -1059,7 +1051,7 @@ input[type="number"] {
   border-top: 1px dashed var(--border-light);
   margin-top: 0.2rem;
   padding-top: 0.55rem;
-  color: var(--accent-primary, #0d9488);
+  color: var(--accent-primary);
   font-weight: 700;
 }
 
@@ -1073,14 +1065,14 @@ input[type="number"] {
   color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
-  transition: all 0.18s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
   font-family: inherit;
 }
 
 .ExpensesModal-input:focus,
 .ExpensesModal-textarea:focus {
-  border-color: var(--accent-primary, #0d9488);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .ExpensesModal-textarea {
@@ -1106,7 +1098,7 @@ input[type="number"] {
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .ExpensesModal-cancelBtn:hover {
@@ -1117,7 +1109,7 @@ input[type="number"] {
   border: none;
   border-radius: 0.75rem;
   padding: 0.7rem 1.6rem;
-  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  background: var(--accent-primary);
   color: #ffffff;
   font-weight: 700;
   font-size: 0.9rem;
@@ -1125,13 +1117,12 @@ input[type="number"] {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.32);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  box-shadow: none;
 }
 
 .ExpensesModal-submitBtn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.45);
+  box-shadow: none;
 }
 
 .ExpensesModal-submitBtn:disabled {
