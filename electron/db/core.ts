@@ -265,6 +265,27 @@ export async function initDatabase(): Promise<void> {
     if (!cCols.some(c => c.name === 'discountPercent')) { await run('ALTER TABLE customers ADD COLUMN discountPercent REAL DEFAULT NULL'); }
   } catch (err) { log.error('[db] Customer migration failed:', err); }
   try {
+    const bdCols = await all<{ name: string }>('PRAGMA table_info(bank_deposits)');
+    const addBd = async (name: string, ddl: string) => {
+      if (!bdCols.some(c => c.name === name)) {
+        await run(`ALTER TABLE bank_deposits ADD COLUMN ${name} ${ddl}`);
+        log.info(`[db] Added ${name} to bank_deposits`);
+      }
+    };
+    await addBd('entryType', "TEXT NOT NULL DEFAULT 'deposit'");
+    await addBd('salariesIQD', 'REAL NOT NULL DEFAULT 0');
+    await addBd('lastSaleId', 'INTEGER');
+    await addBd('lastReturnId', 'INTEGER');
+    await addBd('lastExpenseId', 'INTEGER');
+    await run(
+      `DELETE FROM bank_deposits
+       WHERE collectorName = 'رواتب الموظفين'
+         AND amountHandedIQD = 0
+         AND netSystemCashIQD = 0
+         AND COALESCE(salariesIQD, 0) = 0`
+    );
+  } catch (err) { log.error('[db] Bank deposits migration failed:', err); }
+  try {
     const uCols = await all<{ name: string }>('PRAGMA table_info(users)');
     if (!uCols.some(c => c.name === 'requiresPasswordChange')) {
       await run('ALTER TABLE users ADD COLUMN requiresPasswordChange INTEGER DEFAULT 0');

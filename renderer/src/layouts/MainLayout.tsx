@@ -39,7 +39,7 @@ const MainLayout = (): JSX.Element => {
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
-  const [appVersion, setAppVersion] = useState<string>('6.2.4');
+  const [appVersion, setAppVersion] = useState<string>('6.2.6');
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
 
   useEffect(() => {

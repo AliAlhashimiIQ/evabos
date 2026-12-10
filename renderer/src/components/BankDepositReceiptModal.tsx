@@ -149,6 +149,46 @@ export const BankDepositReceiptModal: React.FC<BankDepositReceiptModalProps> = (
 
   const buildCopy = useCallback(
     (kind: CopyKind, dep: BankDepositRecord): string => {
+      const row = (k: string, v: string) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`;
+      const isStore = kind === 'store';
+      const isSalaryPayout = dep.entryType === 'salary_payout';
+      const salaries = Number(dep.salariesIQD || 0);
+
+      if (isSalaryPayout) {
+        return `
+      <div class="copy">
+        <div class="copy-label">${isStore ? 'نسخة المتجر' : 'نسخة الجهة الصارفة'}</div>
+        <div class="store">${escapeHtml(storeName)}</div>
+        <div class="title">سند صرف وتوزيع رواتب من البنك</div>
+        <div class="voucher">رقم السند: SAL-${String(dep.id).padStart(4, '0')}</div>
+
+        <table>
+          ${row('التاريخ:', formatDateTime(dep.depositDate))}
+          ${row('الجهة / البنك:', escapeHtml(dep.bankName))}
+          ${row('البيان / المستلم:', escapeHtml(dep.collectorName))}
+          ${dep.receiptRef ? row('رقم المرجع:', escapeHtml(dep.receiptRef)) : ''}
+          ${row('المسؤول:', escapeHtml(dep.cashierName || 'الإدارة'))}
+        </table>
+
+        <div class="total-box">
+          <div class="lbl">مبلغ الرواتب الموزعة (مخصوم من رصيد البنك)</div>
+          <div class="amt">${money(salaries)}</div>
+          <div class="words">${escapeHtml(tafqeetIQD(salaries))}</div>
+        </div>
+
+        ${dep.notes ? `<div class="notes">ملاحظات: ${escapeHtml(dep.notes)}</div>` : ''}
+
+        <table class="sigs">
+          <tr>
+            <td><div class="sig-space"></div>توقيع المستلم / البنك<br/>${escapeHtml(dep.collectorName)}</td>
+            <td><div class="sig-space"></div>توقيع الإدارة<br/>${escapeHtml(dep.cashierName || 'الإدارة')}</td>
+          </tr>
+        </table>
+
+        <div class="footer">طُبع في ${formatDateTime(new Date().toISOString())}</div>
+      </div>`;
+      }
+
       const diff = dep.remainingInSafeIQD;
       const status =
         diff > 0
@@ -156,8 +196,6 @@ export const BankDepositReceiptModal: React.FC<BankDepositReceiptModalProps> = (
           : diff < 0
           ? `زيادة عن السستم: ${money(Math.abs(diff))}`
           : 'مطابق للسستم';
-      const row = (k: string, v: string) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`;
-      const isStore = kind === 'store';
 
       return `
       <div class="copy">
@@ -188,10 +226,10 @@ export const BankDepositReceiptModal: React.FC<BankDepositReceiptModalProps> = (
         <div class="sep"></div>
         <div class="sec">الحساب</div>
         <table>
-          ${row('مبيعات الكاش:', money(dep.systemSalesCashIQD))}
+          ${row('صافي المبيعات:', money(dep.systemSalesCashIQD))}
           ${dep.systemExpensesIQD > 0 ? row('المصاريف:', '- ' + money(dep.systemExpensesIQD)) : ''}
-          ${dep.systemRefundsIQD > 0 ? row('المرتجعات:', '- ' + money(dep.systemRefundsIQD)) : ''}
           ${row('صافي السستم:', money(dep.netSystemCashIQD))}
+          ${salaries > 0 ? row('رواتب موزعة:', '- ' + money(salaries)) : ''}
         </table>`
             : ''
         }

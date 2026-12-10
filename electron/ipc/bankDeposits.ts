@@ -20,7 +20,7 @@ export function registerBankDepositsIpc(): void {
   ipcMain.handle(
     'bankDeposits:getSummary',
     requireRole(['admin', 'manager'])(async (_event, session, ...args) => {
-      const branchId = (args[0] as number | undefined) || session?.branchId || 1;
+      const branchId = (args[0] as number | undefined) ?? session?.branchId ?? undefined;
       const customStart = args[1] as string | undefined;
       const customEnd = args[2] as string | undefined;
       return getBankReconciliationSummary(branchId, customStart, customEnd);

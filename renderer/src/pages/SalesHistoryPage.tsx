@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useDeferredValue } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -17,6 +17,8 @@ import {
   Layers,
   Eye,
   DollarSign,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { confirmDialog } from '../utils/confirmDialog';
 import { SkeletonTable } from '../components/Skeleton';
@@ -27,6 +29,11 @@ import './SalesHistoryPage.css';
 
 type SaleDetail = import('../types/electron').SaleDetail;
 type DateRange = import('../types/electron').DateRange;
+
+const SALES_PAGE_SIZE = 50;
+
+const toLocalYMD = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 type PresetRange = 'today' | 'yesterday' | 'last7' | 'last30' | 'thisMonth' | 'lastMonth' | 'allTime' | 'custom';
 
@@ -42,10 +49,12 @@ const SalesHistoryPage = (): JSX.Element => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [endDate, setEndDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [startDate, setStartDate] = useState(() => toLocalYMD(new Date()));
+  const [endDate, setEndDate] = useState(() => toLocalYMD(new Date()));
   const [activePreset, setActivePreset] = useState<PresetRange>('today');
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearch = useDeferredValue(searchTerm);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const [printSale, setPrintSale] = useState<SaleDetail | null>(null);
   const [printSummary, setPrintSummary] = useState<import('../components/PrintingModal').SalesSummaryData | null>(null);
@@ -77,7 +86,7 @@ const SalesHistoryPage = (): JSX.Element => {
         window.evaApi.sales.listByDateRange(token, range),
         window.evaApi.returns.list(token, {
           branchId: user?.branchId ?? undefined,
-          range: { startDate, endDate: new Date().toISOString().split('T')[0] },
+          range: { startDate, endDate: toLocalYMD(new Date()) },
         }),
       ]);
       setSales(salesResponse.sales || []);
@@ -151,8 +160,8 @@ const SalesHistoryPage = (): JSX.Element => {
         break;
     }
 
-    setStartDate(start.toISOString().split('T')[0]);
-    setEndDate(end.toISOString().split('T')[0]);
+    setStartDate(toLocalYMD(start));
+    setEndDate(toLocalYMD(end));
   };
 
   const handleDeleteSale = async (id: number) => {
@@ -240,8 +249,8 @@ const SalesHistoryPage = (): JSX.Element => {
 
   // Filtered sales
   const filteredSales = useMemo(() => {
-    if (!searchTerm.trim()) return sales;
-    const term = searchTerm.toLowerCase();
+    if (!deferredSearch.trim()) return sales;
+    const term = deferredSearch.toLowerCase();
     return sales.filter((sale) => {
       const idMatch = String(sale.id).includes(term);
       const paymentMatch = (sale.paymentMethod || '').toLowerCase().includes(term);
@@ -251,11 +260,24 @@ const SalesHistoryPage = (): JSX.Element => {
       );
       return idMatch || paymentMatch || employeeMatch || itemMatch;
     });
-  }, [sales, searchTerm]);
+  }, [sales, deferredSearch]);
+
+  // Rendering thousands of rows (each with nested items) freezes the UI,
+  // so only one page of the table is mounted at a time. Stats still use the full set.
+  const totalPages = Math.max(1, Math.ceil(filteredSales.length / SALES_PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedSales = useMemo(
+    () => filteredSales.slice((safePage - 1) * SALES_PAGE_SIZE, safePage * SALES_PAGE_SIZE),
+    [filteredSales, safePage],
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [deferredSearch, startDate, endDate]);
 
   // Summary Metrics (NET Revenue & NET Profit - matching Dashboard & Print Report)
   const stats = useMemo(() => {
-    const isSearching = !!searchTerm.trim();
+    const isSearching = !!deferredSearch.trim();
 
     let grossRev = 0;
     let grossProf = 0;
@@ -280,7 +302,7 @@ const SalesHistoryPage = (): JSX.Element => {
     const avgTicket = count > 0 ? Math.round(totalRev / count) : 0;
 
     return { grossRev, totalRefunds, totalRev, totalProf, count, avgTicket };
-  }, [filteredSales, searchTerm, refundsBySaleId, refundCostBySaleId, periodReturnTotals]);
+  }, [filteredSales, deferredSearch, refundsBySaleId, refundCostBySaleId, periodReturnTotals]);
 
   // Payment Badge Helper
   const renderPaymentBadge = (method?: string | null) => {
@@ -675,7 +697,7 @@ const SalesHistoryPage = (): JSX.Element => {
                 </tr>
               </thead>
               <tbody>
-                {filteredSales.map((sale) => (
+                {pagedSales.map((sale) => (
                   <tr key={sale.id}>
                     <td>
                       <span className="SalesHistory-saleIdPill">#{sale.id}</span>
@@ -758,6 +780,38 @@ const SalesHistoryPage = (): JSX.Element => {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {!loading && filteredSales.length > SALES_PAGE_SIZE && (
+          <div className="SalesHistory-pagination">
+            <span className="SalesHistory-pageInfo">
+              {(safePage - 1) * SALES_PAGE_SIZE + 1}–{Math.min(safePage * SALES_PAGE_SIZE, filteredSales.length)}
+              {' / '}
+              {filteredSales.length.toLocaleString('en-IQ')}
+            </span>
+            <div className="SalesHistory-pageControls">
+              <button
+                type="button"
+                className="SalesHistory-pageBtn"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safePage === 1}
+                aria-label="Previous page"
+              >
+                <ChevronRight size={16} />
+              </button>
+              <span className="SalesHistory-pageNum">
+                {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                className="SalesHistory-pageBtn"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage === totalPages}
+                aria-label="Next page"
+              >
+                <ChevronLeft size={16} />
+              </button>
+            </div>
           </div>
         )}
       </div>

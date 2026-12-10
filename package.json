@@ -1,6 +1,6 @@
 {
   "name": "sanad-pos",
-  "version": "6.2.5",
+  "version": "6.2.6",
   "productName": "Sanad POS",
   "description": "Sanad POS Desktop Application - نظام سَنَد لإدارة المتاجر ونقاط البيع",
   "main": "dist-electron/main.js",

@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef, useDeferredValue, memo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ShoppingBag, CheckCircle2, XCircle, AlertTriangle, Clock, Plus, Search,
   Loader2, Instagram, Phone, MessageCircle, Globe, Package,
-  ChevronDown, ChevronUp, X, Printer, RefreshCw, Pause, Play, Filter, Wallet,
+  ChevronDown, ChevronUp, ChevronLeft, ChevronRight, X, Printer, RefreshCw, Pause, Play, Filter, Wallet,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -43,6 +43,28 @@ const STATUS_CFG: Record<OnlineOrderStatus, { label: string; cls: string; icon: 
 
 interface CartItem { product: Product; quantity: number; unitPrice: number; }
 
+const ONLINE_ORDERS_PAGE_SIZE = 40;
+
+// Isolated 1s ticker so the sync label never re-renders the orders list every second
+const SyncAgeLabel = memo(({ lastRefreshedAt, paused }: { lastRefreshedAt: Date; paused: boolean }) => {
+  const [secondsAgo, setSecondsAgo] = useState(0);
+
+  useEffect(() => {
+    setSecondsAgo(Math.max(0, Math.floor((Date.now() - lastRefreshedAt.getTime()) / 1000)));
+    if (paused) return;
+    const timer = setInterval(() => {
+      setSecondsAgo(Math.max(0, Math.floor((Date.now() - lastRefreshedAt.getTime()) / 1000)));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [lastRefreshedAt, paused]);
+
+  return (
+    <span className="OO-syncText">
+      {paused ? 'متوقف مؤقتاً' : `محدث (قبل ${secondsAgo} ث)`}
+    </span>
+  );
+});
+
 const OnlineOrdersPage = (): JSX.Element => {
   const { token, user } = useAuth();
   const toast = useToast();
@@ -53,6 +75,8 @@ const OnlineOrdersPage = (): JSX.Element => {
   const [statusFilter, setStatusFilter] = useState<OnlineOrderStatus | 'all'>('pending');
   const [sourceFilter, setSourceFilter] = useState<OnlineOrderSource | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearch = useDeferredValue(searchQuery);
+  const [currentPage, setCurrentPage] = useState(1);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [actionLoading, setActionLoading] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState('');
@@ -80,7 +104,6 @@ const OnlineOrdersPage = (): JSX.Element => {
   // Auto-refresh state
   const [isAutoRefreshPaused, setIsAutoRefreshPaused] = useState(false);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date>(new Date());
-  const [secondsAgo, setSecondsAgo] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -94,7 +117,6 @@ const OnlineOrdersPage = (): JSX.Element => {
       const result = await window.evaApi.onlineOrders.list(token);
       setAllOrders(result);
       setLastRefreshedAt(new Date());
-      setSecondsAgo(0);
     } catch (err) {
       if (!isSilent) {
         setError(err instanceof Error ? err.message : 'Failed to load');
@@ -142,15 +164,6 @@ const OnlineOrdersPage = (): JSX.Element => {
     return () => clearInterval(interval);
   }, [isAutoRefreshPaused, showForm, editOrderId, printingOrder, whatsAppOrder, loadOrders]);
 
-  // Timer for seconds since last refresh
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const diff = Math.floor((Date.now() - lastRefreshedAt.getTime()) / 1000);
-      setSecondsAgo(diff);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [lastRefreshedAt]);
-
   const handleManualRefresh = async () => {
     setIsRefreshing(true);
     await loadOrders(false);
@@ -191,8 +204,8 @@ const OnlineOrdersPage = (): JSX.Element => {
     }
 
     // 3. Search Query Filter
-    if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase();
+    if (deferredSearch.trim()) {
+      const q = deferredSearch.trim().toLowerCase();
       const qCleanDigits = q.replace(/[^\d]/g, '');
 
       result = result.filter(o => {
@@ -219,7 +232,18 @@ const OnlineOrdersPage = (): JSX.Element => {
     }
 
     return result;
-  }, [sectionOrders, activeSection, statusFilter, sourceFilter, searchQuery]);
+  }, [sectionOrders, activeSection, statusFilter, sourceFilter, deferredSearch]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ONLINE_ORDERS_PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedOrders = useMemo(
+    () => filteredOrders.slice((safePage - 1) * ONLINE_ORDERS_PAGE_SIZE, safePage * ONLINE_ORDERS_PAGE_SIZE),
+    [filteredOrders, safePage],
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeSection, statusFilter, sourceFilter, deferredSearch]);
 
   // --- Products ---
   const loadProducts = useCallback(async () => {
@@ -295,7 +319,7 @@ const OnlineOrdersPage = (): JSX.Element => {
     setTimeout(() => searchInputRef.current?.focus(), 100);
   }, [products, cart, showForm]);
 
-  useBarcodeScanner({ onScan: processProductSearch, threshold: 50, minLength: 3 });
+  useBarcodeScanner({ onScan: processProductSearch, threshold: 50, minLength: 3, enabled: showForm });
 
   // --- Confirm Order ---
   const handleConfirm = async (orderId: number) => {
@@ -569,9 +593,7 @@ const OnlineOrdersPage = (): JSX.Element => {
           {/* Live Sync Status Bar */}
           <div className="OO-syncBar" title={isAutoRefreshPaused ? 'التحديث التلقائي متوقف مؤقتاً' : 'تحديث تلقائي كل 20 ثانية'}>
             <span className={`OO-syncPulse ${isAutoRefreshPaused ? 'paused' : 'live'}`} />
-            <span className="OO-syncText">
-              {isAutoRefreshPaused ? 'متوقف مؤقتاً' : `محدث (قبل ${secondsAgo} ث)`}
-            </span>
+            <SyncAgeLabel lastRefreshedAt={lastRefreshedAt} paused={isAutoRefreshPaused} />
             <button
               className="OO-syncBtn"
               onClick={() => setIsAutoRefreshPaused(!isAutoRefreshPaused)}
@@ -676,7 +698,7 @@ const OnlineOrdersPage = (): JSX.Element => {
 
       {/* Orders Cards List */}
       <div className="OO-list">
-        {filteredOrders.map((order) => {
+        {pagedOrders.map((order) => {
           const cfg = STATUS_CFG[order.status];
           const expanded = expandedId === order.id;
           return (
@@ -806,6 +828,38 @@ const OnlineOrdersPage = (): JSX.Element => {
           );
         })}
       </div>
+
+      {!loading && filteredOrders.length > ONLINE_ORDERS_PAGE_SIZE && (
+        <div className="OO-pagination">
+          <span className="OO-pageInfo">
+            عرض {(safePage - 1) * ONLINE_ORDERS_PAGE_SIZE + 1}–{Math.min(safePage * ONLINE_ORDERS_PAGE_SIZE, filteredOrders.length)} من إجمالي{' '}
+            {filteredOrders.length.toLocaleString('en-IQ')} طلب
+          </span>
+          <div className="OO-pageControls">
+            <button
+              type="button"
+              className="OO-pageBtn"
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={safePage === 1}
+              aria-label="الصفحة السابقة"
+            >
+              <ChevronRight size={16} />
+            </button>
+            <span className="OO-pageNum">
+              {safePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              className="OO-pageBtn"
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={safePage === totalPages}
+              aria-label="الصفحة التالية"
+            >
+              <ChevronLeft size={16} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* New / Edit Order Modal */}
       {showForm && createPortal(

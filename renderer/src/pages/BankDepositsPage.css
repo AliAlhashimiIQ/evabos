@@ -1218,3 +1218,52 @@
   color: var(--text-primary);
   border-color: var(--border-color);
 }
+
+/* Salary Payout & Active Preset Styles */
+.CSPage-salaryBtn {
+  border: 1px solid rgba(225, 29, 72, 0.3);
+  border-radius: 0.75rem;
+  padding: 0.55rem 1rem;
+  background: rgba(225, 29, 72, 0.08);
+  color: #e11d48;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.18s ease;
+}
+
+.CSPage-salaryBtn:hover {
+  background: rgba(225, 29, 72, 0.16);
+  border-color: rgba(225, 29, 72, 0.5);
+  transform: translateY(-1px);
+}
+
+:root[data-theme='dark'] .CSPage-salaryBtn {
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.12);
+}
+
+.CSPage-segmentBtn.active {
+  background: var(--accent-primary, #0d9488);
+  color: #ffffff;
+  border-color: var(--accent-primary, #0d9488);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(20, 184, 166, 0.25);
+}
+
+.CSPage-badgeId--salary {
+  background: rgba(225, 29, 72, 0.12) !important;
+  color: #e11d48 !important;
+  border-color: rgba(225, 29, 72, 0.28) !important;
+}
+
+:root[data-theme='dark'] .CSPage-badgeId--salary {
+  color: #fb7185 !important;
+}
+
+.CSPage-rowSalary {
+  background: rgba(244, 63, 94, 0.03);
+}

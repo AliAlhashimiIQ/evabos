@@ -995,6 +995,7 @@ export interface BankDepositRecord {
   branchId: number;
   userId: number;
   cashierName?: string;
+  entryType?: 'deposit' | 'salary_payout';
   depositDate: string;
   periodStart: string;
   periodEnd: string;
@@ -1004,16 +1005,22 @@ export interface BankDepositRecord {
   netSystemCashIQD: number;
   amountHandedIQD: number;
   remainingInSafeIQD: number;
+  salariesIQD: number;
   bankName: string;
   collectorName: string;
   collectorPhone?: string | null;
   receiptRef?: string | null;
   notes?: string | null;
+  lastSaleId?: number | null;
+  lastReturnId?: number | null;
+  lastExpenseId?: number | null;
   createdAt: string;
 }
 
 export interface BankDepositInput {
   branchId: number;
+  entryType?: 'deposit' | 'salary_payout';
+  depositDate?: string;
   periodStart: string;
   periodEnd: string;
   systemSalesCashIQD: number;
@@ -1022,15 +1029,20 @@ export interface BankDepositInput {
   netSystemCashIQD: number;
   amountHandedIQD: number;
   remainingInSafeIQD: number;
+  salariesIQD?: number;
   bankName: string;
   collectorName: string;
   collectorPhone?: string | null;
   receiptRef?: string | null;
   notes?: string | null;
+  lastSaleId?: number | null;
+  lastReturnId?: number | null;
+  lastExpenseId?: number | null;
 }
 
 export interface BankDepositUpdateInput {
   amountHandedIQD: number;
+  salariesIQD?: number;
   bankName: string;
   collectorName: string;
   collectorPhone?: string | null;
@@ -1049,10 +1061,17 @@ export interface BankReconciliationSummary {
   cashRefundsIQD: number;
   cashExpensesIQD: number;
   netSystemCashIQD: number;
+  grossSalesIQD: number;
+  totalRefundsIQD: number;
+  netSalesIQD: number;
+  allTimeNetSystemCashIQD: number;
   salesCount: number;
   expensesCount: number;
   returnsCount: number;
   lastDepositDate: string | null;
+  lastSaleId: number | null;
+  lastReturnId: number | null;
+  lastExpenseId: number | null;
 }
 
 export interface ElectronAPI {

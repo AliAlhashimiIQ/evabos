@@ -1773,7 +1773,7 @@ export async function listSalesByDateRange(range: DateRange): Promise<SalesListR
     SELECT
       s.*,
       e.name AS employeeName,
-      (SELECT COUNT(*) FROM returns r WHERE r.saleId = s.id) > 0 as isReturned
+      EXISTS (SELECT 1 FROM returns r WHERE r.saleId = s.id) as isReturned
     FROM sales s
     LEFT JOIN employees e ON e.id = s.employeeId
     WHERE ${conditions.join(' AND ')}
@@ -1786,8 +1786,8 @@ export async function listSalesByDateRange(range: DateRange): Promise<SalesListR
     return { sales: [] };
   }
 
-  const saleIds = salesRows.map((s) => s.id);
-  const placeholders = saleIds.map(() => '?').join(', ');
+  // Sub-select instead of an IN (?, ?, ...) list: thousands of sales would exceed
+  // SQLite's bound-parameter limit and slow the query planner down.
   const itemsRows = await all<SaleDetailItem>(
     `
   SELECT
@@ -1798,10 +1798,10 @@ export async function listSalesByDateRange(range: DateRange): Promise<SalesListR
     FROM sale_items si
     JOIN product_variants pv ON pv.id = si.variantId
     JOIN products p ON p.id = pv.productId
-    WHERE si.saleId IN(${placeholders})
+    WHERE si.saleId IN (SELECT s.id FROM sales s WHERE ${conditions.join(' AND ')})
     ORDER BY si.saleId ASC, si.id ASC
     `,
-    saleIds,
+    params,
   );
 
   const itemsBySale = new Map<number, SaleDetailItem[]>();
@@ -2981,16 +2981,14 @@ export async function listReturns(optionsOrBranchId?: number | ListReturnsOption
   const rows = await all<ReturnRecord>(query, params);
   if (!rows.length) return [];
 
-  // Single batch query for all items — avoids N+1 (one query per return)
-  const returnIds = rows.map((r) => r.id);
-  const placeholders = returnIds.map(() => '?').join(', ');
+  // Single batch query using subquery — avoids N+1 and avoids SQLite's 999 bound-parameter limit on All Time
   const allItems = await all<ReturnItem & { returnId: number }>(
     `SELECT ri.*, p.name as productName, pv.color, pv.size, pv.sku
      FROM return_items ri
      LEFT JOIN product_variants pv ON pv.id = ri.variantId
      LEFT JOIN products p ON p.id = pv.productId
-     WHERE ri.returnId IN (${placeholders})`,
-    returnIds,
+     WHERE ri.returnId IN (SELECT id FROM returns ${whereClause} ORDER BY createdAt DESC ${limitClause})`,
+    params,
   );
 
   const itemsByReturn = new Map<number, ReturnItem[]>();
@@ -3522,9 +3520,7 @@ export async function listOnlineOrders(status?: string): Promise<OnlineOrder[]> 
 
   if (rows.length === 0) return [];
 
-  // Bulk-fetch all items for these orders in one query
-  const orderIds = rows.map(r => r.id);
-  const placeholders = orderIds.map(() => '?').join(',');
+  // Bulk-fetch all items using a subquery to avoid SQLite's 999 bound-parameter limit on large order histories
   const allItemRows = await all<any>(
     `SELECT oi.*,
             p.name AS productName,
@@ -3538,9 +3534,9 @@ export async function listOnlineOrders(status?: string): Promise<OnlineOrder[]> 
      JOIN product_variants pv ON pv.id = oi.variantId
      JOIN products p ON p.id = pv.productId
      LEFT JOIN variant_stock vs ON vs.variantId = pv.id
-     WHERE oi.orderId IN (${placeholders})
+     WHERE oi.orderId IN (SELECT id FROM online_orders ${status ? 'WHERE status = ?' : ''})
      GROUP BY oi.id`,
-    orderIds,
+    status ? [status] : [],
   );
 
   // Group items by orderId
@@ -4506,52 +4502,121 @@ export async function listShiftClosings(branchId?: number, limit = 50): Promise<
 // ─── Bank Deposits / Cash Handover Settlements ──────────────────────────────
 
 export async function getBankReconciliationSummary(
-  branchId: number,
+  branchId?: number,
   customStart?: string,
   customEnd?: string
 ): Promise<BankReconciliationSummary> {
-  const lastDep = await get<{ depositDate: string }>(
-    'SELECT depositDate FROM bank_deposits WHERE branchId = ? ORDER BY depositDate DESC, id DESC LIMIT 1',
-    [branchId]
+  const hasBranch = Boolean(branchId && branchId > 0);
+  const lastDep = await get<{
+    depositDate: string;
+    lastSaleId: number | null;
+    lastReturnId: number | null;
+    lastExpenseId: number | null;
+  }>(
+    hasBranch
+      ? `SELECT depositDate, lastSaleId, lastReturnId, lastExpenseId
+         FROM bank_deposits
+         WHERE branchId = ? AND COALESCE(entryType, 'deposit') = 'deposit'
+         ORDER BY depositDate DESC, id DESC LIMIT 1`
+      : `SELECT depositDate, lastSaleId, lastReturnId, lastExpenseId
+         FROM bank_deposits
+         WHERE COALESCE(entryType, 'deposit') = 'deposit'
+         ORDER BY depositDate DESC, id DESC LIMIT 1`,
+    hasBranch ? [branchId!] : []
   );
 
-  const nowIso = new Date().toISOString();
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const isCustom = Boolean(customStart || customEnd);
+  const isDateOnlyCustom = isCustom && [customStart, customEnd].every((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v));
+
   const periodStart = customStart || lastDep?.depositDate || '1970-01-01T00:00:00.000Z';
   const periodEnd = customEnd || nowIso;
 
-  // Query sales in period strictly: > periodStart AND <= periodEnd
+  const branchSql = hasBranch ? 'branchId = ? AND ' : '';
+  const branchParam: SqlValue[] = hasBranch ? [branchId!] : [];
+
+  let salesWhere: string;
+  let salesParams: SqlValue[];
+  let returnsWhere: string;
+  let returnsParams: SqlValue[];
+  let expensesWhere: string;
+  let expensesParams: SqlValue[];
+
+  if (isDateOnlyCustom) {
+    // Exact same localtime date window as getDashboardKPIs so any selected date range matches Dashboard 1-to-1
+    const sDate = customStart || '1970-01-01';
+    const eDate = customEnd || localToday;
+    salesWhere = `${branchSql}date(saleDate, 'localtime') >= date(?) AND date(saleDate, 'localtime') <= date(?)`;
+    salesParams = [...branchParam, sDate, eDate];
+    returnsWhere = `${branchSql}date(createdAt, 'localtime') >= date(?) AND date(createdAt, 'localtime') <= date(?)`;
+    returnsParams = [...branchParam, sDate, eDate];
+    expensesWhere = `${branchSql}date(expenseDate) >= date(?) AND date(expenseDate) <= date(?)`;
+    expensesParams = [...branchParam, sDate, eDate];
+  } else if (!isCustom && !lastDep) {
+    // No previous deposit -> All Time, identical to Dashboard All Time
+    const allSql = hasBranch ? 'branchId = ?' : '1=1';
+    salesWhere = allSql;
+    salesParams = [...branchParam];
+    returnsWhere = allSql;
+    returnsParams = [...branchParam];
+    expensesWhere = allSql;
+    expensesParams = [...branchParam];
+  } else if (!isCustom && lastDep && lastDep.lastSaleId != null) {
+    // Since last deposit using row-ID watermarks so nothing (including date-only same-day expenses) is missed or double-counted
+    salesWhere = `${branchSql}id > ?`;
+    salesParams = [...branchParam, lastDep.lastSaleId];
+    returnsWhere = `${branchSql}id > ?`;
+    returnsParams = [...branchParam, lastDep.lastReturnId ?? 0];
+    expensesWhere = `${branchSql}id > ?`;
+    expensesParams = [...branchParam, lastDep.lastExpenseId ?? 0];
+  } else {
+    // Legacy timestamp window fallback
+    salesWhere = `${branchSql}datetime(saleDate) > datetime(?) AND datetime(saleDate) <= datetime(?)`;
+    salesParams = [...branchParam, periodStart, periodEnd];
+    returnsWhere = `${branchSql}datetime(createdAt) > datetime(?) AND datetime(createdAt) <= datetime(?)`;
+    returnsParams = [...branchParam, periodStart, periodEnd];
+    expensesWhere = `${branchSql}((length(expenseDate) > 10 AND datetime(expenseDate) > datetime(?) AND datetime(expenseDate) <= datetime(?)) OR (length(expenseDate) <= 10 AND date(expenseDate) > date(?, 'localtime') AND date(expenseDate) <= date(?, 'localtime')))`;
+    expensesParams = [...branchParam, periodStart, periodEnd, periodStart, periodEnd];
+  }
+
   const salesRows = await all<{
     paymentMethod: string;
     count: number;
     total: number;
     mixedCash: number;
     mixedCard: number;
+    maxId: number | null;
   }>(
     `SELECT COALESCE(paymentMethod, 'cash') as paymentMethod,
             COUNT(*) as count,
             COALESCE(SUM(totalIQD), 0) as total,
             COALESCE(SUM(mixedCashIQD), 0) as mixedCash,
-            COALESCE(SUM(mixedCardIQD), 0) as mixedCard
+            COALESCE(SUM(mixedCardIQD), 0) as mixedCard,
+            MAX(id) as maxId
      FROM sales
-     WHERE branchId = ? AND saleDate > ? AND saleDate <= ?
+     WHERE ${salesWhere}
      GROUP BY paymentMethod`,
-    [branchId, periodStart, periodEnd]
+    salesParams
   );
 
   let cashSalesIQD = 0;
   let cardSalesIQD = 0;
   let mixedSalesCashIQD = 0;
+  let grossSalesIQD = 0;
   let salesCount = 0;
+  let maxSaleId: number | null = null;
 
   for (const row of salesRows) {
     const c = Number(row.count || 0);
     const tot = Number(row.total || 0);
     salesCount += c;
+    grossSalesIQD += tot;
+    if (row.maxId != null) maxSaleId = Math.max(maxSaleId ?? 0, Number(row.maxId));
 
     const pm = (row.paymentMethod || 'cash').toLowerCase();
-    if (pm === 'cash') {
-      cashSalesIQD += tot;
-    } else if (pm === 'card') {
+    if (pm === 'card') {
       cardSalesIQD += tot;
     } else if (pm === 'mixed') {
       const hasSplit = Number(row.mixedCash || 0) > 0 || Number(row.mixedCard || 0) > 0;
@@ -4563,65 +4628,136 @@ export async function getBankReconciliationSummary(
     }
   }
 
-  // Query returns & exchange collections in period
   const returnsRows = await all<{
     paymentMethod: string;
     count: number;
     refunds: number;
-    customerPaid: number;
+    maxId: number | null;
   }>(
     `SELECT COALESCE(paymentMethod, 'cash') as paymentMethod,
             COUNT(*) as count,
             COALESCE(SUM(refundAmountIQD), 0) as refunds,
-            COALESCE(SUM(customerPaidIQD), 0) as customerPaid
+            MAX(id) as maxId
      FROM returns
-     WHERE branchId = ? AND createdAt > ? AND createdAt <= ?
+     WHERE ${returnsWhere}
      GROUP BY paymentMethod`,
-    [branchId, periodStart, periodEnd]
+    returnsParams
   );
 
   let cashRefundsIQD = 0;
-  let exchangeCashIQD = 0;
+  let totalRefundsIQD = 0;
   let returnsCount = 0;
+  let maxReturnId: number | null = null;
 
   for (const row of returnsRows) {
     returnsCount += Number(row.count || 0);
+    const refAmt = Number(row.refunds || 0);
+    totalRefundsIQD += refAmt;
+    if (row.maxId != null) maxReturnId = Math.max(maxReturnId ?? 0, Number(row.maxId));
     const pm = (row.paymentMethod || 'cash').toLowerCase();
-    if (pm === 'cash') {
-      cashRefundsIQD += Number(row.refunds || 0);
-      exchangeCashIQD += Number(row.customerPaid || 0);
+    if (pm !== 'card') {
+      cashRefundsIQD += refAmt;
     }
   }
 
-  // Query expenses taken from cash in period
-  const expensesRows = await all<{ count: number; total: number }>(
-    `SELECT COUNT(*) as count, COALESCE(SUM(amountIQD), 0) as total
+  const expensesRow = await get<{ count: number; total: number; maxId: number | null }>(
+    `SELECT COUNT(*) as count, COALESCE(SUM(amountIQD), 0) as total, MAX(id) as maxId
      FROM expenses
-     WHERE branchId = ? AND expenseDate > ? AND expenseDate <= ?`,
-    [branchId, periodStart, periodEnd]
+     WHERE ${expensesWhere}`,
+    expensesParams
   );
 
-  const expensesCount = Number(expensesRows[0]?.count || 0);
-  const cashExpensesIQD = Number(expensesRows[0]?.total || 0);
+  const expensesCount = Number(expensesRow?.count || 0);
+  const cashExpensesIQD = Number(expensesRow?.total || 0);
 
-  const totalCashSalesIQD = cashSalesIQD + mixedSalesCashIQD + exchangeCashIQD;
-  const netSystemCashIQD = totalCashSalesIQD - (cashRefundsIQD + cashExpensesIQD);
+  let lastSaleId: number | null;
+  let lastReturnId: number | null;
+  let lastExpenseId: number | null;
+
+  if (!isCustom) {
+    const maxRow = await get<{ s: number | null; r: number | null; e: number | null }>(
+      hasBranch
+        ? `SELECT (SELECT MAX(id) FROM sales WHERE branchId = ?) as s,
+                  (SELECT MAX(id) FROM returns WHERE branchId = ?) as r,
+                  (SELECT MAX(id) FROM expenses WHERE branchId = ?) as e`
+        : `SELECT (SELECT MAX(id) FROM sales) as s,
+                  (SELECT MAX(id) FROM returns) as r,
+                  (SELECT MAX(id) FROM expenses) as e`,
+      hasBranch ? [branchId!, branchId!, branchId!] : []
+    );
+    lastSaleId = maxRow?.s ?? 0;
+    lastReturnId = maxRow?.r ?? 0;
+    lastExpenseId = maxRow?.e ?? 0;
+  } else {
+    lastSaleId = maxSaleId ?? lastDep?.lastSaleId ?? null;
+    lastReturnId = maxReturnId ?? lastDep?.lastReturnId ?? null;
+    lastExpenseId = (expensesRow?.maxId != null ? Number(expensesRow.maxId) : null) ?? lastDep?.lastExpenseId ?? null;
+  }
+
+  // Exact same formula as Dashboard (getDashboardKPIs): Net Sales = Gross Sales - Total Refunds
+  const netSalesIQD = grossSalesIQD - totalRefundsIQD;
+  const totalCashSalesIQD = netSalesIQD;
+  const netSystemCashIQD = netSalesIQD - cardSalesIQD - cashExpensesIQD;
+
+  // Compute all-time net system cash for true live safe balance (All-Time Net Cash - All-Time Handed)
+  const allTimeRow = await get<{
+    grossSales: number;
+    cardSales: number;
+    refunds: number;
+    expenses: number;
+  }>(
+    hasBranch
+      ? `SELECT
+           (SELECT COALESCE(SUM(totalIQD), 0) FROM sales WHERE branchId = ?) as grossSales,
+           (SELECT COALESCE(SUM(CASE
+              WHEN LOWER(COALESCE(paymentMethod, 'cash')) = 'card' THEN totalIQD
+              WHEN LOWER(COALESCE(paymentMethod, 'cash')) = 'mixed' THEN
+                CASE WHEN (COALESCE(mixedCashIQD, 0) > 0 OR COALESCE(mixedCardIQD, 0) > 0) THEN COALESCE(mixedCardIQD, 0) ELSE 0 END
+              ELSE 0 END), 0) FROM sales WHERE branchId = ?) as cardSales,
+           (SELECT COALESCE(SUM(refundAmountIQD), 0) FROM returns WHERE branchId = ?) as refunds,
+           (SELECT COALESCE(SUM(amountIQD), 0) FROM expenses WHERE branchId = ?) as expenses`
+      : `SELECT
+           (SELECT COALESCE(SUM(totalIQD), 0) FROM sales) as grossSales,
+           (SELECT COALESCE(SUM(CASE
+              WHEN LOWER(COALESCE(paymentMethod, 'cash')) = 'card' THEN totalIQD
+              WHEN LOWER(COALESCE(paymentMethod, 'cash')) = 'mixed' THEN
+                CASE WHEN (COALESCE(mixedCashIQD, 0) > 0 OR COALESCE(mixedCardIQD, 0) > 0) THEN COALESCE(mixedCardIQD, 0) ELSE 0 END
+              ELSE 0 END), 0) FROM sales) as cardSales,
+           (SELECT COALESCE(SUM(refundAmountIQD), 0) FROM returns) as refunds,
+           (SELECT COALESCE(SUM(amountIQD), 0) FROM expenses) as expenses`,
+    hasBranch ? [branchId!, branchId!, branchId!, branchId!] : []
+  );
+
+  const allTimeNetSystemCashIQD = Math.max(
+    0,
+    Number(allTimeRow?.grossSales || 0) -
+      Number(allTimeRow?.refunds || 0) -
+      Number(allTimeRow?.cardSales || 0) -
+      Number(allTimeRow?.expenses || 0)
+  );
 
   return {
-    branchId,
+    branchId: branchId ?? 1,
     periodStart,
     periodEnd,
     cashSalesIQD,
     mixedSalesCashIQD,
     totalCashSalesIQD,
     cardSalesIQD,
-    cashRefundsIQD,
+    cashRefundsIQD: totalRefundsIQD,
     cashExpensesIQD,
     netSystemCashIQD: Math.max(0, netSystemCashIQD),
+    grossSalesIQD,
+    totalRefundsIQD,
+    netSalesIQD,
+    allTimeNetSystemCashIQD,
     salesCount,
     expensesCount,
     returnsCount,
     lastDepositDate: lastDep?.depositDate || null,
+    lastSaleId,
+    lastReturnId,
+    lastExpenseId,
   };
 }
 
@@ -4640,17 +4776,22 @@ export async function createBankDeposit(
   input: BankDepositInput,
   userId: number
 ): Promise<BankDepositRecord> {
-  const depositDate = new Date().toISOString();
+  const entryType = input.entryType === 'salary_payout' ? 'salary_payout' : 'deposit';
+  const depositDate = input.depositDate || new Date().toISOString();
+  const salariesIQD = Math.max(0, Number(input.salariesIQD || 0));
+
   const result = await runWithResult(
     `INSERT INTO bank_deposits (
-      branchId, userId, depositDate, periodStart, periodEnd,
+      branchId, userId, entryType, depositDate, periodStart, periodEnd,
       systemSalesCashIQD, systemExpensesIQD, systemRefundsIQD,
-      netSystemCashIQD, amountHandedIQD, remainingInSafeIQD,
-      bankName, collectorName, collectorPhone, receiptRef, notes
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      netSystemCashIQD, amountHandedIQD, remainingInSafeIQD, salariesIQD,
+      bankName, collectorName, collectorPhone, receiptRef, notes,
+      lastSaleId, lastReturnId, lastExpenseId
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      input.branchId,
+      input.branchId || 1,
       userId,
+      entryType,
       depositDate,
       input.periodStart,
       input.periodEnd,
@@ -4659,12 +4800,16 @@ export async function createBankDeposit(
       input.systemRefundsIQD,
       input.netSystemCashIQD,
       input.amountHandedIQD,
-      input.remainingInSafeIQD,
+      entryType === 'salary_payout' ? 0 : input.remainingInSafeIQD,
+      salariesIQD,
       input.bankName,
       input.collectorName,
       input.collectorPhone ?? null,
       input.receiptRef ?? null,
       input.notes ?? null,
+      entryType === 'deposit' ? (input.lastSaleId ?? null) : null,
+      entryType === 'deposit' ? (input.lastReturnId ?? null) : null,
+      entryType === 'deposit' ? (input.lastExpenseId ?? null) : null,
     ]
   );
 
@@ -4676,11 +4821,13 @@ export async function createBankDeposit(
        VALUES (?, ?, ?, ?, ?)`,
       [
         userId,
-        'create_bank_deposit',
+        entryType === 'salary_payout' ? 'create_bank_salary_payout' : 'create_bank_deposit',
         'bank_deposits',
         id,
         JSON.stringify({
+          entryType,
           amountHandedIQD: input.amountHandedIQD,
+          salariesIQD,
           bankName: input.bankName,
           collectorName: input.collectorName,
         }),
@@ -4735,20 +4882,32 @@ export async function updateBankDeposit(
   const existing = await getBankDepositById(id);
   if (!existing) throw new Error('سند التسليم غير موجود');
 
-  const amount = Number(input.amountHandedIQD);
-  if (!Number.isFinite(amount) || amount <= 0) throw new Error('المبلغ المسلّم غير صحيح');
+  const isSalaryPayout = existing.entryType === 'salary_payout';
+  const salaries = Math.max(0, Number(input.salariesIQD ?? existing.salariesIQD ?? 0));
+  const amount = isSalaryPayout ? 0 : Number(input.amountHandedIQD);
+
+  if (isSalaryPayout) {
+    if (!Number.isFinite(salaries) || salaries <= 0) throw new Error('مبلغ الرواتب غير صحيح');
+  } else {
+    if (!Number.isFinite(amount) || amount < 0 || (amount === 0 && salaries <= 0)) {
+      throw new Error('المبلغ المسلّم غير صحيح');
+    }
+  }
   if (!input.bankName?.trim()) throw new Error('اسم الجهة المحصلة مطلوب');
   if (!input.collectorName?.trim()) throw new Error('اسم المحصل مطلوب');
 
-  const remaining = Number(existing.netSystemCashIQD || 0) - amount;
+  const remaining = isSalaryPayout
+    ? 0
+    : Number(existing.netSystemCashIQD || 0) - salaries - amount;
 
   await run(
     `UPDATE bank_deposits
-     SET amountHandedIQD = ?, remainingInSafeIQD = ?, bankName = ?, collectorName = ?,
+     SET amountHandedIQD = ?, salariesIQD = ?, remainingInSafeIQD = ?, bankName = ?, collectorName = ?,
          collectorPhone = ?, receiptRef = ?, notes = ?
      WHERE id = ?`,
     [
       amount,
+      salaries,
       remaining,
       input.bankName.trim(),
       input.collectorName.trim(),
@@ -4767,7 +4926,12 @@ export async function updateBankDeposit(
         'update_bank_deposit',
         'bank_deposits',
         id,
-        JSON.stringify({ before: existing.amountHandedIQD, after: amount }),
+        JSON.stringify({
+          beforeAmount: existing.amountHandedIQD,
+          afterAmount: amount,
+          beforeSalaries: existing.salariesIQD,
+          afterSalaries: salaries,
+        }),
       ]
     );
   } catch (err) {
