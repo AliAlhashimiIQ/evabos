@@ -1,123 +1,284 @@
 .LoginPage {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(400px, 520px) 1fr;
+  background: var(--bg-primary);
+}
+
+/* ── Form side ── */
+.LoginPage-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 2.25rem 3rem;
+  background: var(--bg-secondary);
+  border-inline-end: 1px solid var(--border-color);
+}
+
+.LoginPage-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%);
+  gap: 0.75rem;
 }
 
-.LoginPage-container {
-  background: var(--bg-card);
-  border: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
-  border-radius: 1.5rem;
-  padding: 3rem;
-  width: 100%;
-  max-width: 420px;
-  box-shadow: 0 20px 60px rgba(8, 10, 14, 0.5);
+.LoginPage-brand > svg {
+  border-radius: 9px;
 }
 
-.LoginPage-header {
-  text-align: center;
-  margin-bottom: 2.5rem;
+.LoginPage-brand > div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
 }
 
-.LoginPage-header h1 {
-  color: var(--text-primary);
-  font-size: 2.5rem;
-  margin: 0 0 0.5rem 0;
-  font-weight: 700;
+.LoginPage-brandName {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.2rem;
 }
 
-.LoginPage-header p {
-  color: var(--text-secondary);
-  /* was: color-mix(in srgb, var(--text-tertiary) 80%, transparent); */
-  margin: 0;
-  font-size: 0.95rem;
+.LoginPage-brandSub {
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
 }
 
 .LoginPage-form {
+  width: 100%;
+  max-width: 360px;
+  margin: auto 0;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.1rem;
+}
+
+.LoginPage-heading h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.LoginPage-heading p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.LoginPage-error {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 .LoginPage-field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .LoginPage-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--text-secondary);
-  /* was: color-mix(in srgb, var(--text-tertiary) 90%, transparent); */
-  font-size: 0.9rem;
-  font-weight: 500;
 }
 
 .LoginPage-field input {
-  background: var(--bg-input);
-  border: 1px solid color-mix(in srgb, var(--text-tertiary) 25%, transparent);
-  border-radius: 0.75rem;
-  padding: 0.875rem 1rem;
-  color: var(--text-primary);
+  width: 100%;
+  height: 46px;
+  padding: 0 0.9rem;
   font-size: 1rem;
-  transition: border-color 0.2s;
+  border-radius: var(--radius);
 }
 
-.LoginPage-field input:focus {
-  outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--accent-glow);
+.LoginPage-password {
+  position: relative;
 }
 
-.LoginPage-field input:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.LoginPage-password input {
+  padding-inline-end: 2.75rem;
 }
 
-.LoginPage-error {
-  background: color-mix(in srgb, var(--danger) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
-  color: #fecaca;
-  padding: 0.875rem;
-  border-radius: 0.75rem;
-  font-size: 0.9rem;
-  text-align: center;
+.LoginPage-reveal {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 0.4rem;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+}
+
+.LoginPage-reveal:hover {
+  color: var(--text-primary);
+  background: var(--hover-bg);
+}
+
+.LoginPage-reveal:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.LoginPage-hint {
+  font-size: 0.78rem;
+  color: var(--warning);
+  font-weight: 500;
 }
 
 .LoginPage-button {
+  height: 48px;
+  margin-top: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius);
   background: var(--accent-primary);
-  color: white;
-  border: none;
-  border-radius: 0.75rem;
-  padding: 1rem;
+  color: var(--text-on-accent);
   font-size: 1rem;
   font-weight: 600;
-  cursor: pointer;
-  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
-  margin-top: 0.5rem;
-  box-shadow: none;
+  transition: background-color var(--dur) var(--ease);
 }
 
 .LoginPage-button:hover:not(:disabled) {
-  opacity: 0.9;
+  background: var(--accent-strong);
 }
 
 .LoginPage-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
 }
 
 .LoginPage-footer {
-  margin-top: 2rem;
-  text-align: center;
-  padding-top: 1.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--text-tertiary) 20%, transparent);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
 }
 
-.LoginPage-footer p {
-  color: var(--text-secondary);
-  /* was: color-mix(in srgb, var(--text-tertiary) 60%, transparent); */
+/* ── Receipt stage ── */
+.LoginPage-stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 1px 1px, var(--border-color) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--bg-primary);
+}
+
+.LoginPage-slip {
+  --tooth: 9px;
+  position: relative;
+  width: 320px;
+  padding: 1.75rem 1.6rem 1.5rem;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55), 0 2px 0 rgba(0, 0, 0, 0.04);
+  transform: rotate(-2deg);
+  animation: slip-print 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.LoginPage-slip::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: var(--tooth);
+  background:
+    linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0 / calc(var(--tooth) * 2) 100% repeat-x,
+    linear-gradient(225deg, var(--paper) 50%, transparent 50%) 0 0 / calc(var(--tooth) * 2) 100% repeat-x;
+}
+
+@keyframes slip-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: rotate(-2deg) translateY(-24px);
+  }
+  to {
+    clip-path: inset(0 0 -20px 0);
+    transform: rotate(-2deg);
+  }
+}
+
+.LoginPage-slipHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding-bottom: 1rem;
+  border-bottom: 1.5px dashed var(--paper-rule);
+  text-align: center;
+}
+
+.LoginPage-slipHead svg {
+  border-radius: 7px;
+  margin-bottom: 0.2rem;
+}
+
+.LoginPage-slipHead strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.LoginPage-slipHead span {
+  font-size: 0.75rem;
+  color: var(--paper-muted);
+}
+
+.LoginPage-slipLines {
+  list-style: none;
+  padding: 0.9rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
   font-size: 0.85rem;
-  margin: 0;
+}
+
+.LoginPage-slipLines li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.LoginPage-slipLines li::after {
+  content: '';
+  order: 1;
+  flex: 1;
+  border-bottom: 1px dotted var(--paper-rule);
+}
+
+.LoginPage-slipLines li span:last-child {
+  order: 2;
+  color: var(--paper-muted);
+}
+
+.LoginPage-slipTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 0.75rem;
+  border-top: 1.5px dashed var(--paper-rule);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.LoginPage-slipTotal strong {
+  font-size: 1.5rem;
+}
+
+.LoginPage-slipFoot {
+  margin-top: 1.1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--paper-muted);
+}
+
+@media (max-width: 900px) {
+  .LoginPage {
+    grid-template-columns: 1fr;
+  }
+  .LoginPage-stage {
+    display: none;
+  }
 }

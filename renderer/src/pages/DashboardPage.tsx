@@ -4,24 +4,13 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 import {
   RefreshCw,
-  DollarSign,
-  TrendingUp,
-  ShoppingBag,
-  Wallet,
-  CheckCircle2,
   AlertTriangle,
-  BarChart3,
-  Trophy,
-  Package,
-  Calendar,
-  Receipt,
-  ArrowRight,
+  ArrowLeft,
   ShoppingCart,
+  Package,
+  BarChart3,
   Database,
-  LayoutDashboard,
-  ArrowUpRight,
-  TrendingDown,
-  Building2,
+  Receipt,
 } from 'lucide-react';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { SkeletonCard } from '../components/Skeleton';
@@ -153,542 +142,251 @@ const DashboardPage = (): JSX.Element => {
       ? ((kpis.todaySales.profitIQD / kpis.todaySales.totalIQD) * 100).toFixed(1)
       : '0.0';
 
+  const PRESETS: Array<{ id: typeof datePreset; label: string }> = [
+    { id: 'today', label: t('today') },
+    { id: 'yesterday', label: t('yesterday') },
+    { id: 'last7days', label: t('last7days') },
+    { id: 'last30days', label: t('last30days') },
+    { id: 'thisMonth', label: t('thisMonth') },
+    { id: 'allTime', label: t('allTime') },
+    { id: 'custom', label: t('customRange') },
+  ];
+
+  const fmt = (n: number) => Math.round(n).toLocaleString('en-IQ');
+  const signed = (n: number) => (n < 0 ? `−${fmt(Math.abs(n))}` : fmt(n));
+  const PAYMENT_LABELS: Record<string, string> = { cash: t('cash') || 'نقدي', card: t('card') || 'بطاقة', mixed: t('mixed') || 'مختلط' };
+
+  const hours = peakHoursData.filter((h) => h.hour >= 8 && h.hour <= 23);
+  const maxHour = Math.max(...hours.map((h) => h.saleCount), 1);
+  const peakHour = hours.reduce((m, h) => (h.saleCount > m.saleCount ? h : m), hours[0] || { hour: 0, saleCount: 0, totalSalesIQD: 0 });
+  const maxDay = Math.max(...peakDaysData.map((d) => d.saleCount), 1);
+  const peakDay = peakDaysData.reduce((m, d) => (d.saleCount > m.saleCount ? d : m), peakDaysData[0] || { dayName: '—', saleCount: 0 });
+
   return (
     <div className="Page DashboardPage">
-      {/* ── 1. Hero Header Card ────────────────────────────── */}
-      <div className="Dashboard-header">
-        <div className="Dashboard-headerLeft">
-          <div className="Dashboard-brandIcon">
-            <LayoutDashboard size={24} />
+      <div className="Dash-toolbar">
+        <p className="Dash-greeting">
+          {t('welcomeBack')}، <strong>{user?.username}</strong>
+        </p>
+        <div className="Dash-toolbarEnd">
+          <div className="Dash-segment" role="tablist" aria-label="الفترة">
+            {PRESETS.map((p) => (
+              <button
+                key={p.id}
+                role="tab"
+                aria-selected={datePreset === p.id}
+                className={datePreset === p.id ? 'active' : ''}
+                onClick={() => setDatePreset(p.id)}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
-          <div className="Dashboard-titleSection">
-            <h1>{t('dashboard')}</h1>
-            <div className="Dashboard-subtitle">
-              <span>
-                {t('welcomeBack')}, <strong style={{ color: 'var(--text-primary)' }}>{user?.username}</strong>
-              </span>
-              <span className="Dashboard-branchBadge">
-                <Building2 size={12} />
-                <span>{t('mainBranch') || 'الفرع الرئيسي'}</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="Dashboard-headerRight">
-          {/* Segmented Filter Pills */}
-          <div className="Dashboard-segmentedFilters">
-            <button
-              className={`Dashboard-filterPill ${datePreset === 'today' ? 'active' : ''}`}
-              onClick={() => setDatePreset('today')}
-            >
-              {t('today')}
-            </button>
-            <button
-              className={`Dashboard-filterPill ${datePreset === 'yesterday' ? 'active' : ''}`}
-              onClick={() => setDatePreset('yesterday')}
-            >
-              {t('yesterday')}
-            </button>
-            <button
-              className={`Dashboard-filterPill ${datePreset === 'last7days' ? 'active' : ''}`}
-              onClick={() => setDatePreset('last7days')}
-            >
-              {t('last7days')}
-            </button>
-            <button
-              className={`Dashboard-filterPill ${datePreset === 'last30days' ? 'active' : ''}`}
-              onClick={() => setDatePreset('last30days')}
-            >
-              {t('last30days')}
-            </button>
-            <button
-              className={`Dashboard-filterPill ${datePreset === 'thisMonth' ? 'active' : ''}`}
-              onClick={() => setDatePreset('thisMonth')}
-            >
-              {t('thisMonth')}
-            </button>
-            <button
-              className={`Dashboard-filterPill ${datePreset === 'allTime' ? 'active' : ''}`}
-              onClick={() => setDatePreset('allTime')}
-            >
-              {t('allTime')}
-            </button>
-            <button
-              className={`Dashboard-filterPill ${datePreset === 'custom' ? 'active' : ''}`}
-              onClick={() => setDatePreset('custom')}
-            >
-              {t('customRange')}
-            </button>
-          </div>
-
           {datePreset === 'custom' && (
-            <div className="Dashboard-customDateWrap">
-              <input
-                type="date"
-                value={customStartDate}
-                onChange={(e) => setCustomStartDate(e.target.value)}
-              />
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('to')}</span>
-              <input
-                type="date"
-                value={customEndDate}
-                onChange={(e) => setCustomEndDate(e.target.value)}
-              />
+            <div className="Dash-range">
+              <input type="date" value={customStartDate} onChange={(e) => setCustomStartDate(e.target.value)} />
+              <span>{t('to')}</span>
+              <input type="date" value={customEndDate} onChange={(e) => setCustomEndDate(e.target.value)} />
             </div>
           )}
-
-          <button
-            className="Dashboard-iconBtn"
-            onClick={() => loadKPIs(true)}
-            disabled={loading}
-            title={t('refresh')}
-          >
+          <button className="Dash-iconBtn" onClick={() => loadKPIs(true)} disabled={loading} title={t('refresh')} aria-label={t('refresh')}>
             <RefreshCw size={16} className={loading ? 'spin' : ''} />
           </button>
         </div>
       </div>
 
-      {error && <div className="SettingsPage-message error">{error}</div>}
+      {error && <div className="Dash-error">{error}</div>}
 
-      {/* ── 2. Top Bento Grid (Key Metrics) ────────────────── */}
       {loading && !kpis ? (
-        <div className="Dashboard-bentoGridTop">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="Dashboard-bentoCard col-4">
-              <SkeletonCard />
-            </div>
-          ))}
+        <div className="Dash-statement">
+          <SkeletonCard />
         </div>
       ) : kpis ? (
-        <div className="Dashboard-bentoGridTop">
-          {/* 1. Total Revenue */}
-          <div className="Dashboard-bentoCard col-4">
-            <div className="Dashboard-cardHeader">
-              <div className="Dashboard-cardHeaderLeft">
-                <div className="Dashboard-badgeIcon blue">
-                  <DollarSign size={18} />
-                </div>
-                <span className="Dashboard-cardTitle">
-                  {datePreset === 'today' ? t('todaySales') : t('totalRevenue')}
-                </span>
-              </div>
-              <span className="Dashboard-pillBadge blue">
-                {kpis.todaySales.count} {kpis.todaySales.count === 1 ? t('sale') : t('sales')}
-              </span>
+        <section className="Dash-statement" aria-label="ملخص الفترة">
+          <div className="Dash-lead">
+            <span className="Dash-label">{datePreset === 'today' ? t('todaySales') : t('totalRevenue')}</span>
+            <div className="Dash-leadValue num">
+              <AnimatedNumber value={kpis.todaySales.totalIQD} />
+              <small>IQD</small>
             </div>
-            <div className="Dashboard-cardBody">
-              <div className="Dashboard-mainMetric">
-                <AnimatedNumber value={kpis.todaySales.totalIQD} suffix=" IQD" />
-              </div>
-            </div>
-            <div className="Dashboard-cardFooter">
-              <span className="Dashboard-footerTag">
-                <strong>{kpis.todaySales.totalItemsSold}</strong> {t('productsSold')}
-              </span>
-              <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>
-                {t('average')} ~{kpis.todaySales.avgTicket.toLocaleString('en-IQ')} IQD
-              </span>
-            </div>
+            <span className="Dash-leadMeta">
+              <span className="num">{kpis.todaySales.count}</span> {t('sales')} ·{' '}
+              <span className="num">{kpis.todaySales.totalItemsSold}</span> {t('productsSold')}
+            </span>
           </div>
 
-          {/* 2. Total Profit */}
-          <div className="Dashboard-bentoCard col-4">
-            <div className="Dashboard-cardHeader">
-              <div className="Dashboard-cardHeaderLeft">
-                <div className={`Dashboard-badgeIcon ${kpis.todaySales.profitIQD < 0 ? 'red' : 'green'}`}>
-                  <TrendingUp size={18} />
-                </div>
-                <span className="Dashboard-cardTitle">{t('totalProfit')}</span>
-              </div>
-              <span className={`Dashboard-pillBadge ${kpis.todaySales.profitIQD < 0 ? 'red' : 'green'}`}>
-                {kpis.todaySales.profitIQD < 0 ? <TrendingDown size={12} /> : <ArrowUpRight size={12} />}
-                <span>{profitMargin}% {t('margin')}</span>
-              </span>
+          <dl className="Dash-figures">
+            <div>
+              <dt>{t('totalProfit')}</dt>
+              <dd className={`num ${kpis.todaySales.profitIQD < 0 ? 'neg' : 'pos'}`}>{signed(kpis.todaySales.profitIQD)}</dd>
+              <span className="Dash-sub">{t('margin')} <span className="num">{profitMargin}%</span></span>
             </div>
-            <div className="Dashboard-cardBody">
-              <div
-                className="Dashboard-mainMetric"
-                style={{
-                  color: kpis.todaySales.profitIQD < 0 ? '#ef4444' : '#10b981',
-                  direction: 'ltr',
-                  display: 'inline-block',
-                }}
-              >
-                {kpis.todaySales.profitIQD < 0 ? (
-                  `-${Math.abs(kpis.todaySales.profitIQD).toLocaleString('en-IQ')} IQD`
-                ) : (
-                  <AnimatedNumber value={kpis.todaySales.profitIQD} suffix=" IQD" />
-                )}
-              </div>
+            <div>
+              <dt>{t('netProfit')}</dt>
+              <dd className={`num ${netProfit < 0 ? 'neg' : 'pos'}`}>{signed(netProfit)}</dd>
+              <span className="Dash-sub">{t('afterExpenses')}</span>
             </div>
-            <div className="Dashboard-cardFooter">
-              <span>{t('estimatedProfit')}</span>
-              <span style={{ color: kpis.todaySales.profitIQD < 0 ? '#ef4444' : '#10b981', fontWeight: 600 }}>
-                {profitMargin}%
-              </span>
-            </div>
-          </div>
-
-          {/* 3. Net Profit (After Expenses) */}
-          <div className="Dashboard-bentoCard col-4">
-            <div className="Dashboard-cardHeader">
-              <div className="Dashboard-cardHeaderLeft">
-                <div className={`Dashboard-badgeIcon ${netProfit < 0 ? 'red' : 'green'}`}>
-                  {netProfit >= 0 ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
-                </div>
-                <span className="Dashboard-cardTitle">{t('netProfit')}</span>
-              </div>
-              <span className="Dashboard-pillBadge blue">
-                {t('afterExpenses')}
-              </span>
-            </div>
-            <div className="Dashboard-cardBody">
-              <div
-                className="Dashboard-mainMetric"
-                style={{
-                  color: netProfit < 0 ? '#ef4444' : '#10b981',
-                  direction: 'ltr',
-                  display: 'inline-block',
-                }}
-              >
-                {netProfit < 0 ? (
-                  `-${Math.abs(netProfit).toLocaleString('en-IQ')} IQD`
-                ) : (
-                  <AnimatedNumber value={netProfit} suffix=" IQD" />
-                )}
-              </div>
-            </div>
-            <div className="Dashboard-cardFooter">
-              <span>{t('expenses')}: {kpis.todayExpenses.toLocaleString('en-IQ')} IQD</span>
-              <span style={{ color: netProfit >= 0 ? '#10b981' : '#ef4444', fontWeight: 600 }}>
-                {netProfit >= 0 ? t('positiveFlow') || 'صافي إيجابي' : t('negativeFlow') || 'صافي سالب'}
-              </span>
-            </div>
-          </div>
-
-          {/* 4. Average Ticket */}
-          <div className="Dashboard-bentoCard col-4">
-            <div className="Dashboard-cardHeader">
-              <div className="Dashboard-cardHeaderLeft">
-                <div className="Dashboard-badgeIcon blue">
-                  <ShoppingBag size={18} />
-                </div>
-                <span className="Dashboard-cardTitle">{t('avgTicket')}</span>
-              </div>
-              <span className="Dashboard-pillBadge blue">
-                {t('perSale')}
-              </span>
-            </div>
-            <div className="Dashboard-cardBody">
-              <div className="Dashboard-mainMetric">
-                <AnimatedNumber value={kpis.todaySales.avgTicket} suffix=" IQD" />
-              </div>
-            </div>
-            <div className="Dashboard-cardFooter">
-              <span>{t('avgTicketSale')}</span>
-              <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>
-                ~{Math.round(kpis.todaySales.totalItemsSold / (kpis.todaySales.count || 1))} {t('items')} / {t('sale')}
-              </span>
-            </div>
-          </div>
-
-          {/* 5. Operating Expenses */}
-          <div className="Dashboard-bentoCard col-4">
-            <div className="Dashboard-cardHeader">
-              <div className="Dashboard-cardHeaderLeft">
-                <div className="Dashboard-badgeIcon amber">
-                  <Wallet size={18} />
-                </div>
-                <span className="Dashboard-cardTitle">{t('expenses')}</span>
-              </div>
-              <span className="Dashboard-pillBadge red">
-                {t('todaysTotal')}
-              </span>
-            </div>
-            <div className="Dashboard-cardBody">
-              <div className="Dashboard-mainMetric">
-                <AnimatedNumber value={kpis.todayExpenses} suffix=" IQD" />
-              </div>
-            </div>
-            <div className="Dashboard-cardFooter">
-              <span>{t('trackOperatingCosts')}</span>
-              <button
-                onClick={() => navigate('/expenses')}
-                style={{ background: 'none', border: 'none', color: 'var(--accent-primary)', cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem' }}
-              >
-                {t('viewDetails')} →
+            <div>
+              <dt>{t('expenses')}</dt>
+              <dd className="num">{fmt(kpis.todayExpenses)}</dd>
+              <button className="Dash-subLink" onClick={() => navigate('/expenses')}>
+                {t('viewDetails')} <ArrowLeft size={12} />
               </button>
             </div>
-          </div>
-
-          {/* 6. Inventory Low Stock Alerts */}
-          <div
-            className="Dashboard-bentoCard col-4"
-            style={{ cursor: 'pointer' }}
-            onClick={() => navigate('/reports')}
-          >
-            <div className="Dashboard-cardHeader">
-              <div className="Dashboard-cardHeaderLeft">
-                <div className={`Dashboard-badgeIcon ${kpis.lowStockCount > 0 ? 'red' : 'green'}`}>
-                  {kpis.lowStockCount > 0 ? <AlertTriangle size={18} /> : <CheckCircle2 size={18} />}
-                </div>
-                <span className="Dashboard-cardTitle">{t('lowStock')}</span>
-              </div>
-              <span className={`Dashboard-pillBadge ${kpis.lowStockCount > 0 ? 'red' : 'green'}`}>
-                {kpis.lowStockCount > 0 ? t('needAttention') : t('allGood')}
+            <div>
+              <dt>{t('avgTicket')}</dt>
+              <dd className="num">{fmt(kpis.todaySales.avgTicket)}</dd>
+              <span className="Dash-sub">
+                ~<span className="num">{Math.round(kpis.todaySales.totalItemsSold / (kpis.todaySales.count || 1))}</span> {t('items')} / {t('sale')}
               </span>
             </div>
-            <div className="Dashboard-cardBody">
-              <div className="Dashboard-mainMetric">
-                {kpis.lowStockCount}
-              </div>
-            </div>
-            <div className="Dashboard-cardFooter">
-              <span>{kpis.lowStockCount > 0 ? `${kpis.lowStockCount} ${t('items')} ${t('needAttention')}` : t('stockLevelsHealthy')}</span>
-              <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>
-                {t('viewReports')} →
-              </span>
-            </div>
-          </div>
-        </div>
+          </dl>
+        </section>
       ) : null}
 
-      {/* ── 3. Mid Bento Grid (Charts & Peak Times) ────────── */}
-      <div className="Dashboard-bentoGridMid">
-        {/* Peak Hours Chart */}
-        <div className="Dashboard-chartCardMid col-7">
-          <div className="Dashboard-chartHead">
-            <h3 className="Dashboard-chartTitleMid">
-              <BarChart3 size={18} style={{ color: 'var(--accent-primary)' }} />
-              <span>{t('peakHours')}</span>
-            </h3>
-            {(() => {
-              const peakHour = peakHoursData.reduce(
-                (max, h) => (h.saleCount > max.saleCount ? h : max),
-                peakHoursData[0] || { hour: 0, saleCount: 0 }
-              );
-              return (
-                <span className="Dashboard-peakHighlight">
-                  <Trophy size={13} style={{ color: '#f59e0b' }} />
-                  <span>
-                    {t('peakHour')}: <strong>{peakHour?.hour || 0}:00</strong> ({peakHour?.saleCount || 0} {t('sales')})
-                  </span>
-                </span>
-              );
-            })()}
-          </div>
+      {kpis && kpis.lowStockCount > 0 && (
+        <button className="Dash-alert" onClick={() => navigate('/reports')}>
+          <AlertTriangle size={16} />
+          <span>
+            <strong className="num">{kpis.lowStockCount}</strong> {t('items')} {t('needAttention')} — {t('lowStock')}
+          </span>
+          <span className="Dash-alertAction">
+            {t('viewReports')} <ArrowLeft size={13} />
+          </span>
+        </button>
+      )}
 
-          <div className="Dashboard-hourlyChart">
-            {(() => {
-              const maxSales = Math.max(...peakHoursData.map((h) => h.saleCount), 1);
-              return peakHoursData
-                .filter((h) => h.hour >= 8 && h.hour <= 22)
-                .map((h) => {
-                  const isPeak = h.saleCount === maxSales && h.saleCount > 0;
-                  return (
-                    <div
-                      key={h.hour}
-                      className="Dashboard-hourCol"
-                      title={`${h.hour}:00 - ${h.saleCount} ${t('sales')} (${h.totalSalesIQD.toLocaleString('en-IQ')} IQD)`}
-                    >
-                      <div
-                        className={`Dashboard-hourBar ${isPeak ? 'peak' : ''}`}
-                        style={{ height: `${Math.max((h.saleCount / maxSales) * 100, 8)}%` }}
-                      />
-                      <span className="Dashboard-hourLabel">{h.hour}</span>
-                    </div>
-                  );
-                });
-            })()}
+      <div className="Dash-grid">
+        <section className="Dash-panel Dash-span7">
+          <header className="Dash-panelHead">
+            <h2>{t('peakHours')}</h2>
+            {peakHour && peakHour.saleCount > 0 && (
+              <span className="Dash-panelNote">
+                {t('peakHour')} <strong className="num">{peakHour.hour}:00</strong>
+              </span>
+            )}
+          </header>
+          <div className="Dash-bars">
+            {hours.map((h) => (
+              <div key={h.hour} className="Dash-barCol" title={`${h.hour}:00 — ${h.saleCount} ${t('sales')} · ${fmt(h.totalSalesIQD)} IQD`}>
+                <div className={`Dash-bar${h === peakHour && h.saleCount > 0 ? ' is-peak' : ''}`} style={{ height: `${Math.max((h.saleCount / maxHour) * 100, 3)}%` }} />
+                <span className="num">{h.hour}</span>
+              </div>
+            ))}
           </div>
-        </div>
+        </section>
 
-        {/* Peak Days Chart */}
-        <div className="Dashboard-chartCardMid col-5">
-          <div className="Dashboard-chartHead">
-            <h3 className="Dashboard-chartTitleMid">
-              <Calendar size={18} style={{ color: 'var(--accent-primary)' }} />
-              <span>{t('peakDays')}</span>
-            </h3>
-            {(() => {
-              const peakDay = peakDaysData.reduce(
-                (max, d) => (d.saleCount > max.saleCount ? d : max),
-                peakDaysData[0] || { dayName: '—', saleCount: 0 }
-              );
-              return (
-                <span className="Dashboard-peakHighlight">
-                  <Trophy size={13} style={{ color: '#f59e0b' }} />
-                  <span>{peakDay?.dayName || '—'}</span>
-                </span>
-              );
-            })()}
+        <section className="Dash-panel Dash-span5">
+          <header className="Dash-panelHead">
+            <h2>{t('peakDays')}</h2>
+            {peakDay && peakDay.saleCount > 0 && (
+              <span className="Dash-panelNote">
+                <strong>{peakDay.dayName}</strong>
+              </span>
+            )}
+          </header>
+          <div className="Dash-bars">
+            {peakDaysData.map((d) => (
+              <div key={d.dayOfWeek} className="Dash-barCol" title={`${d.dayName} — ${d.saleCount} ${t('sales')} · ${fmt(d.totalSalesIQD)} IQD`}>
+                <div className={`Dash-bar${d === peakDay && d.saleCount > 0 ? ' is-peak' : ''}`} style={{ height: `${Math.max((d.saleCount / maxDay) * 100, 3)}%` }} />
+                <span>{d.dayName}</span>
+              </div>
+            ))}
           </div>
+        </section>
 
-          <div className="Dashboard-dailyChart">
-            {(() => {
-              const maxSales = Math.max(...peakDaysData.map((d) => d.saleCount), 1);
-              return peakDaysData.map((d) => {
-                const isPeak = d.saleCount === maxSales && d.saleCount > 0;
-                return (
-                  <div
-                    key={d.dayOfWeek}
-                    className="Dashboard-dayCol"
-                    title={`${d.dayName} - ${d.saleCount} ${t('sales')} (${d.totalSalesIQD.toLocaleString('en-IQ')} IQD)`}
-                  >
-                    <div
-                      className={`Dashboard-dayBar ${isPeak ? 'peak' : ''}`}
-                      style={{ height: `${Math.max((d.saleCount / maxSales) * 100, 8)}%` }}
-                    />
-                    <span className="Dashboard-dayLabel">{d.dayName}</span>
-                  </div>
-                );
-              });
-            })()}
-          </div>
-        </div>
-      </div>
-
-      {/* ── 4. Bottom Bento Grid (Invoices & Top Sellers) ──── */}
-      {kpis && (
-        <div className="Dashboard-bentoGridBottom">
-          {/* Recent Invoices Feed */}
-          <div className="Dashboard-feedCard col-7">
-            <div className="Dashboard-feedHeader">
-              <h2>
-                <Receipt size={18} style={{ color: 'var(--accent-primary)' }} />
-                <span>{t('recentSales')}</span>
-              </h2>
-              <button onClick={() => navigate('/sales')} className="Dashboard-feedLink">
-                <span>{t('viewAll')}</span>
-                <ArrowRight size={14} />
+        {kpis && (
+          <section className="Dash-panel Dash-span7">
+            <header className="Dash-panelHead">
+              <h2>{t('recentSales')}</h2>
+              <button onClick={() => navigate('/sales')} className="Dash-link">
+                {t('viewAll')} <ArrowLeft size={13} />
               </button>
-            </div>
-
+            </header>
             {kpis.recentSales.length === 0 ? (
-              <div className="Dashboard-empty">
-                <Receipt size={36} style={{ opacity: 0.35 }} />
+              <div className="Dash-empty">
+                <Receipt size={28} strokeWidth={1.5} />
                 <p>{t('noSalesToday')}</p>
-                <button
-                  onClick={() => navigate('/pos')}
-                  className="Dashboard-dockItem primary"
-                  style={{ alignSelf: 'center' }}
-                >
-                  <ShoppingCart size={16} />
-                  <span>{t('startSelling')}</span>
+                <button onClick={() => navigate('/pos')} className="Dash-primary">
+                  <ShoppingCart size={15} /> {t('startSelling')}
                 </button>
               </div>
             ) : (
-              <div className="Dashboard-invoicesList">
-                {kpis.recentSales.slice(0, 5).map((sale: any) => (
-                  <div
-                    key={sale.id}
-                    className="Dashboard-invoiceRow"
-                    onClick={() => navigate(`/sales/${sale.id}`)}
-                  >
-                    <div className="Dashboard-invoiceLeft">
-                      <span className="Dashboard-invoicePill">#{sale.id}</span>
-                      <div className="Dashboard-invoiceMeta">
-                        <span className="Dashboard-invoiceItems">
-                          {sale.items?.length || 1} {t('items')} • {sale.paymentMethod || 'Cash'}
+              <table className="Dash-table">
+                <tbody>
+                  {kpis.recentSales.slice(0, 6).map((sale) => (
+                    <tr key={sale.id} onClick={() => navigate(`/sales/${sale.id}`)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && navigate(`/sales/${sale.id}`)}>
+                      <td className="num Dash-id">#{sale.id}</td>
+                      <td>
+                        <span className="Dash-muted">
+                          {sale.items?.length || 1} {t('items')} · {PAYMENT_LABELS[sale.paymentMethod || 'cash'] ?? sale.paymentMethod}
                         </span>
-                        <span className="Dashboard-invoiceTime">
-                          {formatEnglishDateTime(sale.saleDate)}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="Dashboard-invoiceRight">
-                      <span className="Dashboard-invoiceTotal">
-                        {sale.totalIQD.toLocaleString('en-IQ')} IQD
-                      </span>
-                      <ArrowRight size={14} style={{ color: 'var(--text-secondary)' }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
+                      </td>
+                      <td className="Dash-muted num">{formatEnglishDateTime(sale.saleDate)}</td>
+                      <td className="num Dash-amount">{fmt(sale.totalIQD)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
-          </div>
+          </section>
+        )}
 
-          {/* Top Selling Products Podium */}
-          <div className="Dashboard-feedCard col-5">
-            <div className="Dashboard-feedHeader">
-              <h2>
-                <Trophy size={18} style={{ color: '#f59e0b' }} />
-                <span>{t('topSelling')}</span>
-              </h2>
-              <button onClick={() => navigate('/reports')} className="Dashboard-feedLink">
-                <span>{t('viewReports')}</span>
-                <ArrowRight size={14} />
+        {kpis && (
+          <section className="Dash-panel Dash-span5">
+            <header className="Dash-panelHead">
+              <h2>{t('topSelling')}</h2>
+              <button onClick={() => navigate('/reports')} className="Dash-link">
+                {t('viewReports')} <ArrowLeft size={13} />
               </button>
-            </div>
-
+            </header>
             {!kpis.topSellingItems || kpis.topSellingItems.length === 0 ? (
-              <div className="Dashboard-empty">
-                <ShoppingBag size={36} style={{ opacity: 0.35 }} />
+              <div className="Dash-empty">
+                <Package size={28} strokeWidth={1.5} />
                 <p>{t('noSalesYet')}</p>
               </div>
             ) : (
-              <div className="Dashboard-podiumList">
-                {kpis.topSellingItems.slice(0, 5).map((item: any, idx: number) => {
+              <ol className="Dash-rank">
+                {kpis.topSellingItems.slice(0, 5).map((item, idx) => {
                   const maxQty = kpis.topSellingItems[0]?.totalQty || 1;
-                  const barPercent = Math.round((item.totalQty / maxQty) * 100);
-                  const rankClass = idx === 0 ? 'gold' : idx === 1 ? 'silver' : idx === 2 ? 'bronze' : '';
                   return (
-                    <div key={idx} className="Dashboard-podiumRow">
-                      <div className={`Dashboard-podiumRank ${rankClass}`}>
-                        #{idx + 1}
-                      </div>
-                      <div className="Dashboard-podiumInfo">
-                        <span className="Dashboard-podiumName">{item.productName}</span>
-                        <div className="Dashboard-podiumTrack">
-                          <div
-                            className="Dashboard-podiumFill"
-                            style={{ width: `${barPercent}%` }}
-                          />
+                    <li key={`${item.sku}-${idx}`}>
+                      <span className="Dash-rankNo num">{idx + 1}</span>
+                      <div className="Dash-rankBody">
+                        <div className="Dash-rankLine">
+                          <span className="Dash-rankName">
+                            {item.productName}
+                            {(item.color || item.size) && <small> · {[item.color, item.size].filter(Boolean).join(' / ')}</small>}
+                          </span>
+                          <span className="num">{item.totalQty}</span>
+                        </div>
+                        <div className="Dash-track">
+                          <div style={{ width: `${Math.round((item.totalQty / maxQty) * 100)}%` }} />
                         </div>
                       </div>
-                      <div className="Dashboard-podiumStats">
-                        <span className="Dashboard-podiumQty">
-                          {item.totalQty} {t('items')}
-                        </span>
-                        <span className="Dashboard-podiumRev">
-                          {Math.round(item.revenueIQD).toLocaleString('en-IQ')} IQD
-                        </span>
-                      </div>
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ol>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* ── 5. Quick Actions Dock ─────────────────────────── */}
-      <div className="Dashboard-dockCard">
-        <h2>{t('quickActions')}</h2>
-        <div className="Dashboard-dockGrid">
-          <button
-            onClick={() => navigate('/pos')}
-            className="Dashboard-dockItem primary"
-          >
-            <ShoppingCart size={18} />
-            <span>{t('newSale')}</span>
-          </button>
-          <button onClick={() => navigate('/products')} className="Dashboard-dockItem">
-            <Package size={18} />
-            <span>{t('addProduct')}</span>
-          </button>
-          <button onClick={() => navigate('/reports')} className="Dashboard-dockItem">
-            <BarChart3 size={18} />
-            <span>{t('viewReports')}</span>
-          </button>
-          <button onClick={() => navigate('/backup')} className="Dashboard-dockItem">
-            <Database size={18} />
-            <span>{t('backupData')}</span>
-          </button>
-        </div>
+          </section>
+        )}
       </div>
+
+      <nav className="Dash-quick" aria-label={t('quickActions')}>
+        <button onClick={() => navigate('/pos')} className="Dash-primary">
+          <ShoppingCart size={16} /> {t('newSale')}
+        </button>
+        <button onClick={() => navigate('/products')}>
+          <Package size={16} /> {t('addProduct')}
+        </button>
+        <button onClick={() => navigate('/reports')}>
+          <BarChart3 size={16} /> {t('viewReports')}
+        </button>
+        <button onClick={() => navigate('/backup')}>
+          <Database size={16} /> {t('backupData')}
+        </button>
+      </nav>
     </div>
   );
 };

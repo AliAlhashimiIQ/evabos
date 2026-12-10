@@ -338,6 +338,7 @@ const onlineAnalytics = {
 const settingsStore: Record<string, string> = {
   legal_accepted_v1: 'true',
   storeName: 'متجر الأناقة',
+  receipt_store_name: 'متجر الأناقة',
   storeAddress: 'بغداد - الكرادة داخل',
   storePhone: '07700000001',
 };
