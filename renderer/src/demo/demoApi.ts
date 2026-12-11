@@ -275,6 +275,8 @@ const bankDeposits = Array.from({ length: 5 }, (_, i) => ({
   expectedCashIQD: 6_400_000 + i * 150_000,
   amountHandedIQD: 6_400_000 + i * 150_000 - (i === 2 ? 25_000 : 0),
   differenceIQD: i === 2 ? -25_000 : 0,
+  remainingInSafeIQD: i === 2 ? 25_000 : 0,
+  entryType: 'deposit',
   salariesIQD: i === 0 ? 2_400_000 : 0,
   grossSalesIQD: 8_900_000,
   netSalesIQD: 8_750_000,

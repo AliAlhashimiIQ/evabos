@@ -4896,9 +4896,10 @@ export async function updateBankDeposit(
   if (!input.bankName?.trim()) throw new Error('اسم الجهة المحصلة مطلوب');
   if (!input.collectorName?.trim()) throw new Error('اسم المحصل مطلوب');
 
+  // Salaries come out of the handed amount at the bank, not out of the safe.
   const remaining = isSalaryPayout
     ? 0
-    : Number(existing.netSystemCashIQD || 0) - salaries - amount;
+    : Number(existing.netSystemCashIQD || 0) - amount;
 
   await run(
     `UPDATE bank_deposits

@@ -196,8 +196,7 @@ const BankDepositsPage: React.FC = () => {
       );
       setSummary(data);
       if (!amountTouched) {
-        const sal = Math.max(0, parseFloat(salariesStr) || 0);
-        setAmountHandedStr(String(Math.max(0, (data.netSystemCashIQD || 0) - sal)));
+        setAmountHandedStr(String(Math.max(0, data.netSystemCashIQD || 0)));
       }
     } catch (err: any) {
       console.error('Failed to load reconciliation summary:', err);
@@ -205,7 +204,7 @@ const BankDepositsPage: React.FC = () => {
     } finally {
       setLoadingSummary(false);
     }
-  }, [token, summaryBranchId, periodPreset, resolvePresetRange, amountTouched, salariesStr]);
+  }, [token, summaryBranchId, periodPreset, resolvePresetRange, amountTouched]);
 
   // Load history list
   const fetchHistory = useCallback(async () => {
@@ -243,8 +242,10 @@ const BankDepositsPage: React.FC = () => {
   const amountHanded = Math.max(0, parseFloat(amountHandedStr) || 0);
   const salariesDeducted = Math.max(0, parseFloat(salariesStr) || 0);
   const netSystemCash = summary?.netSystemCashIQD || 0;
-  const expectedAfterSalaries = Math.max(0, netSystemCash - salariesDeducted);
-  const remainingInSafe = netSystemCash - salariesDeducted - amountHanded;
+  // Salaries are paid by the bank out of the handed amount: they reduce what
+  // stays in the bank, never the system cash or what is left in the safe.
+  const netToBankAfterSalaries = amountHanded - salariesDeducted;
+  const remainingInSafe = netSystemCash - amountHanded;
 
   const netSalesDisplay = summary ? (summary.netSalesIQD ?? summary.totalCashSalesIQD ?? 0) : 0;
   const cardSalesDisplay = summary?.cardSalesIQD || 0;
@@ -255,7 +256,7 @@ const BankDepositsPage: React.FC = () => {
   const handleFillExactSystemAmount = () => {
     if (summary) {
       setAmountTouched(false);
-      setAmountHandedStr(String(Math.max(0, (summary.netSystemCashIQD || 0) - salariesDeducted)));
+      setAmountHandedStr(String(Math.max(0, summary.netSystemCashIQD || 0)));
     }
   };
 
@@ -323,6 +324,10 @@ const BankDepositsPage: React.FC = () => {
 
     if (amountHanded <= 0 && salariesDeducted <= 0) {
       setFormError('يرجى إدخال مبلغ صحيح وموجب للتسليم');
+      return;
+    }
+    if (salariesDeducted > amountHanded) {
+      setFormError('الرواتب أكبر من المبلغ المسلّم للبنك');
       return;
     }
     if (!bankName.trim()) {
@@ -395,6 +400,7 @@ const BankDepositsPage: React.FC = () => {
 
     if (isSalaryEntry && salaries <= 0) return setEditError('يرجى إدخال مبلغ الرواتب');
     if (!isSalaryEntry && amount <= 0 && salaries <= 0) return setEditError('يرجى إدخال مبلغ صحيح');
+    if (!isSalaryEntry && salaries > amount) return setEditError('الرواتب أكبر من المبلغ المسلّم للبنك');
     if (!editForm.bankName.trim()) return setEditError('يرجى إدخال اسم الجهة / البنك');
     if (!editForm.collectorName.trim()) return setEditError('يرجى إدخال اسم المحصل / البيان');
 
@@ -472,7 +478,7 @@ const BankDepositsPage: React.FC = () => {
       } else {
         const handed = item.amountHandedIQD || 0;
         bankNet += handed - sal;
-        totalTakenFromSafe += handed + sal;
+        totalTakenFromSafe += handed;
       }
     }
     const allTimeCash = summary?.allTimeNetSystemCashIQD;
@@ -958,20 +964,13 @@ const BankDepositsPage: React.FC = () => {
                     step="any"
                     placeholder="0 — اتركه فارغاً إذا لم يتم توزيع رواتب ضمن هذه الدفعة"
                     value={salariesStr}
-                    onChange={(e) => {
-                      const nextVal = e.target.value;
-                      setSalariesStr(nextVal);
-                      if (!amountTouched && summary) {
-                        const sal = Math.max(0, parseFloat(nextVal) || 0);
-                        setAmountHandedStr(String(Math.max(0, (summary.netSystemCashIQD || 0) - sal)));
-                      }
-                    }}
+                    onChange={(e) => setSalariesStr(e.target.value)}
                     className="CSPage-input"
                   />
                   {salariesDeducted > 0 && (
                     <div className="CSPage-tafqeetPreview">
-                      رواتب مخصومة: {salariesDeducted.toLocaleString('en-IQ')} د.ع • الصافي المتوقع للبنك:{' '}
-                      {expectedAfterSalaries.toLocaleString('en-IQ')} د.ع
+                      المسلّم {amountHanded.toLocaleString('en-IQ')} − رواتب {salariesDeducted.toLocaleString('en-IQ')} = الصافي للبنك:{' '}
+                      {netToBankAfterSalaries.toLocaleString('en-IQ')} د.ع
                     </div>
                   )}
                 </div>
@@ -987,10 +986,7 @@ const BankDepositsPage: React.FC = () => {
                       <div className="diff-content">
                         <CheckCircle size={16} />
                         <span>
-                          المبلغ مطابق تماماً لرقم السستم
-                          {salariesDeducted > 0
-                            ? ` (مسلّم: ${amountHanded.toLocaleString('en-IQ')} + رواتب: ${salariesDeducted.toLocaleString('en-IQ')})`
-                            : ' — تم تسليم كامل الصافي'}
+                          المبلغ مطابق تماماً لرقم السستم — تم تسليم كامل الصافي
                         </span>
                       </div>
                     ) : remainingInSafe > 0 ? (
