@@ -973,6 +973,13 @@
   opacity: 0.6;
 }
 
+/* The hold hint is secondary: drop it rather than cut it mid-word. */
+@media (max-width: 1400px) {
+  .Pos-profileTabs-label span {
+    display: none;
+  }
+}
+
 @media (max-width: 1200px) {
   .Pos-layout {
     grid-template-columns: minmax(0, 1fr) 340px;

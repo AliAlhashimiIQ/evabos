@@ -1,18 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════════
    Wasl design system
    Petrol & paper: graphite surfaces, petrol (بترولي) for action,
-   green/red/amber reserved for money meaning. Amounts are set in mono
-   like a thermal receipt.
+   green/red/amber reserved for money meaning. One typeface, Alexandria,
+   with tabular figures so amounts line up like a receipt.
    ═══════════════════════════════════════════════════════════════════ */
 
-@import '@fontsource/ibm-plex-sans-arabic/400.css';
-@import '@fontsource/ibm-plex-sans-arabic/500.css';
-@import '@fontsource/ibm-plex-sans-arabic/600.css';
-@import '@fontsource/ibm-plex-sans-arabic/700.css';
-@import '@fontsource-variable/readex-pro/index.css';
-@import '@fontsource/ibm-plex-mono/latin-400.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
-@import '@fontsource/ibm-plex-mono/latin-600.css';
+/* One family everywhere: Alexandria (variable 100–900), Arabic + Latin.
+   Digits are proportional by default, so tabular figures are switched on
+   globally (body 'tnum') to keep money columns aligned. */
+@import '@fontsource-variable/alexandria/index.css';
 
 *,
 *::before,
@@ -23,9 +19,10 @@
 }
 
 :root {
-  --font-sans: 'IBM Plex Sans Arabic', system-ui, 'Segoe UI', Tahoma, sans-serif;
-  --font-display: 'Readex Pro Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, Consolas, monospace;
+  --font-sans: 'Alexandria Variable', system-ui, 'Segoe UI', Tahoma, sans-serif;
+  --font-display: var(--font-sans);
+  /* Kept as a name for amounts/codes; same family, tabular figures. */
+  --font-mono: var(--font-sans);
 
   --radius-xs: 6px;
   --radius-sm: 8px;

@@ -29,9 +29,9 @@
 }
 
 .ProductVariantTable th {
-  padding: 0.85rem 0.75rem;
+  padding: 0.85rem 0.65rem;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   text-transform: uppercase;
   letter-spacing: 0;
@@ -52,7 +52,7 @@
 }
 
 .ProductVariantTable td {
-  padding: 0.75rem 0.75rem;
+  padding: 0.75rem 0.65rem;
   color: var(--text-primary);
   vertical-align: middle;
   box-sizing: border-box;
@@ -79,11 +79,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  min-width: 130px;
+  min-width: 150px;
 }
 
 .ProductVariantTable-title {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   font-size: 0.94rem;
   line-height: 1.25;
@@ -109,8 +109,8 @@
 
 .ProductVariantTable-codeMono {
   font-family: var(--font-mono);
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.84rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   white-space: nowrap;
@@ -133,7 +133,7 @@
 
 .ProductVariantTable-price {
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
