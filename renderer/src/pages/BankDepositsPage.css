@@ -9,18 +9,6 @@
   gap: 1.5rem;
   padding: 1.75rem 2rem 2.5rem;
   min-height: 100%;
-  animation: csFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes csFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* ------------------------------------------------------------
@@ -444,14 +432,6 @@
   cursor: not-allowed;
 }
 
-.spin {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
 
 /* Period Info */
 .CSPage-periodInfo {
@@ -1043,12 +1023,6 @@
   z-index: 9998;
   padding: 1.5rem;
   direction: rtl;
-  animation: modalOverlayFade 0.2s ease;
-}
-
-@keyframes modalOverlayFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 .CSPage-detailCard {
@@ -1062,22 +1036,10 @@
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 20px 45px rgba(8, 10, 14, 0.25);
-  animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .CSPage-detailCard .CSPage-detailBody {
   overflow-y: auto;
-}
-
-@keyframes modalPopIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
 }
 
 .CSPage-detailHeader {

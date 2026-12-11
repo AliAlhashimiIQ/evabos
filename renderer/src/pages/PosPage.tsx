@@ -1179,7 +1179,7 @@ const PosPage = (): JSX.Element => {
                       <td>
                         <div className="Pos-qtyControls">
                           <button onClick={() => updateQuantity(item.product.id, -1)}><Minus size={12} /></button>
-                          <span>{Number.isInteger(item.quantity) ? item.quantity : Number(item.quantity.toFixed(2))}</span>
+                          <span key={item.quantity} className="w-tick">{Number.isInteger(item.quantity) ? item.quantity : Number(item.quantity.toFixed(2))}</span>
                           <button onClick={() => updateQuantity(item.product.id, 1)}><Plus size={12} /></button>
                         </div>
                       </td>
@@ -1197,7 +1197,11 @@ const PosPage = (): JSX.Element => {
                           item.product.salePriceIQD.toLocaleString('en-IQ')
                         )}
                       </td>
-                      <td className="Pos-lineTotal">{((item.overridePrice ?? item.product.salePriceIQD) * item.quantity).toLocaleString('en-IQ')}</td>
+                      <td className="Pos-lineTotal">
+                        <span key={(item.overridePrice ?? item.product.salePriceIQD) * item.quantity} className="w-tick">
+                          {((item.overridePrice ?? item.product.salePriceIQD) * item.quantity).toLocaleString('en-IQ')}
+                        </span>
+                      </td>
                       <td>
                         <button className="Pos-deleteButton" onClick={() => removeItem(item.product.id)} title={t('removeItem')}>
                           <X size={14} />
@@ -1523,7 +1527,9 @@ const PosPage = (): JSX.Element => {
             )}
             <div className="Pos-summaryTotal">
               <span>{t('total')}</span>
-              <strong className="num">{totalIQD.toLocaleString('en-IQ')} <small>IQD</small></strong>
+              <strong className="num">
+                <span key={totalIQD} className="w-tick">{totalIQD.toLocaleString('en-IQ')}</span> <small>IQD</small>
+              </strong>
             </div>
             {user?.role === 'admin' && (
               <>

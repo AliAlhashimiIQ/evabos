@@ -3,17 +3,6 @@
    Ultra-modern, retail product inspector with Apple-grade polish
    ═══════════════════════════════════════════════════════════════════ */
 
-@keyframes modalFadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
 .ProductDetailsModal-content {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -24,7 +13,6 @@
   box-shadow: 0 24px 48px var(--shadow), 0 4px 12px rgba(8, 10, 14, 0.08);
   display: flex;
   flex-direction: column;
-  animation: modalFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   color: var(--text-primary);
   font-family: inherit;
 }

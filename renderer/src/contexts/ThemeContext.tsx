@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 
 export type Theme = 'dark' | 'light';
 
@@ -198,16 +199,27 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   }, []);
 
   const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem('appTheme', newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
+    const apply = () => {
+      flushSync(() => setThemeState(newTheme));
+      localStorage.setItem('appTheme', newTheme);
+      document.documentElement.setAttribute('data-theme', newTheme);
 
-    if (newTheme === 'dark') {
-      applyDarkTone(darkToneId, customDarkBg);
+      if (newTheme === 'dark') {
+        applyDarkTone(darkToneId, customDarkBg);
+      } else {
+        clearDarkCustomOverrides();
+      }
+      applyAccentColor(accentColor);
+    };
+
+    // Cross-fade the whole window instead of flashing from dark to light.
+    const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (doc.startViewTransition && !reduce) {
+      doc.startViewTransition(apply);
     } else {
-      clearDarkCustomOverrides();
+      apply();
     }
-    applyAccentColor(accentColor);
   };
 
   const setDarkToneId = (presetId: string) => {

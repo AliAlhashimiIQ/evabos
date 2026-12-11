@@ -1165,16 +1165,18 @@ const PrintingModal = ({ visible, onClose, sale, returnData, salesSummary, zRepo
     <div className={`PrintingModal-overlay ${autoPrint || isAutoPrinting ? 'auto-print-mode' : ''}`}>
       {autoPrint || isAutoPrinting ? (
         <div className="PrintingModal-loadingOverlay">
-          <div className="ReceiptPrinter-container">
-            <div className="PrinterWrapper">
-              <div className="ReceiptPrinter-paper"></div>
-              <div className="ReceiptPrinter">
-                <div className="ReceiptPrinter-slot"></div>
-                <div className="ReceiptPrinter-led"></div>
+          <div className="PrintFeed" aria-hidden="true">
+            <div className="PrintFeed-slot" />
+            <div className="PrintFeed-window">
+              <div className="PrintFeed-paper">
+                <i />
+                <i />
+                <i />
+                <b />
               </div>
             </div>
-            <div className="ReceiptPrinter-text">جاري الطباعة...</div>
           </div>
+          <p className="PrintFeed-text" role="status">جاري الطباعة…</p>
         </div>
       ) : (
         <div className="PrintingModal-card">

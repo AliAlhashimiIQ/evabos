@@ -20,19 +20,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: adjustModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
-}
-
-@keyframes adjustModalPop {
-  0% {
-    opacity: 0;
-    transform: scale(0.96) translateY(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -587,11 +575,6 @@
 }
 
 .InventoryAdjustModal-spin {
-  animation: adjustModalSpin 0.9s linear infinite;
+  animation: wasl-spin 0.9s linear infinite;
 }
 
-@keyframes adjustModalSpin {
-  100% {
-    transform: rotate(360deg);
-  }
-}

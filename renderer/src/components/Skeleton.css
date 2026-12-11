@@ -1,28 +1,6 @@
-/* ═══ Skeleton Shimmer ═══ */
-@keyframes skeletonShimmer {
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
-}
-
+/* ═══ Skeleton: a flat block that breathes (motion.css) ═══ */
 .Skeleton {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--text-tertiary) 8%, transparent) 25%,
-    color-mix(in srgb, var(--text-tertiary) 18%, transparent) 50%,
-    color-mix(in srgb, var(--text-tertiary) 8%, transparent) 75%
-  );
-  background-size: 800px 100%;
-  animation: skeletonShimmer 1.8s ease-in-out infinite;
-}
-
-:root[data-theme='light'] .Skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(8, 10, 14, 0.06) 25%,
-    rgba(8, 10, 14, 0.12) 50%,
-    rgba(8, 10, 14, 0.06) 75%
-  );
-  background-size: 800px 100%;
+  background: color-mix(in srgb, var(--text-tertiary) 14%, transparent);
 }
 
 /* ═══ Skeleton Card ═══ */
@@ -72,12 +50,6 @@
   padding: 14px 16px;
   background: var(--bg-card);
   border-top: 1px solid var(--border-light);
-  animation: skeletonRowFade 0.4s ease both;
-}
-
-@keyframes skeletonRowFade {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ═══ Skeleton List ═══ */
@@ -95,7 +67,6 @@
   border-radius: 10px;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
-  animation: skeletonRowFade 0.4s ease both;
 }
 
 .SkeletonList-itemContent {

@@ -1,9 +1,1 @@
-.PageTransition--enter {
-  animation: page-enter 120ms var(--ease) both;
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-  }
-}
+/* Page enter motion lives in styles/motion.css. */

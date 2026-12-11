@@ -362,13 +362,7 @@
 }
 
 .ProductForm-btn .spinning {
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: wasl-spin 0.9s linear infinite;
 }
 
 /* ─────────────────────────────────────────────────────────────────

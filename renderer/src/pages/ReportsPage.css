@@ -710,9 +710,6 @@
   .Monthly-cards { grid-template-columns: 1fr; }
 }
 
-/* ─── Spin animation ─────────────────────────────────────────────── */
-@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.spin { animation: spin 1s linear infinite; }
 
 /* ─── Modal overlay and structure for reports ────────────────────── */
 .Reports-modalOverlay {

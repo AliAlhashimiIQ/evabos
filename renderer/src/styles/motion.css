@@ -1,0 +1,327 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Motion — one vocabulary for every screen.
+   Taken from the receipt: new content arrives from below, the way
+   paper leaves a thermal printer; menus drop from what opened them;
+   toasts slide in from the screen edge and leave the same way.
+   Fast in, faster out, never an overshoot. Only transform and opacity
+   move, so nothing re-lays out while a cashier is typing.
+   Loaded after every page stylesheet.
+   ═══════════════════════════════════════════════════════════════════ */
+
+@keyframes w-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes w-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+@keyframes w-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@keyframes w-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes w-flash {
+  from {
+    background-color: var(--accent-soft);
+  }
+}
+
+@keyframes w-tick {
+  from {
+    opacity: 0.25;
+    transform: translateY(0.45em);
+  }
+}
+
+@keyframes w-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--toast-x));
+  }
+}
+
+@keyframes w-toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--toast-x));
+  }
+}
+
+@keyframes w-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes w-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes w-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes w-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* ── Pages: a quick fade. No travel: a moving page would anchor any
+   dialog opened in that moment to the page instead of the window. ── */
+.PageTransition--enter {
+  animation: w-fade var(--dur-page) var(--ease);
+}
+
+/* ── Dialogs: the scrim fades, the panel rises a few pixels ── */
+:is(
+    .BankDepositModal-overlay,
+    .ConfirmDialog-overlay,
+    .ExcelImportModal-overlay,
+    .LegalModal-overlay,
+    .OOWA-overlay,
+    .PasswordChangeModal-overlay,
+    .PortalModal-overlay,
+    .PrintingModal-overlay,
+    .ShiftCloseModal-overlay,
+    .ShortcutOverlay,
+    .WB-overlay,
+    .BackupPage-overlay,
+    .CSPage-detailOverlay,
+    .BranchesPage-modalOverlay,
+    .CustomersPage-modalOverlay,
+    .ExpensesModal-overlay,
+    .OO-overlay,
+    .PurchaseOrdersPage-variantsOverlay,
+    .Reports-modalOverlay,
+    .ReturnsPage-variantsOverlay,
+    .SuppliersPage-modalOverlay,
+    .Users-modalOverlay,
+    .Cmdk
+  ) {
+  animation: w-fade var(--dur-enter) var(--ease);
+}
+
+:is(
+    .BankDepositModal-overlay,
+    .ConfirmDialog-overlay,
+    .ExcelImportModal-overlay,
+    .LegalModal-overlay,
+    .OOWA-overlay,
+    .PasswordChangeModal-overlay,
+    .PortalModal-overlay,
+    .PrintingModal-overlay,
+    .ShiftCloseModal-overlay,
+    .ShortcutOverlay,
+    .WB-overlay,
+    .BackupPage-overlay,
+    .CSPage-detailOverlay,
+    .BranchesPage-modalOverlay,
+    .CustomersPage-modalOverlay,
+    .ExpensesModal-overlay,
+    .OO-overlay,
+    .PurchaseOrdersPage-variantsOverlay,
+    .Reports-modalOverlay,
+    .ReturnsPage-variantsOverlay,
+    .SuppliersPage-modalOverlay,
+    .Users-modalOverlay
+  )
+  > * {
+  animation: w-pop var(--dur-enter) var(--ease);
+}
+
+/* The lock screen: the room dims, the card rises */
+.PosLockOverlay-backdrop {
+  animation: w-fade var(--dur-enter) var(--ease);
+}
+
+.PosLockOverlay-card {
+  animation: w-pop var(--dur-enter) var(--ease);
+}
+
+/* The palette opens from the top, where the search sits */
+.Cmdk-panel {
+  transform-origin: top center;
+  animation: w-drop var(--dur-enter) var(--ease);
+}
+
+/* Menus and popovers drop from their trigger */
+:is(.ExpensesModal-dropdownMenu, .Combobox-dropdown) {
+  transform-origin: top center;
+  animation: w-drop var(--dur-fast) var(--ease);
+}
+
+/* ── Toasts: in from the screen edge, out the same way ── */
+.Toast-container {
+  --toast-x: 16px;
+}
+
+[dir='rtl'] .Toast-container {
+  --toast-x: -16px;
+}
+
+.Toast {
+  animation: w-toast-in var(--dur-enter) var(--ease);
+}
+
+.Toast.Toast--exit {
+  animation: w-toast-out var(--dur-exit) var(--ease-in) forwards;
+}
+
+/* ── Loading: a calm breath, not a sweeping shine ── */
+.Skeleton {
+  animation: w-pulse 1.4s ease-in-out infinite;
+}
+
+:is(.SkeletonTable-row, .SkeletonList-item) {
+  animation: w-fade var(--dur-enter) var(--ease);
+}
+
+/* ── Press: the button answers on pointer-down ── */
+button:not(:disabled),
+[role='button'] {
+  transition-property: background-color, border-color, color, box-shadow, opacity, scale;
+}
+
+button:not(:disabled):active,
+[role='button']:active {
+  scale: 0.97;
+  transition-duration: var(--dur-fast);
+}
+
+/* ── POS: each scanned line prints in, changed numbers tick ── */
+.Pos-cartTable tbody tr {
+  animation: w-rise var(--dur-feed) var(--ease);
+}
+
+.Pos-cartTable tbody tr > td {
+  animation: w-flash 700ms var(--ease);
+}
+
+.w-tick {
+  display: inline-block;
+  animation: w-tick var(--dur-feed) var(--ease);
+}
+
+/* ── Dashboard: figures are drawn once, when the page opens ── */
+.Dash-paceLine.is-cur {
+  stroke-dasharray: 1;
+  animation: w-draw 700ms var(--ease);
+}
+
+.Dash-bar {
+  transform-origin: bottom;
+  animation: w-grow-y 420ms var(--ease);
+}
+
+.Dash-track > div,
+.Dash-compareBar {
+  transform-origin: right;
+  animation: w-grow-x 420ms var(--ease);
+}
+
+[dir='ltr'] :is(.Dash-track > div, .Dash-compareBar) {
+  transform-origin: left;
+}
+
+/* ── Theme change: a cross-fade instead of a flash of light ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease);
+}
+
+/* ── Reduced motion: keep the fades that explain a change, drop all travel ── */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes w-rise {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes w-pop {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes w-drop {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes w-tick {
+    from {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes w-toast-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes w-toast-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes w-grow-y {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes w-grow-x {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes w-draw {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .Skeleton,
+  .OO-syncPulse.live {
+    animation: none;
+  }
+
+  button:not(:disabled):active,
+  [role='button']:active {
+    scale: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

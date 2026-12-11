@@ -130,7 +130,7 @@ const PaceChart = ({
               </text>
             ))}
           <path d={path(previous)} className="Dash-paceLine is-prev" />
-          <path d={path(current)} className="Dash-paceLine is-cur" />
+          <path d={path(current)} className="Dash-paceLine is-cur" pathLength={1} />
           {lastIdx >= 0 && current[lastIdx] !== null && (
             <circle cx={x(lastIdx)} cy={y(current[lastIdx] as number)} r={4.5} className="Dash-paceDot" />
           )}

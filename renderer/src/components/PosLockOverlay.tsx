@@ -76,7 +76,6 @@ export function PosLockOverlay(): JSX.Element | null {
       <div className="PosLockOverlay-card">
         {/* Animated Security Emblem */}
         <div className="PosLockOverlay-emblemWrap">
-          <div className="PosLockOverlay-emblemPulse" />
           <div className="PosLockOverlay-emblem">
             <Lock size={30} strokeWidth={2.4} />
           </div>

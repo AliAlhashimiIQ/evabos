@@ -134,17 +134,11 @@
 .OO-syncPulse.live {
   background: var(--success);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 25%, transparent);
-  animation: ooPulse 2s infinite;
+  animation: w-pulse 2s ease-in-out infinite;
 }
 
 .OO-syncPulse.paused {
   background: var(--warning);
-}
-
-@keyframes ooPulse {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px color-mix(in srgb, var(--success) 0%, transparent); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 0%, transparent); }
 }
 
 .OO-syncText {
@@ -977,8 +971,6 @@
   .OO-btn--block { padding: 0.65rem; font-size: 0.95rem; }
 }
 
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* Pagination */
 .OO-pagination {

@@ -15,7 +15,6 @@
   position: absolute;
   inset: 0;
   background: var(--scrim);
-  animation: posLockFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 :root[data-theme='light'] .PosLockOverlay-backdrop {
@@ -37,7 +36,6 @@
   align-items: center;
   text-align: center;
   box-shadow: var(--shadow-pop);
-  animation: posLockSpringUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   box-sizing: border-box;
 }
 
@@ -56,15 +54,6 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 1.25rem;
-}
-
-.PosLockOverlay-emblemPulse {
-  position: absolute;
-  inset: -6px;
-  border-radius: 1.35rem;
-  background: var(--accent-glow);
-  animation: emblemPulse 2.8s infinite cubic-bezier(0.4, 0, 0.6, 1);
-  opacity: 0.6;
 }
 
 .PosLockOverlay-emblem {
@@ -300,7 +289,7 @@
 }
 
 .PosLockOverlay-spinner {
-  animation: posLockSpin 0.9s linear infinite;
+  animation: wasl-spin 0.9s linear infinite;
 }
 
 .PosLockOverlay-hint {
@@ -360,34 +349,3 @@
 }
 
 /* ─── Keyframe Animations ─── */
-@keyframes posLockFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes posLockSpringUp {
-  from {
-    opacity: 0;
-    transform: scale(0.92) translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes emblemPulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.4;
-  }
-  50% {
-    transform: scale(1.12);
-    opacity: 0.8;
-  }
-}
-
-@keyframes posLockSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}

@@ -335,17 +335,10 @@
 }
 
 .Pos-cartTable tbody tr {
-  animation: pos-row-in 180ms var(--ease);
 }
 
 .Pos-cartTable tbody tr:hover td {
   background: var(--hover-bg);
-}
-
-@keyframes pos-row-in {
-  from {
-    background: var(--accent-soft);
-  }
 }
 
 .Pos-cartItem {

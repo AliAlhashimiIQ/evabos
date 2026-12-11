@@ -33,9 +33,16 @@
   --radius-lg: 14px;
   --radius-xl: 18px;
 
+  /* motion — see styles/motion.css */
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --dur-fast: 90ms;
   --dur: 150ms;
+  --dur-exit: 120ms;
+  --dur-page: 140ms;
+  --dur-enter: 180ms;
+  --dur-feed: 260ms;
+  --rise: 6px;
 
   --sidebar-w: 236px;
   --sidebar-rail: 64px;
@@ -354,12 +361,4 @@ button {
   -webkit-user-select: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+/* Reduced motion is handled in styles/motion.css: fades stay, travel goes. */

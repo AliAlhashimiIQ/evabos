@@ -6,7 +6,6 @@
   align-items: center;
   justify-content: center;
   background: var(--scrim);
-  animation: overlayFadeIn 0.15s ease;
 }
 
 .ConfirmDialog {
@@ -17,7 +16,6 @@
   width: 90%;
   max-width: 420px;
   box-shadow: var(--shadow-pop);
-  animation: modalScaleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   text-align: center;
 }
 
@@ -104,18 +102,3 @@
   outline-offset: 2px;
 }
 
-@keyframes overlayFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes modalScaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}

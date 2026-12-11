@@ -7,7 +7,6 @@
   justify-content: center;
   align-items: flex-start;
   padding-top: 12vh;
-  animation: cmdk-fade 120ms var(--ease);
 }
 
 .Cmdk-panel {
@@ -20,7 +19,6 @@
   box-shadow: var(--shadow-pop);
   overflow: hidden;
   transform-origin: top center;
-  animation: cmdk-in 160ms var(--ease);
 }
 
 .Cmdk-search {
@@ -113,15 +111,3 @@
   color: var(--text-tertiary);
 }
 
-@keyframes cmdk-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes cmdk-in {
-  from {
-    opacity: 0;
-    transform: scale(0.98) translateY(-4px);
-  }
-}
