@@ -159,7 +159,7 @@ export const BankDepositReceiptModal: React.FC<BankDepositReceiptModalProps> = (
       <div class="copy">
         <div class="copy-label">${isStore ? 'نسخة المتجر' : 'نسخة الجهة الصارفة'}</div>
         <div class="store">${escapeHtml(storeName)}</div>
-        <div class="title">سند صرف وتوزيع رواتب من البنك</div>
+        <div class="title">سند خصم رواتب ومصاريف من البنك</div>
         <div class="voucher">رقم السند: SAL-${String(dep.id).padStart(4, '0')}</div>
 
         <table>
@@ -171,7 +171,7 @@ export const BankDepositReceiptModal: React.FC<BankDepositReceiptModalProps> = (
         </table>
 
         <div class="total-box">
-          <div class="lbl">مبلغ الرواتب الموزعة (مخصوم من رصيد البنك)</div>
+          <div class="lbl">مبلغ الرواتب والمصاريف (مخصوم من رصيد البنك)</div>
           <div class="amt">${money(salaries)}</div>
           <div class="words">${escapeHtml(tafqeetIQD(salaries))}</div>
         </div>
@@ -229,7 +229,7 @@ export const BankDepositReceiptModal: React.FC<BankDepositReceiptModalProps> = (
           ${row('صافي المبيعات:', money(dep.systemSalesCashIQD))}
           ${dep.systemExpensesIQD > 0 ? row('المصاريف:', '- ' + money(dep.systemExpensesIQD)) : ''}
           ${row('صافي السستم:', money(dep.netSystemCashIQD))}
-          ${salaries > 0 ? row('رواتب موزعة:', '- ' + money(salaries)) : ''}
+          ${salaries > 0 ? row('رواتب ومصاريف:', '- ' + money(salaries)) : ''}
         </table>`
             : ''
         }

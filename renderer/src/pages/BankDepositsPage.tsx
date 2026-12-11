@@ -112,7 +112,7 @@ const BankDepositsPage: React.FC = () => {
   const [salaryForm, setSalaryForm] = useState({
     amount: '',
     bankName: '',
-    recipientLabel: 'رواتب الموظفين',
+    recipientLabel: '',
     date: formatDateOnly(new Date()),
     receiptRef: '',
     notes: '',
@@ -267,7 +267,7 @@ const BankDepositsPage: React.FC = () => {
     setSalaryForm({
       amount: '',
       bankName: lastBank,
-      recipientLabel: 'رواتب الموظفين',
+      recipientLabel: '',
       date: formatDateOnly(new Date()),
       receiptRef: '',
       notes: '',
@@ -279,7 +279,7 @@ const BankDepositsPage: React.FC = () => {
     e.preventDefault();
     if (!token || !window.evaApi?.bankDeposits) return;
     const amt = parseFloat(salaryForm.amount) || 0;
-    if (amt <= 0) return setSalaryError('يرجى إدخال مبلغ الرواتب الموزعة');
+    if (amt <= 0) return setSalaryError('يرجى إدخال مبلغ الرواتب أو المصاريف');
     if (!salaryForm.bankName.trim()) return setSalaryError('يرجى إدخال اسم البنك / الجهة');
 
     setSalarySaving(true);
@@ -303,7 +303,7 @@ const BankDepositsPage: React.FC = () => {
         remainingInSafeIQD: 0,
         salariesIQD: amt,
         bankName: salaryForm.bankName.trim(),
-        collectorName: salaryForm.recipientLabel.trim() || 'رواتب الموظفين',
+        collectorName: salaryForm.recipientLabel.trim() || 'رواتب ومصاريف',
         receiptRef: salaryForm.receiptRef.trim() || undefined,
         notes: salaryForm.notes.trim() || undefined,
       });
@@ -311,7 +311,7 @@ const BankDepositsPage: React.FC = () => {
       setHistoryList((prev) => [created, ...prev]);
       setActiveTab('history');
     } catch (err: any) {
-      setSalaryError(err?.message || 'فشل حفظ صرف الرواتب');
+      setSalaryError(err?.message || 'فشل حفظ سند الرواتب والمصاريف');
     } finally {
       setSalarySaving(false);
     }
@@ -327,7 +327,7 @@ const BankDepositsPage: React.FC = () => {
       return;
     }
     if (salariesDeducted > amountHanded) {
-      setFormError('الرواتب أكبر من المبلغ المسلّم للبنك');
+      setFormError('الرواتب والمصاريف أكبر من المبلغ المسلّم للبنك');
       return;
     }
     if (!bankName.trim()) {
@@ -398,9 +398,9 @@ const BankDepositsPage: React.FC = () => {
     const amount = isSalaryEntry ? 0 : (parseFloat(editForm.amount) || 0);
     const salaries = Math.max(0, parseFloat(editForm.salaries) || 0);
 
-    if (isSalaryEntry && salaries <= 0) return setEditError('يرجى إدخال مبلغ الرواتب');
+    if (isSalaryEntry && salaries <= 0) return setEditError('يرجى إدخال مبلغ الرواتب أو المصاريف');
     if (!isSalaryEntry && amount <= 0 && salaries <= 0) return setEditError('يرجى إدخال مبلغ صحيح');
-    if (!isSalaryEntry && salaries > amount) return setEditError('الرواتب أكبر من المبلغ المسلّم للبنك');
+    if (!isSalaryEntry && salaries > amount) return setEditError('الرواتب والمصاريف أكبر من المبلغ المسلّم للبنك');
     if (!editForm.bankName.trim()) return setEditError('يرجى إدخال اسم الجهة / البنك');
     if (!editForm.collectorName.trim()) return setEditError('يرجى إدخال اسم المحصل / البيان');
 
@@ -432,7 +432,7 @@ const BankDepositsPage: React.FC = () => {
     const code = `${isSal ? 'SAL' : 'DEP'}-${String(dep.id).padStart(4, '0')}`;
     const amt = isSal ? (dep.salariesIQD || 0) : dep.amountHandedIQD;
     const ok = await confirmDialog({
-      title: isSal ? 'حذف سند صرف الرواتب' : 'حذف سند التسليم',
+      title: isSal ? 'حذف سند الرواتب والمصاريف' : 'حذف سند التسليم',
       message: `هل أنت متأكد من حذف السند #${code} بمبلغ ${amt.toLocaleString('en-IQ')} د.ع؟ لا يمكن التراجع عن هذا الإجراء.`,
       confirmText: 'حذف',
       cancelText: 'إلغاء',
@@ -466,40 +466,29 @@ const BankDepositsPage: React.FC = () => {
     return list;
   }, [historyList, historySearch]);
 
-  // Overall bank balance (for Salary Modal preview) & Live Safe Balance
-  const { allTimeBankNet, liveSafeBalance } = useMemo(() => {
+  // Overall bank balance (for the deduction modal preview)
+  const allTimeBankNet = useMemo(() => {
     let bankNet = 0;
-    let totalTakenFromSafe = 0;
     for (const item of historyList) {
-      const isSal = item.entryType === 'salary_payout';
       const sal = item.salariesIQD || 0;
-      if (isSal) {
-        bankNet -= sal;
-      } else {
-        const handed = item.amountHandedIQD || 0;
-        bankNet += handed - sal;
-        totalTakenFromSafe += handed;
-      }
+      bankNet += item.entryType === 'salary_payout' ? -sal : (item.amountHandedIQD || 0) - sal;
     }
-    const allTimeCash = summary?.allTimeNetSystemCashIQD;
-    const safeBal =
-      allTimeCash !== undefined
-        ? Math.max(0, allTimeCash - totalTakenFromSafe)
-        : historyList.reduce((acc, item) => acc + (item.entryType === 'salary_payout' ? 0 : (item.remainingInSafeIQD || 0)), 0);
-    return { allTimeBankNet: bankNet, liveSafeBalance: safeBal };
-  }, [historyList, summary?.allTimeNetSystemCashIQD]);
+    return bankNet;
+  }, [historyList]);
 
   const historyMetrics = useMemo(() => {
     let grossHanded = 0;
     let totalSalaries = 0;
     let depositsCount = 0;
     let salaryPayoutsCount = 0;
+    let deductionsCount = 0;
     let totalSafe = 0;
 
     for (const item of filteredHistory) {
       const isSal = item.entryType === 'salary_payout';
       const sal = item.salariesIQD || 0;
       totalSalaries += sal;
+      if (sal > 0) deductionsCount += 1;
       if (isSal) {
         salaryPayoutsCount += 1;
       } else {
@@ -518,6 +507,7 @@ const BankDepositsPage: React.FC = () => {
       count: filteredHistory.length,
       depositsCount,
       salaryPayoutsCount,
+      deductionsCount,
       avgHanded,
       totalSafe,
     };
@@ -561,7 +551,7 @@ const BankDepositsPage: React.FC = () => {
       'المصاريف',
       'صافي السستم',
       'المبلغ المسلم للبنك',
-      'الرواتب الموزعة (خصم)',
+      'رواتب ومصاريف (خصم)',
       'المتبقي بالقاصة',
       'المسؤول',
       'ملاحظات',
@@ -571,7 +561,7 @@ const BankDepositsPage: React.FC = () => {
       const isSal = item.entryType === 'salary_payout';
       return [
         `${isSal ? 'SAL' : 'DEP'}-${item.id}`,
-        isSal ? 'صرف رواتب من البنك' : 'تسليم نقدية للبنك',
+        isSal ? 'رواتب ومصاريف من البنك' : 'تسليم نقدية للبنك',
         item.depositDate,
         item.periodStart,
         item.periodEnd,
@@ -629,7 +619,7 @@ const BankDepositsPage: React.FC = () => {
               {historyList.length} سند
             </span>
           </div>
-          <p>تطابق مبيعات ومصاريف المتجر، تسليم الأموال للمحصل، وتسجيل الرواتب الموزعة من البنك</p>
+          <p>تطابق مبيعات ومصاريف المتجر، تسليم الأموال للمحصل، وتسجيل الرواتب والمصاريف المدفوعة من البنك</p>
         </div>
 
         <div className="CSPage-headerActions">
@@ -637,10 +627,10 @@ const BankDepositsPage: React.FC = () => {
             type="button"
             className="CSPage-salaryBtn"
             onClick={openSalaryPayoutModal}
-            title="تسجيل رواتب وزعها البنك لخصمها من إجمالي المبلغ المسلّم للبنك"
+            title="تسجيل رواتب أو مصاريف دفعها البنك لخصمها من إجمالي المبلغ المسلّم للبنك"
           >
             <Users size={16} />
-            <span>خصم رواتب من البنك</span>
+            <span>خصم رواتب ومصاريف</span>
           </button>
 
           {activeTab === 'history' && (
@@ -907,7 +897,7 @@ const BankDepositsPage: React.FC = () => {
                   type="button"
                   className="CSPage-fillBtn"
                   onClick={handleFillExactSystemAmount}
-                  title="تسليم كامل صافي السستم (بعد خصم أي رواتب مدخلة)"
+                  title="تسليم كامل صافي السستم"
                 >
                   ⚡ تعيين نفس رقم السستم
                 </button>
@@ -956,20 +946,20 @@ const BankDepositsPage: React.FC = () => {
                 {/* Optional Inline Salaries Deducted */}
                 <div className="CSPage-fieldGroup">
                   <label className="CSPage-fieldLabel">
-                    رواتب وزعها البنك من هذه الدفعة — تخصم من المبلغ المسلّم (اختياري)
+                    رواتب أو مصاريف دفعها البنك من هذه الدفعة — تخصم من المبلغ المسلّم (اختياري)
                   </label>
                   <input
                     type="number"
                     min="0"
                     step="any"
-                    placeholder="0 — اتركه فارغاً إذا لم يتم توزيع رواتب ضمن هذه الدفعة"
+                    placeholder="0 — اتركه فارغاً إذا لم تُدفع رواتب أو مصاريف من هذه الدفعة"
                     value={salariesStr}
                     onChange={(e) => setSalariesStr(e.target.value)}
                     className="CSPage-input"
                   />
                   {salariesDeducted > 0 && (
                     <div className="CSPage-tafqeetPreview">
-                      المسلّم {amountHanded.toLocaleString('en-IQ')} − رواتب {salariesDeducted.toLocaleString('en-IQ')} = الصافي للبنك:{' '}
+                      المسلّم {amountHanded.toLocaleString('en-IQ')} − رواتب ومصاريف {salariesDeducted.toLocaleString('en-IQ')} = الصافي للبنك:{' '}
                       {netToBankAfterSalaries.toLocaleString('en-IQ')} د.ع
                     </div>
                   )}
@@ -1103,33 +1093,23 @@ const BankDepositsPage: React.FC = () => {
           <>
             {/* Bento Metrics */}
             <section className="CSPage-bentoGrid">
-              <div className="CSPage-bentoCard CSPage-bentoCard--highlight">
+              <div className="CSPage-bentoCard">
                 <div className="CSPage-bentoTop">
                   <div className="CSPage-bentoLabel">
                     <div className="CSPage-bentoIcon CSPage-bentoIcon--net">
                       <Landmark size={18} />
                     </div>
-                    <span className="CSPage-bentoTitle">صافي المسلَّم للبنك (بعد الرواتب)</span>
+                    <span className="CSPage-bentoTitle">إجمالي المسلَّم للبنك</span>
                   </div>
                   <span className="CSPage-bentoBadge">{historyMetrics.depositsCount} دفعة</span>
                 </div>
                 <div className="CSPage-bentoValue">
                   <span className="CSPage-bentoMainNumber">
-                    {historyMetrics.netBankTotal.toLocaleString('en-IQ')} <small>د.ع</small>
+                    {historyMetrics.grossHanded.toLocaleString('en-IQ')} <small>د.ع</small>
                   </span>
                 </div>
                 <div className="CSPage-bentoFooter">
-                  <span>إجمالي المسلّم:</span>
-                  <strong>{historyMetrics.grossHanded.toLocaleString('en-IQ')}</strong>
-                  {historyMetrics.totalSalaries > 0 && (
-                    <>
-                      <span style={{ margin: '0 4px' }}>|</span>
-                      <span>رواتب مخصومة:</span>
-                      <strong style={{ color: '#e11d48' }}>
-                        -{historyMetrics.totalSalaries.toLocaleString('en-IQ')}
-                      </strong>
-                    </>
-                  )}
+                  <span>مجموع سندات تسليم النقدية</span>
                 </div>
               </div>
 
@@ -1139,9 +1119,9 @@ const BankDepositsPage: React.FC = () => {
                     <div className="CSPage-bentoIcon CSPage-bentoIcon--expenses">
                       <Users size={18} />
                     </div>
-                    <span className="CSPage-bentoTitle">الرواتب الموزعة من البنك</span>
+                    <span className="CSPage-bentoTitle">الرواتب والمصاريف</span>
                   </div>
-                  <span className="CSPage-bentoBadge">{historyMetrics.salaryPayoutsCount} عملية</span>
+                  <span className="CSPage-bentoBadge">{historyMetrics.deductionsCount} عملية</span>
                 </div>
                 <div className="CSPage-bentoValue">
                   <span
@@ -1154,26 +1134,29 @@ const BankDepositsPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="CSPage-bentoFooter">
-                  <span>تخصم تلقائياً من إجمالي الرصيد المسلّم للبنك</span>
+                  <span>تخصم من إجمالي المسلَّم</span>
                 </div>
               </div>
 
-              <div className="CSPage-bentoCard">
+              <div className="CSPage-bentoCard CSPage-bentoCard--highlight">
                 <div className="CSPage-bentoTop">
                   <div className="CSPage-bentoLabel">
                     <div className="CSPage-bentoIcon CSPage-bentoIcon--sales">
                       <FileText size={18} />
                     </div>
-                    <span className="CSPage-bentoTitle">الرصيد المتبقي بالقاصة حالياً</span>
+                    <span className="CSPage-bentoTitle">الرصيد المتبقي</span>
                   </div>
                 </div>
                 <div className="CSPage-bentoValue">
                   <span className="CSPage-bentoMainNumber">
-                    {liveSafeBalance.toLocaleString('en-IQ')} <small>د.ع</small>
+                    {historyMetrics.netBankTotal.toLocaleString('en-IQ')} <small>د.ع</small>
                   </span>
                 </div>
                 <div className="CSPage-bentoFooter">
-                  <span>إجمالي نقدية المحل الغير مسلّمة للبنك</span>
+                  <span>المسلَّم</span>
+                  <strong>{historyMetrics.grossHanded.toLocaleString('en-IQ')}</strong>
+                  <span>− الرواتب والمصاريف</span>
+                  <strong>{historyMetrics.totalSalaries.toLocaleString('en-IQ')}</strong>
                 </div>
               </div>
             </section>
@@ -1242,7 +1225,7 @@ const BankDepositsPage: React.FC = () => {
                 <div className="CSPage-tableTitleGroup">
                   <h3>
                     <Layers size={18} />
-                    <span>سجل سندات تسليم النقدية والرواتب</span>
+                    <span>سجل سندات تسليم النقدية والرواتب والمصاريف</span>
                   </h3>
                   <span className="CSPage-countBadge">{filteredHistory.length} سند</span>
                 </div>
@@ -1259,7 +1242,7 @@ const BankDepositsPage: React.FC = () => {
                     <Inbox size={28} />
                   </div>
                   <h4>لا توجد سندات تسليم مسجلة</h4>
-                  <p>عندما تقوم بتسليم مبالغ للمحصل أو تسجيل رواتب موزعة من البنك ستظهر جميع السندات هنا.</p>
+                  <p>عندما تقوم بتسليم مبالغ للمحصل أو تسجيل رواتب ومصاريف من البنك ستظهر جميع السندات هنا.</p>
                 </div>
               ) : (
                 <div className="CSPage-tableWrap">
@@ -1271,7 +1254,7 @@ const BankDepositsPage: React.FC = () => {
                         <th>الجهة / البنك</th>
                         <th>المحصل / البيان</th>
                         <th>صافي السستم</th>
-                        <th>المبلغ / الرواتب</th>
+                        <th>المبلغ / الخصم</th>
                         <th>الحالة / القاصة</th>
                         <th>المسؤول</th>
                         <th style={{ textAlign: 'center' }}>الإجراءات</th>
@@ -1317,7 +1300,7 @@ const BankDepositsPage: React.FC = () => {
                                   <div>{item.amountHandedIQD.toLocaleString('en-IQ')} د.ع</div>
                                   {inlineSal > 0 && (
                                     <div className="CSPage-dateSub" style={{ color: '#e11d48', fontWeight: 700 }}>
-                                      رواتب مخصومة: -{inlineSal.toLocaleString('en-IQ')} د.ع
+                                      رواتب ومصاريف: -{inlineSal.toLocaleString('en-IQ')} د.ع
                                     </div>
                                   )}
                                 </>
@@ -1326,7 +1309,7 @@ const BankDepositsPage: React.FC = () => {
                             <td>
                               {isSal ? (
                                 <span className="CSPage-statusPill CSPage-statusPill--shortage">
-                                  صرف رواتب من البنك
+                                  رواتب ومصاريف من البنك
                                 </span>
                               ) : isExact ? (
                                 <span className="CSPage-statusPill CSPage-statusPill--balanced">مطابق (0)</span>
@@ -1398,7 +1381,7 @@ const BankDepositsPage: React.FC = () => {
         >
           <form className="CSPage-detailCard" onSubmit={handleSaveSalaryPayout}>
             <div className="CSPage-detailHeader">
-              <h3>صرف / توزيع رواتب من رصيد البنك</h3>
+              <h3>خصم رواتب ومصاريف من رصيد البنك</h3>
               <button type="button" onClick={() => setShowSalaryModal(false)} disabled={salarySaving}>
                 <X size={18} />
               </button>
@@ -1416,14 +1399,14 @@ const BankDepositsPage: React.FC = () => {
               </div>
               {(parseFloat(salaryForm.amount) || 0) > 0 && (
                 <div className="CSPage-detailRow">
-                  <span>الرصيد لدى البنك بعد خصم الرواتب:</span>
+                  <span>الرصيد لدى البنك بعد الخصم:</span>
                   <strong style={{ color: '#0d9488' }}>
                     {(allTimeBankNet - (parseFloat(salaryForm.amount) || 0)).toLocaleString('en-IQ')} د.ع
                   </strong>
                 </div>
               )}
               <div className="CSPage-fieldGroup">
-                <label className="CSPage-fieldLabel">مبلغ الرواتب الموزعة من البنك (IQD) *</label>
+                <label className="CSPage-fieldLabel">مبلغ الرواتب أو المصاريف (IQD) *</label>
                 <input
                   type="number"
                   min="0"
@@ -1465,7 +1448,7 @@ const BankDepositsPage: React.FC = () => {
                   <label className="CSPage-fieldLabel">البيان / المستلم</label>
                   <input
                     type="text"
-                    placeholder="رواتب الموظفين"
+                    placeholder="مثلاً: رواتب الموظفين، إيجار، كهرباء"
                     className="CSPage-input"
                     value={salaryForm.recipientLabel}
                     onChange={(e) => setSalaryForm((f) => ({ ...f, recipientLabel: e.target.value }))}
@@ -1486,7 +1469,7 @@ const BankDepositsPage: React.FC = () => {
                 <label className="CSPage-fieldLabel">ملاحظات (اختياري)</label>
                 <textarea
                   rows={2}
-                  placeholder="مثلاً: توزيع رواتب موظفي المتجر لشهر كانون الأول..."
+                  placeholder="مثلاً: رواتب كانون الأول، أو إيجار المحل..."
                   className="CSPage-textarea"
                   value={salaryForm.notes}
                   onChange={(e) => setSalaryForm((f) => ({ ...f, notes: e.target.value }))}
@@ -1496,7 +1479,7 @@ const BankDepositsPage: React.FC = () => {
             <div className="CSPage-detailFooter">
               <button type="submit" className="CSPage-btnPrintBig" disabled={salarySaving}>
                 <CheckCircle size={16} />
-                <span>{salarySaving ? 'جاري الحفظ...' : 'تأكيد خصم الرواتب من رصيد البنك'}</span>
+                <span>{salarySaving ? 'جاري الحفظ...' : 'تأكيد الخصم من رصيد البنك'}</span>
               </button>
               <button
                 type="button"
@@ -1521,7 +1504,7 @@ const BankDepositsPage: React.FC = () => {
             <div className="CSPage-detailHeader">
               <h3>
                 {detailModalDeposit.entryType === 'salary_payout'
-                  ? `تفاصيل سند صرف رواتب #SAL-${String(detailModalDeposit.id).padStart(4, '0')}`
+                  ? `تفاصيل سند رواتب ومصاريف #SAL-${String(detailModalDeposit.id).padStart(4, '0')}`
                   : `تفاصيل سند التسليم #DEP-${String(detailModalDeposit.id).padStart(4, '0')}`}
               </h3>
               <button type="button" onClick={() => setDetailModalDeposit(null)}>
@@ -1557,7 +1540,7 @@ const BankDepositsPage: React.FC = () => {
               {detailModalDeposit.entryType === 'salary_payout' ? (
                 <>
                   <div className="CSPage-detailRow CSPage-detailRow--total">
-                    <span>مبلغ الرواتب الموزعة (مخصوم من البنك):</span>
+                    <span>مبلغ الرواتب والمصاريف (مخصوم من البنك):</span>
                     <strong className="red">
                       -{(detailModalDeposit.salariesIQD || 0).toLocaleString('en-IQ')} د.ع
                     </strong>
@@ -1586,7 +1569,7 @@ const BankDepositsPage: React.FC = () => {
                   </div>
                   {(detailModalDeposit.salariesIQD || 0) > 0 && (
                     <div className="CSPage-detailRow">
-                      <span>رواتب موزعة مخصومة:</span>
+                      <span>رواتب ومصاريف مخصومة:</span>
                       <strong className="red">
                         -{(detailModalDeposit.salariesIQD || 0).toLocaleString('en-IQ')} د.ع
                       </strong>
@@ -1643,7 +1626,7 @@ const BankDepositsPage: React.FC = () => {
             <div className="CSPage-detailHeader">
               <h3>
                 {editDeposit.entryType === 'salary_payout'
-                  ? `تعديل سند صرف رواتب #SAL-${String(editDeposit.id).padStart(4, '0')}`
+                  ? `تعديل سند رواتب ومصاريف #SAL-${String(editDeposit.id).padStart(4, '0')}`
                   : `تعديل سند التسليم #DEP-${String(editDeposit.id).padStart(4, '0')}`}
               </h3>
               <button type="button" onClick={() => setEditDeposit(null)} disabled={editSaving}>
@@ -1660,7 +1643,7 @@ const BankDepositsPage: React.FC = () => {
 
               {editDeposit.entryType === 'salary_payout' ? (
                 <div className="CSPage-fieldGroup">
-                  <label className="CSPage-fieldLabel">مبلغ الرواتب الموزعة (IQD) *</label>
+                  <label className="CSPage-fieldLabel">مبلغ الرواتب والمصاريف (IQD) *</label>
                   <input
                     type="number"
                     min="0"
@@ -1694,7 +1677,7 @@ const BankDepositsPage: React.FC = () => {
                     )}
                   </div>
                   <div className="CSPage-fieldGroup">
-                    <label className="CSPage-fieldLabel">رواتب موزعة مخصومة (IQD)</label>
+                    <label className="CSPage-fieldLabel">رواتب ومصاريف مخصومة (IQD)</label>
                     <input
                       type="number"
                       min="0"
